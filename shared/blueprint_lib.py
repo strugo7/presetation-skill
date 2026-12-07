@@ -7,6 +7,7 @@ Pure stdlib. `jsonschema` is used for schema validation when it is installed; th
 checks run either way. Both render_html.py and render_pptx.py import this so the formats stay in step.
 """
 import copy
+import math
 import hashlib
 import json
 import os
@@ -284,12 +285,16 @@ STRINGS = {
            "credit": "Image", "accessed": "accessed", "answer": "Answer", "correct": "Correct.",
            "incorrect": "Not quite.", "reveal": "Reveal answer", "poll": "Local poll: counts on this device only",
            "back": "Back to the question", "usedOn": "slide", "license": "License", "try": "Choose an answer",
-           "demo": "Demo", "activity": "Activity", "question": "Question", "cont": "cont."},
+           "demo": "Demo", "activity": "Activity", "question": "Question", "cont": "cont.",
+           "goBack": "Back", "next": "Next", "notes": "Notes", "end": "End", "step": "step",
+           "presenter": "Presenter", "help": "Keys"},
     "he": {"sources": "מקורות וקרדיטים", "source": "מקור", "sourcesShort": "מקורות",
            "credit": "תמונה", "accessed": "נבדק", "answer": "תשובה", "correct": "נכון.",
            "incorrect": "לא בדיוק.", "reveal": "חשיפת התשובה", "poll": "סקר מקומי: נספר במכשיר הזה בלבד",
            "back": "חזרה לשאלה", "usedOn": "שקף", "license": "רישיון", "try": "בחרו תשובה",
-           "demo": "הדגמה", "activity": "פעילות", "question": "שאלה", "cont": "המשך"},
+           "demo": "הדגמה", "activity": "פעילות", "question": "שאלה", "cont": "המשך",
+           "goBack": "חזרה", "next": "הבא", "notes": "הערות", "end": "סוף", "step": "צעד",
+           "presenter": "מסך מציג", "help": "מקשים"},
 }
 
 
@@ -438,8 +443,152 @@ def validate(bp, assets_dir=None):
     for s in bp.get("sources", []):
         if s.get("url") and not is_safe_url(s["url"]):
             errors.append("source '%s': url is not an http(s) URL" % s.get("id"))
+    for s in slides:
+        w = "slide '%s'" % s.get("id")
+        for k, ln in enumerate(s.get("links") or []):
+            if ln.get("to") not in sid and ln.get("kind") != "back":
+                errors.append("%s: links[%d].to '%s' is not a slide" % (w, k, ln.get("to")))
+        if len(s.get("links") or []) > 9:
+            warnings.append("%s: more than 9 links; only 1-9 have keys" % w)
+        pl = (s.get("animation") or {}).get("place") or {}
+        if pl.get("parent") and pl["parent"] not in sid:
+            errors.append("%s: animation.place.parent '%s' is not a slide" % (w, pl["parent"]))
+    par = {s.get("id"): ((s.get("animation") or {}).get("place") or {}).get("parent") for s in slides}
+    for i0 in par:
+        seen, cur = set(), i0
+        while cur and par.get(cur):
+            if cur in seen:
+                errors.append("animation.place.parent forms a cycle through '%s'" % i0)
+                break
+            seen.add(cur)
+            cur = par[cur]
+    nav = bp.get("navigation") or {}
+    if nav.get("mode") == "canvas" and (nav.get("canvas") or {}).get("layout") == "manual":
+        miss = [s.get("id") for s in slides if not (s.get("animation") or {}).get("place")]
+        if miss:
+            warnings.append("navigation.canvas.layout is manual but %d slide(s) have no animation.place "
+                            "(auto-placed): %s" % (len(miss), ", ".join(miss[:5])))
+    if nav.get("startSlideId") and nav["startSlideId"] not in sid:
+        errors.append("navigation.startSlideId '%s' is not a slide" % nav["startSlideId"])
     warnings.extend(kfd_warnings(bp))
     return errors, warnings
+
+
+# ---------------------------------------------------------------------------------------------
+# Canvas (non-linear) layout: every slide gets a place in one shared space. Pixels, slide centres.
+# ---------------------------------------------------------------------------------------------
+SW, SH = 1920, 1080
+
+
+def _boxes_overlap(a, b, pad):
+    return not (a[2] + pad <= b[0] or b[2] + pad <= a[0] or a[3] + pad <= b[1] or b[3] + pad <= a[1])
+
+
+def canvas_positions(bp, slides):
+    """[{x, y, z, s, r, tx, ty}] per slide (centre in px; s scale; r/tx/ty degrees).
+    Auto layout: the opening slides (cover, agenda/hub) in a centre row, each section as a row of
+    slides on a ring around it, closing/generated slides in a row underneath. Any slide with
+    animation.place overrides its spot; place.parent nests it inside another slide (a detail)."""
+    nav = bp.get("navigation") or {}
+    cv = nav.get("canvas") or {}
+    gap = float(cv.get("spacing", 0.35)) * SW
+    rtl = bool((bp.get("meta") or {}).get("rtl"))
+    ids = [s.get("id") for s in slides]
+    sec_of = {}
+    for sec in bp.get("sections", []):
+        for x in sec.get("slideIds", []):
+            sec_of.setdefault(x, sec.get("id"))
+    for s in slides:
+        if s.get("section") and s.get("id") not in sec_of:
+            sec_of[s["id"]] = s["section"]
+    nested = {i for i, sl in enumerate(slides) if ((sl.get("animation") or {}).get("place") or {}).get("parent")}
+    first_sec = next((i for i, x in enumerate(ids) if x in sec_of), len(ids))
+    head = [i for i in range(first_sec) if ids[i] not in sec_of and i not in nested]
+    groups, order = {}, []
+    for i, x in enumerate(ids):
+        g = sec_of.get(x)
+        if g and i not in nested:
+            if g not in groups:
+                groups[g] = []
+                order.append(g)
+            groups[g].append(i)
+    tail = [i for i in range(first_sec, len(ids)) if ids[i] not in sec_of and i not in nested]
+    pos = [None] * len(slides)
+    step = SW + gap
+    direction = -1 if rtl else 1
+
+    def row(idx, cx, cy):
+        n = len(idx)
+        for k, i in enumerate(idx):
+            pos[i] = {"x": cx + direction * (k - (n - 1) / 2.0) * step, "y": cy}
+
+    if not groups:  # no sections: a reading-order grid, 4 per row
+        flat = [i for i in range(len(slides)) if i not in nested]
+        for k, i in enumerate(flat):
+            pos[i] = {"x": direction * (k % 4) * step, "y": (k // 4) * (SH + gap)}
+    else:
+        row(head, 0, 0)
+        hb = (-(len(head) * step) / 2.0, -SH / 2.0, (len(head) * step) / 2.0, SH / 2.0) if head else (0, 0, 0, 0)
+        n = len(order)
+        widths = [len(groups[g]) * step - gap for g in order]
+        rx, ry = max(max(widths), SW) * 0.9 + gap, SH * 1.6 + gap
+        for _ in range(40):
+            centres, boxes = [], []
+            for k, g in enumerate(order):
+                th = math.radians(-90 + 360.0 * k / n) if n > 1 else math.radians(90)
+                cx, cy = direction * rx * math.cos(th), ry * math.sin(th)
+                centres.append((cx, cy))
+                boxes.append((cx - widths[k] / 2, cy - SH / 2, cx + widths[k] / 2, cy + SH / 2))
+            bad = any(_boxes_overlap(boxes[a], boxes[b], gap) for a in range(n) for b in range(a + 1, n))
+            bad = bad or (head and any(_boxes_overlap(b, hb, gap) for b in boxes))
+            if not bad:
+                break
+            rx, ry = rx * 1.15, ry * 1.15
+        for k, g in enumerate(order):
+            row(groups[g], *centres[k])
+        if tail:
+            low = max(b[3] for b in boxes + ([hb] if head else []))
+            row(tail, 0, low + gap + SH / 2.0)
+    pos = [p or {"x": 0.0, "y": 0.0} for p in pos]
+    for p in pos:
+        p.update({"z": 0, "s": 1.0, "r": 0, "tx": 0, "ty": 0})
+    # explicit places (resolved parent-first)
+    byid = {x: i for i, x in enumerate(ids)}
+    placed = {}
+
+    def resolve(i, depth=0):
+        if i in placed or depth > 20:
+            return
+        pl = (slides[i].get("animation") or {}).get("place")
+        if not pl:
+            placed[i] = True
+            return
+        par = byid.get(pl.get("parent")) if pl.get("parent") else None
+        if par is not None and par != i:
+            resolve(par, depth + 1)
+            P = pos[par]
+            lx, ly = float(pl.get("x", 0)) * SW * P["s"], float(pl.get("y", 0)) * SH * P["s"]
+            a = math.radians(P["r"])
+            pos[i]["x"] = P["x"] + lx * math.cos(a) - ly * math.sin(a)
+            pos[i]["y"] = P["y"] + lx * math.sin(a) + ly * math.cos(a)
+            pos[i]["s"] = P["s"] * float(pl.get("scale", 0.25))
+            pos[i]["r"] = P["r"] + float(pl.get("rotate", 0))
+            pos[i]["z"] = P["z"] + float(pl.get("z", 0)) * SW
+        else:
+            if "x" in pl:
+                pos[i]["x"] = float(pl["x"]) * SW
+            if "y" in pl:
+                pos[i]["y"] = float(pl["y"]) * SH
+            pos[i]["s"] = float(pl.get("scale", 1))
+            pos[i]["r"] = float(pl.get("rotate", 0))
+            pos[i]["z"] = float(pl.get("z", 0)) * SW
+        if cv.get("depth"):
+            pos[i]["tx"], pos[i]["ty"] = float(pl.get("tiltX", 0)), float(pl.get("tiltY", 0))
+        placed[i] = True
+
+    for i in range(len(slides)):
+        resolve(i)
+    return [{k: round(v, 2) for k, v in p.items()} for p in pos]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -892,7 +1041,7 @@ OWNERSHIP = {
                "assetFields": ["alt"]},
     "animator": {"top": ["navigation"], "slide": ["animation"]},
     "engineer": {"top": ["meta", "narrative", "sections", "sources"],
-                 "slide": ["role", "section", "exhibit", "engagement", "citations", "intent"], "addSlides": True},
+                 "slide": ["role", "section", "exhibit", "engagement", "citations", "intent", "links"], "addSlides": True},
 }
 
 

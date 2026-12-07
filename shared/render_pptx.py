@@ -51,6 +51,7 @@ fonts = {**{"display": "Arial", "body": "Arial", "mono": "Courier New"}, **d.get
 FD, FB, FM = fonts["display"], fonts["body"], fonts["mono"]
 A = bl.Assets(BP, ASSETS)
 SLIDES = bl.expand_slides(BP, "pptx")
+NO_ANIM = bool((BP.get("meta", {}).get("accessibility") or {}).get("reducedMotion"))   # reduced motion: every reveal shown, no click builds
 SECTIONS = BP.get("sections", [])
 
 MG = TOK["margin"] / 144.0                       # tokens are px at 1920; 144 px = 1 in
@@ -431,7 +432,21 @@ def ex_devices(slide, ex, x, y, w, h):
     if cap:
         para(tb(slide, x, y + h - ch, w, ch, MSO_ANCHOR.MIDDLE), cap, 10.5, C("mute"), align=AL_MAIN, sa=0, first=True)
 
+TAGS = {}   # reveal token -> [(shape_id, paragraph index or None)] for the slide being built
+def _tag(slide, before, token, para_i=None):
+    for sh in list(slide.shapes)[before:]:
+        TAGS.setdefault(token, []).append((sh.shape_id, para_i))
+
+def _strike(p):
+    for r in p.runs:
+        r._r.get_or_add_rPr().set("strike", "sngStrike")
+
 def place_exhibit(slide, ex, box, bleed=False):
+    before = len(slide.shapes)
+    _place_exhibit(slide, ex, box, bleed)
+    _tag(slide, before, "exhibit")
+
+def _place_exhibit(slide, ex, box, bleed=False):
     x, y, w, h = box; t = ex.get("type"); cap = ex.get("caption", "")
     if bl.exhibit_devices(ex): ex_devices(slide, ex, x, y, w, h); return
     if t in ("screenshot", "image"): ex_image(slide, ex.get("ref"), x, y, w, h, cap, ex.get("alt", ""), bleed)
@@ -449,12 +464,14 @@ def place_exhibit(slide, ex, box, bleed=False):
 LINKS = []   # (shape, target slide id) resolved after all slides exist
 def bullets_box(slide, bullets, x, y, w, h, size=17):
     if not bullets: return 0
-    tf = tb(slide, x, y, w, h); first = True
-    for b in bullets:
+    tf = tb(slide, x, y, w, h); first = True; sid = list(slide.shapes)[-1].shape_id
+    for i, b in enumerate(bullets):
         parts = [("▪  ", {"color": C("accent"), "bold": True, "size": size - 4})]
         if b.get("lead"): parts.append((b["lead"]+"  ", {"color": C("ink"), "bold": True, "size": size}))
         parts.append((b.get("text", ""), {"color": C("mute"), "size": size * BS, "font": FM if b.get("mono") else None}))
-        runs_para(tf, parts, align=AL_MAIN, sa=12, line=1.18, first=first); first = False
+        p = runs_para(tf, parts, align=AL_MAIN, sa=12, line=1.18, first=first); first = False
+        if b.get("strike"): _strike(p)
+        TAGS.setdefault("bullet:%d" % i, []).append((sid, i))
     return min(h, 0.62 * len(bullets) + 0.2)
 def engagement_box(slide, sl, x, y, w, h, dark=False):
     eng = sl.get("engagement") or {}; t = eng.get("type")
@@ -497,9 +514,32 @@ def statement_block(s, sl, title, bullets, dark=True, kicker=None):
     k = kicker_text(sl, kicker) if kicker else ""
     if k: para(tf, k, 14, MUTE_D if dark else C("accent"), True, al, FB, sa=10, first=first); first = False
     para(tf, title or "", max(24, 36 * TS * bl.title_scale_for(title)), WHITE if dark else C("ink"), BOLDT, al, FD, sa=14, line=1.08, first=first)
-    for b in bullets or []:
-        para(tf, b.get("text", ""), 19, MUTE_D if dark else C("mute"), align=al, sa=6, line=1.15)
+    sid = list(s.shapes)[-1].shape_id
+    TAGS.setdefault("title", []).append((sid, len(tf.paragraphs) - 1))
+    for i, b in enumerate(bullets or []):
+        p = para(tf, b.get("text", ""), 19, MUTE_D if dark else C("mute"), align=al, sa=6, line=1.15)
+        if b.get("strike"): _strike(p)
+        TAGS.setdefault("bullet:%d" % i, []).append((sid, len(tf.paragraphs) - 1))
     engagement_box(s, sl, MG + 0.25, 5.3, min(CW - 0.5, 7.0), 1.6, dark)
+
+SLIDE_TAGS = []
+def slide_links(s, sl, dark):
+    """slide.links: hotspots (region) become invisible clickable shapes; the rest a row of small buttons.
+    kind "back" jumps to the last slide viewed, as in a hub-and-branch talk."""
+    row = [ln for ln in sl.get("links") or [] if not ln.get("region")]
+    for ln in sl.get("links") or []:
+        r = ln.get("region")
+        if not r: continue
+        sp = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(13.333 * r["x"]), Inches(7.5 * r["y"]), Inches(13.333 * r["w"]), Inches(7.5 * r["h"]))
+        sp.fill.background(); sp.line.fill.background(); sp.shadow.inherit = False; sp.name = "link_hot"
+        LINKS.append((sp, "__last" if ln.get("kind") == "back" else ln.get("to")))
+    x = MG; y = 6.62; w = 2.5
+    for k, ln in enumerate(row):
+        lab = ln.get("label") or next((t.get("actionTitle", "") for t in SLIDES if t["id"] == ln.get("to")), "")
+        xi = (13.333 - MG - (k + 1) * (w + 0.15) + 0.15) if RTL else x + k * (w + 0.15)
+        b = rrect(s, xi, y, w, 0.36, False, C("hair"), rad=0.5, shadow=False, name="link_%d" % (k + 1))
+        para(b.text_frame, "%d  %s" % (k + 1, lab[:34]), 10.5, WHITE if dark else C("accent"), True, PP_ALIGN.CENTER, first=True, sa=0)
+        LINKS.append((b, "__last" if ln.get("kind") == "back" else ln.get("to")))
 
 def render(sl, n):
     role = sl.get("role", "concept"); lay = sl.get("layout")
@@ -554,13 +594,17 @@ def render(sl, n):
     elif lay == "full-exhibit":
         header(s, sl, kicker, title, dark, size=26)
         if ex: place_exhibit(s, ex, (MG, top - 0.15, CW, 4.55))
-        if bullets: para(tb(s, MG, 6.45, CW, 0.4), " · ".join(b.get("text", "") for b in bullets), 14, C("mute"), first=True, sa=0)
+        if bullets:
+            before = len(s.shapes)
+            para(tb(s, MG, 6.45, CW, 0.4), " · ".join(b.get("text", "") for b in bullets), 14, C("mute"), first=True, sa=0)
+            _tag(s, before, "bullet:0")
     elif role == "agenda":
         header(s, sl, kicker, title, dark=dark)
         secs = SECTIONS; nn = max(1, len(secs)); gap = 0.4; cw = (CW-gap*(nn-1))/nn
         for i, sec in enumerate(secs):
             xi = MG + (nn-1-i)*(cw+gap) if RTL else MG + i*(cw+gap)
-            rrect(s, xi, 2.6, cw, 3.2, C("dark") if dark else WHITE, None if dark else C("hair"))
+            tile = rrect(s, xi, 2.6, cw, 3.2, C("dark") if dark else WHITE, None if dark else C("hair"))
+            if sec.get("slideIds"): LINKS.append((tile, sec["slideIds"][0]))
             t = tb(s, xi+0.3, 3.0, cw-0.6, 2.4)
             para(t, "%02d" % (i+1), 40, C("accent2"), True, AL_MAIN, FD, sa=8, first=True)
             para(t, sec.get("title", ""), 24, WHITE if dark else C("ink"), True, AL_MAIN, FD, sa=0)
@@ -603,7 +647,9 @@ def render(sl, n):
         bh = bullets_box(s, bullets, x, top + 0.2, w, 4.2, 17)
         if has_eng: engagement_box(s, sl, x, top + 0.2 + bh, min(w, 7.0), 4.5 - bh, dark)
 
+    slide_links(s, sl, dark)
     footer(s, sl, dark)
+    SLIDE_TAGS.append(dict(TAGS)); TAGS.clear()
     notes = sl.get("speakerNotes", "")
     if eng.get("presenterCue") and not sl.get("_answerFor"): notes = (notes + "\n\n" if notes else "") + "▶ " + eng["presenterCue"]
     if notes: s.notes_slide.notes_text_frame.text = notes
@@ -615,7 +661,12 @@ for n, sl in enumerate(SLIDES, 1):
 # ---------- internal links (quiz option -> answer slide, answer -> back) ----------
 by_id = {sl["id"]: prs.slides[i] for i, sl in enumerate(SLIDES)}
 for shape, target in LINKS:
-    if target in by_id: shape.click_action.target_slide = by_id[target]
+    if target == "__last":
+        cnv = shape._element.find('.//' + qn('p:cNvPr'))
+        cnv.append(parse_xml('<a:hlinkClick xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+                             'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="" '
+                             'action="ppaction://hlinkshowjump?jump=lastslideviewed"/>'))
+    elif target in by_id: shape.click_action.target_slide = by_id[target]
 
 # ---------- names, Morph, Sections ----------
 ZOOM = (BP.get("navigation", {}).get("mode") == "zoom")
@@ -626,16 +677,66 @@ MORPH = ('<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/marku
          '<p159:morph option="byObject"/></p:transition></mc:Choice>'
          '<mc:Fallback><p:transition spd="slow"><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>')
 FADE = '<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:fade/></p:transition>'
+PUSH = ('<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:push dir="%s"/></p:transition>'
+        % ("r" if RTL else "l"))
+CANVAS = (BP.get("navigation", {}).get("mode") == "canvas")
+P_NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+
+def timing_xml(sl_data, tags, shapes):
+    """Reveal steps -> one click each, every token of the step fading in together (p:timing).
+    Paragraph tokens (bullets in one text box) animate by paragraph."""
+    reveals = sorted((sl_data.get("animation") or {}).get("reveals", []), key=lambda r: r.get("step", 1))
+    kinds = {sh.shape_id: sh._element.tag.split('}')[1] for sh in shapes}
+    nid = [2]
+    def new():
+        nid[0] += 1; return nid[0]
+    def tgt(sid, pi):
+        return ('<p:spTgt spid="%d"><p:txEl><p:pRg st="%d" end="%d"/></p:txEl></p:spTgt>' % (sid, pi, pi)) if pi is not None \
+            else '<p:spTgt spid="%d"/>' % sid
+    steps, bld = [], {}
+    by_step = {}
+    for r in reveals:
+        for tok in r.get("show", []):
+            for sid, pi in tags.get(tok, []):
+                by_step.setdefault(r.get("step", 1), []).append((sid, pi))
+    for st in sorted(by_step):
+        effs = []; o1, o2 = new(), new()
+        for j, (sid, pi) in enumerate(by_step[st]):
+            t = tgt(sid, pi)
+            effs.append('<p:par><p:cTn id="%d" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="%s">'
+                        '<p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+                        '<p:set><p:cBhvr><p:cTn id="%d" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>'
+                        '<p:tgtEl>%s</p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr>'
+                        '<p:to><p:strVal val="visible"/></p:to></p:set>'
+                        '<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="%d" dur="500"/><p:tgtEl>%s</p:tgtEl></p:cBhvr></p:animEffect>'
+                        '</p:childTnLst></p:cTn></p:par>' % (new(), "clickEffect" if j == 0 else "withEffect", new(), t, new(), t))
+            if pi is not None: bld[sid] = '<p:bldP spid="%d" grpId="0" build="p"/>' % sid
+            elif kinds.get(sid) == "graphicFrame": bld.setdefault(sid, '<p:bldGraphic spid="%d" grpId="0"><p:bldAsOne/></p:bldGraphic>' % sid)
+            elif kinds.get(sid) == "sp": bld.setdefault(sid, '<p:bldP spid="%d" grpId="0" animBg="1"/>' % sid)
+        steps.append('<p:par><p:cTn id="%d" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst>'
+                     '<p:par><p:cTn id="%d" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>%s'
+                     '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>' % (o1, o2, "".join(effs)))
+    if not steps: return None
+    return ('<p:timing %s><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>'
+            '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>%s</p:childTnLst></p:cTn>'
+            '<p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
+            '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
+            '</p:childTnLst></p:cTn></p:par></p:tnLst>%s</p:timing>'
+            % (P_NS, "".join(steps), ("<p:bldLst>%s</p:bldLst>" % "".join(bld.values())) if bld else ""))
 for si, (sl, data) in enumerate(zip(prs.slides, SLIDES), 1):
     for k, sh in enumerate(sl.shapes):
         if not sh.name.startswith("!!"): sh.name = "s%d_%d" % (si, k)
     tr = (data.get("animation") or {}).get("transition")
-    xml = MORPH if (tr == "morph" or (ZOOM and si > 1)) else (FADE if tr in ("fade", "push") else None)
+    xml = MORPH if (tr == "morph" or (ZOOM and si > 1 and tr in (None, "zoom"))) else (
+        FADE if (tr == "fade" or (CANVAS and si > 1 and tr in (None, "zoom"))) else (PUSH if tr == "push" else None))
+    anchor = sl._element.find(qn('p:clrMapOvr'))
+    anchor = anchor if anchor is not None else sl._element.cSld
     if xml:
-        el = parse_xml(xml); clr = sl._element.find(qn('p:clrMapOvr'))
-        (clr.addnext(el) if clr is not None else sl._element.cSld.addnext(el))
+        el = parse_xml(xml); anchor.addnext(el); anchor = el
+    tx = None if NO_ANIM else timing_xml(data, SLIDE_TAGS[si - 1], sl.shapes)
+    if tx: anchor.addnext(parse_xml(tx))
 
-if ZOOM and SECTIONS:
+if (ZOOM or CANVAS) and SECTIONS:
     idx = {s["id"]: i for i, s in enumerate(SLIDES)}
     sldIds = [c.get('id') for c in prs.slides._sldIdLst]
     secs = ""

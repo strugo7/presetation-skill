@@ -19,7 +19,7 @@ slide exists.
         │
    deck-designer  ┐ (parallel)   deck-writer
    (visual system)│               (on-slide copy + speaker notes)
-        └─────────┴──► deck-animator  (reveals, Morph, Zoom navigation)
+        └─────────┴──► deck-animator  (reveals, build-up, region zoom, transitions, hub / canvas)
                            │
                    builders ──► HTML · PPTX · PDF · Keynote · Google Slides
 ```
@@ -105,8 +105,9 @@ python shared/render_html.py examples/sample-blueprint.json /tmp/demo_html examp
 python shared/render_html.py examples/features-blueprint.json /tmp/feat_html examples   # Hebrew, every new field
 python shared/render_pdf.py  examples/features-blueprint.json /tmp/feat.pdf examples
 ```
-`examples/mixed-sources/` holds two Hebrew decks built from one mixed source set (students vs.
-management) — see its README. `examples/product-demo/` is a Hebrew launch/demo deck with generic device
+`examples/mixed-sources/` holds Hebrew decks built from one mixed source set (students vs.
+management, plus `explore-he`: the same lesson as a **non-linear canvas** with a map, branches, a
+nested detail, links and a presenter window) — see its README. `examples/product-demo/` is a Hebrew launch/demo deck with generic device
 frames (laptop, phone, iOS/Android pair, laptop + phone overlap, browser, loupe): `examples/product-demo/build.sh`.
 
 See 2–3 visual directions of the same content side by side before building the whole deck:
@@ -118,8 +119,8 @@ python shared/preview_directions.py examples/mixed-sources/exec-he.blueprint.jso
 ## What each format gives you
 | Format | Native? | Interaction & motion | Best for |
 |---|---|---|---|
-| **HTML** | yes (self-contained, offline) | camera-flight navigation, reveals, live quiz feedback, local poll, reduced motion (no per-slide transitions or region zoom) | browser-presented talks, sharing a link |
-| **PPTX** | yes (editable, native charts) | Morph; quiz → linked answer slides; Zoom = 2-click manual finish | PowerPoint users, editing, projector |
+| **HTML** | yes (self-contained, offline) | camera-flight navigation incl. a Prezi-style canvas with nested details and links, fade/push/morph transitions, reveals, build-up, region zoom, presenter window, live quiz feedback, local poll, reduced motion | browser-presented talks, sharing a link |
+| **PPTX** | yes (editable, native charts) | Morph / fade / push; click-stepped reveals; links + linked agenda tiles; quiz → linked answer slides; Zoom = 2-click manual finish | PowerPoint users, editing, projector |
 | **PDF** | yes (static, fonts embedded) | every reveal + answers printed | email / print / submission |
 | **Keynote** | via PPTX import | Morph→Magic Move (imperfect); no Zoom | Mac/Keynote users |
 | **Google Slides** | via PPTX upload-and-convert | fades only | collaborative editing |
@@ -151,7 +152,7 @@ order, and lay out right-to-left.
   (Assistant, SIL OFL).
 - `examples/sample-blueprint.json` — the original 6-slide deck (kept working unchanged).
 - `examples/features-blueprint.json` — a Hebrew fixture exercising every newer field.
-- `examples/mixed-sources/` — one mixed source set → two decks for two audiences.
+- `examples/mixed-sources/` — one mixed source set → two decks for two audiences, and a non-linear canvas cut.
 - `examples/product-demo/` — a product demo with device frames (original sample screenshots).
 
 ## Tests

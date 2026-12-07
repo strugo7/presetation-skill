@@ -136,6 +136,15 @@ the audience should be able to jump between — then set a `hubSlideId` (an `age
 `zoomTargets` (each section's opening slide). The animator and builders turn this into real
 Zoom/Morph navigation.
 
+Choose `"canvas"` when the talk is **explored, not read in order**: the room picks the branch, a
+detail sits behind a claim, a system's parts live inside it. Then you also plan `slide.links` — the
+jumps the presenter may take on a question (`branch`, `detail`, `back`; a `region` when the thing to
+click is on the slide, like the email or a matrix cell). Keep a linear spine that tells the whole
+argument with → alone; links are for the questions. A detail that answers "why?" becomes its own slide
+that the animator nests inside its parent (`animation.place.parent`). Every branch has a way back.
+See deck-animator/references/interaction-patterns.md §5b and the example
+`examples/mixed-sources/explore-he.blueprint.json`.
+
 ## Step 8 — Draft speaker notes & validate
 Draft natural 2–4 sentence `speakerNotes` per slide (the writer will polish). Copy `sources[]` into the
 blueprint. Validate: `python3 "${CLAUDE_PLUGIN_ROOT}/shared/validate_blueprint.py" blueprint.json` (schema + every citation,

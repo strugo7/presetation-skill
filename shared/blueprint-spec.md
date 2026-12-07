@@ -9,9 +9,9 @@ to a sane default — the blueprint is always renderable, even half-filled.
 
 | Field group | Owner |
 |---|---|
-| `meta` (incl. `audience.profile`, `deliveryMode`, `tone`, `accessibility`), `narrative`, `sections`, `sources[]`, each slide's `role` / `section` / `intent` / `exhibit` (type, data, ref, `bigNumber`) / `engagement` (type, options, `correctOptionId`, `answerPlacement`) / `citations` / draft `speakerNotes` | **presentation-engineer** |
+| `meta` (incl. `audience.profile`, `deliveryMode`, `tone`, `accessibility`), `narrative`, `sections`, `sources[]`, each slide's `role` / `section` / `intent` / `links` / `exhibit` (type, data, ref, `bigNumber`) / `engagement` (type, options, `correctOptionId`, `answerPlacement`) / `citations` / draft `speakerNotes` | **presentation-engineer** |
 | `design` (system, palette, fonts, motif, `tokens`, `variant`), each slide's `layout` / `background` / `dark`, visual `assets[]` (path, provider, licence, credit, fallbackPath) | **deck-designer** |
-| each slide's `animation`, deck `navigation` | **deck-animator** |
+| each slide's `animation` (transition, reveals, build, background motion, canvas `place`), deck `navigation` | **deck-animator** |
 | final wording of `actionTitle` / `kicker` / `bullets` / `speakerNotes` / `exhibit.caption`, `engagement.prompt` / `feedback` / `presenterCue`, `assets[].alt`, `meta.title` / `subtitle` | **deck-writer** |
 
 Every agent **reads the whole blueprint and writes back only its fields.** Never drop another
@@ -25,7 +25,7 @@ python shared/validate_blueprint.py blueprint.json [assets_dir]   # schema + cro
 It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every image `exhibit.ref`,
 `background.assetRef`, `engagement.assetRef` resolves to `assets[]`; `sections[].slideIds` and
 `slide.section` agree; `correctOptionId` is one of the options; chart series match their categories;
-`navigation` ids exist; URLs are http(s). Warnings flag missing units/credits and overlong text.
+`navigation` ids exist; `links[].to` and `animation.place.parent` are slides (no parent cycles); URLs are http(s). Warnings flag missing units/credits and overlong text.
 
 ---
 
@@ -89,7 +89,9 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
 
   "slides": [ /* see below */ ],
 
-  "navigation": { "mode": "linear|zoom", "hubSlideId": "map", "zoomTargets": ["vnc_open","smb_open"] },
+  "navigation": { "mode": "linear|zoom|canvas", "hubSlideId": "map", "zoomTargets": ["vnc_open","smb_open"],
+                  "canvas": { "layout": "auto|manual", "depth": false, "spacing": 0.35 },   // canvas mode only
+                  "startSlideId": "cover" },
 
   "assets": [ { "id":"scan1", "path":"assets/scan.png", "kind":"screenshot", "credit":"",
                 // optional provenance (designer fills these when sourcing an image)
@@ -153,9 +155,19 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
                   "answerPlacement": "next-slide|appendix|inline", // static formats (PPTX/PDF)
                   "url": "https://… (demo)", "assetRef": "screenshot id (demo)" },
 
+  "links": [                              // engineer: non-linear jumps from this slide (keys 1-9)
+    { "to": "detail_id", "label": "Why this one?", "kind": "branch|detail|back",
+      "region": { "x": 0.05, "y": 0.3, "w": 0.4, "h": 0.45 } }   // optional hotspot, fractions of the slide as seen
+  ],
+
   "animation": {
-    "transition": "none|fade|morph|push",
-    "reveals": [ { "step": 1, "show": ["bullet:0"] }, { "step": 2, "show": ["exhibit"], "zoom": "annotate" } ],
+    "transition": "none|fade|morph|push|zoom",     // how you ARRIVE here; zoom/unset = camera flight (HTML)
+    "reveals": [ { "step": 1, "show": ["bullet:0"], "note": "presenter cue for this click" },
+                 { "step": 2, "show": ["exhibit"], "zoom": { "x": 0.5, "y": 0, "w": 0.25, "h": 1 } } ],
+    "build": "none|steps",                         // diagram nodes / events / messages one per click
+    "background": "none|kenburns",                 // slow drift on a photo background (HTML only)
+    "place": { "x": 2, "y": -1, "scale": 1, "rotate": 0,          // canvas mode: where the slide sits
+               "parent": "slide_id", "tiltX": 0, "tiltY": 0, "z": 0 },
     "notes": "morph the kicker+title from the divider; stagger bullets"
   },
 
@@ -164,11 +176,22 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
 ```
 
 ### Reveal tokens (used by `animation.reveals[].show`)
-`bullet:N` · `exhibit` · `title` · `kicker` · `block:ID` (any element given an id). `zoom` on a
-reveal step names a region to zoom the exhibit to. It is reserved: **no builder reads it yet**, so
-use `exhibit.data.highlight` or a second, cropped slide instead. `transition` is honoured by the PPTX
-builder (`morph` → Morph with fade fallback; `fade`/`push` → fade). The HTML builder ignores it and uses
-its camera flight for every slide change.
+`bullet:N` · `exhibit` · `title` · `kicker` · `block:ID` (any element given an id).
+
+**Motion fields, and what each builder does with them**
+| Field | HTML | PPTX | PDF / reduced motion |
+|---|---|---|---|
+| `transition` | `zoom`/unset: camera flight · `fade` · `push` (mirrored in RTL) · `morph`: title, kicker, big number, diagram nodes and bullets with the same text, images with the same source fly to their new place; the rest cross-fades · `none` | `morph` → Morph (fade fallback) · `fade` · `push` (dir by RTL) · zoom-mode decks get Morph | static |
+| `reveals[].show` | one click per step | one click per step, fade entrance; bullets by paragraph | everything shown |
+| `reveals[].zoom` `{x,y,w,h}` | the camera zooms into that part of the exhibit on that step, back out on the next | not mapped (use a cropped slide) | full exhibit |
+| `reveals[].note` | shown in the presenter window (P) and the notes panel for that click | — (put it in `speakerNotes`) | — |
+| `build:"steps"` | each chain node / timeline event / sequence message is a click, after the reveals that show something (a zoom/note-only step may sit on a build step) | the diagram appears at once | all shown |
+| `bullets[].strike` | the belief appears, the next click strikes it | struck text | struck |
+| `background:"kenburns"` | slow drift | still | still |
+| `links` | hotspot or numbered buttons; 1-9 follow; `U`/`back` returns to the exact slide and step | hyperlinks; `back` = last slide viewed | buttons printed as text |
+| `place` + `navigation.mode:"canvas"` | Prezi-style space: slides placed (auto ring around the opening or manual), the camera flies, rotates and zooms; `parent` nests a detail inside a slide; `depth` allows 3D tilt | Sections + linked agenda tiles, fade between slides | flat pages in reading order |
+
+Legacy: a string `zoom` (e.g. `"annotate"`) is accepted and ignored.
 
 ### Chart and diagram data (`exhibit.data`)
 ```jsonc

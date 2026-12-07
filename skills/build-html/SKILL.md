@@ -9,13 +9,17 @@ description: "Render a finished blueprint.json into a self-contained, animated H
 > `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
 > folder. Write blueprints and builds in the user's project, never inside the plugin folder.
 
-HTML is the native home for this studio's motion: camera-flight navigation between slides (hub
-tiles fly into their section), click-stepped reveals, local quiz feedback and reduced motion all run
-in the browser with no dependencies.
+HTML is the native home for this studio's motion, all in the browser with no dependencies:
+- camera-flight navigation: grid, hub, or a Prezi-style **canvas** (`navigation.mode:"canvas"`) with
+  rotated/scaled slides and details nested inside slides;
+- per-slide transitions (`fade`, `push`, `morph` = shared elements fly, `none`, `zoom` = camera);
+- click-stepped reveals, diagram build-up, region zoom into the exhibit, strike-through reframes;
+- `links` with a back stack (`1–9`, `U`), presenter window (`P`), black screen (`B`), keys (`?`),
+  `#slide/step` deep links;
+- local quiz feedback and reduced motion.
 
-Not built in HTML: per-slide `animation.transition` (every slide change is the camera flight),
-shared-element Morph, exhibit region zoom (a reveal's `zoom` is ignored), and video or animated
-backgrounds (photo backgrounds are static). See format-capabilities.md.
+Not built: video backgrounds and WebGL/3D scenes (canvas `depth` is CSS 3D with real text). See
+format-capabilities.md. The runtime lives in `shared/deck_runtime.js` and is inlined into `index.html`.
 
 ## Build
 ```bash
@@ -25,7 +29,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/shared/render_html.py" blueprint.json OUT_DIR [as
 - The bundled OFL font (`${CLAUDE_PLUGIN_ROOT}/shared/fonts/Assistant[wght].ttf`) is embedded automatically, so the deck opens
   offline and Hebrew never falls back; there is no CDN request. `--font=path.ttf` embeds a different font
   under the deck's display-font name; `--no-embed-font` skips embedding (system fonts only).
-- Reads `design` (system tokens), per-slide `layout`, `navigation`, `animation.reveals`, `engagement`,
+- Reads `design` (system tokens), per-slide `layout`, `navigation`, `animation` (transition, reveals,
+  build, background, place), `links`, `engagement`,
   `citations`, `sources`, `assets`, and every role/exhibit. Prints a warning for any asset it had to
   replace.
 
@@ -47,7 +52,7 @@ quiz, arrows/Enter/Space operate the options and never move the deck.
 
 ## QA (required)
 Open it in a browser (or headless). Verify: no console errors, the cover + one evidence slide + the hub
-render, reveals advance, charts match the data and units, a quiz answers without advancing, the sources
+render, reveals advance, links and `U` return to the right step, canvas details are reachable, charts match the data and units, a quiz answers without advancing, the sources
 page lists every citation, RTL and mixed Hebrew/English read correctly. `tests/js/interaction_check.js`
 automates the quiz/poll/reduced-motion/offline checks. Fix and re-render.
 

@@ -7,6 +7,11 @@ Design-system tokens drive composition (layout, type scale, motif, exhibit frame
 bar, line, scatter), tables and diagrams (chain, timeline, sequence) render inline with no libraries.
 Quizzes/polls are real accessible controls with local feedback. prefers-reduced-motion is honoured.
 
+Canvas mode (navigation.mode "canvas"): every slide sits in one shared space (x, y, scale, rotate,
+optional 3D tilt) and the camera flies between them, Prezi-style, with real text. Per-slide
+transitions (fade, push, morph = FLIP on shared elements, zoom = camera), region zoom on a reveal step,
+diagram build-up, slide links with a back stack, a presenter window (P), deep links (#slide/step).
+
 Usage:  python render_html.py blueprint.json out_dir [assets_dir] [--font=path.ttf] [--pdf] [--no-embed-font]
           --pdf  => print build (static, every reveal shown, quiz answers as slides, for Chrome --print-to-pdf)
 """
@@ -38,6 +43,8 @@ slides = bl.expand_slides(BP, "print" if PDF else "live")
 sections = BP.get("sections", [])
 nav = BP.get("navigation", {})
 ZOOM = nav.get("mode") == "zoom"
+CANVAS = nav.get("mode") == "canvas"
+IDX = {s.get("id"): i for i, s in enumerate(slides)}
 RM_META = bool((meta.get("accessibility") or {}).get("reducedMotion"))
 A = bl.Assets(BP, ASSETS)
 E = html.escape
@@ -193,8 +200,8 @@ def svg_sequence(data):
     for i, mm in enumerate(msgs):
         y = top + 30 + i * step; x1 = xs.get(mm.get("from"), 130); x2 = xs.get(mm.get("to"), W - 130)
         col = pal["accent2"] if mm.get("emphasis") else pal["ink"]
-        o.append(f'<line x1="{x1:.0f}" y1="{y}" x2="{x2:.0f}" y2="{y}" stroke="#{col}" stroke-width="3" marker-end="url(#ah)"/>'
-                 f'<text x="{(x1+x2)/2:.0f}" y="{y-14}" text-anchor="middle" font-size="30" fill="#{pal["ink"]}">{E(mm.get("label",""))}</text>')
+        o.append(f'<g class="msg"><line x1="{x1:.0f}" y1="{y}" x2="{x2:.0f}" y2="{y}" stroke="#{col}" stroke-width="3" marker-end="url(#ah)"/>'
+                 f'<text x="{(x1+x2)/2:.0f}" y="{y-14}" text-anchor="middle" font-size="30" fill="#{pal["ink"]}">{E(mm.get("label",""))}</text></g>')
     return f'<svg class="seq-svg" viewBox="0 0 {W} {H}" role="img" aria-label="sequence diagram" style="width:100%;height:auto">' + "".join(o) + '</svg>'
 
 _DEV_N = [0]
@@ -269,8 +276,11 @@ def bullets_html(bs, tag="ul"):
     out = []
     for i, b in enumerate(bs or []):
         lead = f'<b>{E(b["lead"])}</b> ' if b.get("lead") else ""
-        cls = ' class="mono"' if b.get("mono") else ""
-        out.append(f'<li data-rk="bullet:{i}"{cls}>{lead}{E(b.get("text",""))}</li>')
+        c = " ".join(x for x in ("mono" if b.get("mono") else "", "strike" if b.get("strike") else "") if x)
+        cls = f' class="{c}"' if c else ""
+        txt = E(b.get("text", ""))
+        if b.get("strike"): txt = f'<span class="st">{txt}</span>'
+        out.append(f'<li data-rk="bullet:{i}"{cls}>{lead}{txt}</li>')
     return f'<{tag} class="pts">' + "".join(out) + f"</{tag}>" if out else ""
 
 def engage_html(sl):
@@ -314,6 +324,41 @@ def reveal_attrs(sl):
         for tok in r.get("show", []): tok_step[tok] = r.get("step", 1)
     return tok_step, (max([r.get("step", 1) for r in steps], default=0))
 
+def reveal_extras(sl):
+    """step -> zoom region, step -> presenter note (JSON for the runtime)."""
+    zs, ns = {}, {}
+    for r in (sl.get("animation") or {}).get("reveals", []):
+        st = str(r.get("step", 1))
+        z = r.get("zoom")
+        if isinstance(z, dict) and all(k in z for k in "xywh"):
+            zs[st] = {k: float(z[k]) for k in "xywh"}
+        if r.get("note"):
+            ns[st] = r["note"]
+    return zs, ns
+
+def build_steps(body_html, start):
+    """animation.build "steps": each diagram node / timeline event / sequence message gets its own click."""
+    n = [start]
+    def rep_(m):
+        n[0] += 1
+        return f'{m.group(0)} data-step="{n[0]}"'
+    out = re.sub(r'<(?:div|g) class="(?:node[^"]*|ev|msg)"', rep_, body_html)
+    return out, n[0]
+
+def links_html(sl):
+    hot, row = [], []
+    for k, ln in enumerate(sl.get("links") or []):
+        kind = ln.get("kind", "branch"); j = IDX.get(ln.get("to"), -1)
+        lab = ln.get("label") or (slides[j].get("actionTitle", "") if j >= 0 else S["goBack"])
+        attrs = f'data-link="{j}" data-kind="{E(kind)}" data-n="{k+1}"'
+        r = ln.get("region")
+        if r:
+            hot.append(f'<button type="button" class="hot" {attrs} aria-label="{E(lab)}" title="{E(lab)}" '
+                       f'style="left:{100*float(r.get("x",0)):.2f}%;top:{100*float(r.get("y",0)):.2f}%;width:{100*float(r.get("w",.2)):.2f}%;height:{100*float(r.get("h",.2)):.2f}%"></button>')
+        else:
+            row.append(f'<button type="button" class="lk lk-{E(kind)}" {attrs}><span class="lk-n">{k+1}</span>{E(lab)}</button>')
+    return "".join(hot) + (f'<nav class="links">{"".join(row)}</nav>' if row else "")
+
 def with_steps(body_html, tok_step):
     def rep(m):
         rk = m.group(1)
@@ -339,7 +384,8 @@ def slide_section(sl):
     title = E(sl.get("actionTitle", "")); kicker = E(sl.get("kicker", ""))
     ex = sl.get("exhibit"); eng = engage_html(sl)
     bg = ""
-    if photo: bg = f'<div class="photo" style="background-image:url({photo})" role="img" aria-label="{E(A.alt(bgk.get("assetRef"), ""))}"></div><div class="scrim"></div>'
+    kb = " kb" if (sl.get("animation") or {}).get("background") == "kenburns" else ""
+    if photo: bg = f'<div class="photo{kb}" style="background-image:url({photo})" role="img" aria-label="{E(A.alt(bgk.get("assetRef"), ""))}"></div><div class="scrim"></div>'
     body = ""
     if role == "cover" and not lay:
         body = (f'<div class="c cover"><div class="col">'
@@ -349,7 +395,8 @@ def slide_section(sl):
                 f'{"<div class=team>" + " · ".join(E(a) for a in meta.get("authors",[])) + "</div>" if meta.get("authors") else ""}'
                 f'</div></div>')
     elif lay == "statement" or (not lay and role in ("stakes", "close", "quote", "divider")):
-        extra = "".join(f'<p data-rk="bullet:{i}">{E(b.get("text",""))}</p>' for i, b in enumerate(sl.get("bullets", [])))
+        extra = "".join(f'<p data-rk="bullet:{i}" class="strike"><span class="st">{E(b.get("text",""))}</span></p>' if b.get("strike")
+                        else f'<p data-rk="bullet:{i}">{E(b.get("text",""))}</p>' for i, b in enumerate(sl.get("bullets", [])))
         num = f'<div class="bigsec">{sec_index(sl):02d}</div>' if role == "divider" and sec_index(sl) else ""
         body = f'<div class="c statement"><div class="col">{num}{kicker_html(sl, kicker) if lay else ""}<h2 data-rk="title">{title}</h2>{extra}{eng}</div></div>'
     elif lay == "big-number":
@@ -398,6 +445,20 @@ def slide_section(sl):
         else:
             body = head(sl, kicker, title) + f'<div class="bd">{bl_}{eng}</div>'
     body = with_steps(body, tok_step)
+    anim = sl.get("animation") or {}
+    for i_, b_ in enumerate(sl.get("bullets") or []):   # a struck belief appears first; the next click strikes it
+        if b_.get("strike") and tok_step.get(f"bullet:{i_}", 0) >= mx:
+            mx = tok_step.get(f"bullet:{i_}", 0) + 1
+    if anim.get("build") == "steps" and not PDF:   # builds follow the reveals that show something; zoom/note-only steps may sit on a build step
+        shown_max = max([r.get("step", 1) for r in anim.get("reveals", []) if r.get("show")], default=0)
+        body, bend = build_steps(body, shown_max)
+        mx = max(mx, bend)
+    zs, ns = reveal_extras(sl)
+    extra_attrs = ""
+    if anim.get("transition"): extra_attrs += f' data-tr="{E(anim["transition"])}"'
+    if zs: extra_attrs += f" data-zooms='{E(json.dumps(zs))}'"
+    if ns: extra_attrs += f" data-snotes='{E(json.dumps(ns, ensure_ascii=False))}'"
+    lk = links_html(sl)
     deco = ""
     si = sec_index(sl)
     if not dark and TOK["motif"] == "rule" and role not in ("cover",):
@@ -408,8 +469,8 @@ def slide_section(sl):
     foot = bl.slide_footer(BP, sl, bl.slide_asset_ids(sl))
     foot = f'<div class="foot"><cite>{E(foot)}</cite></div>' if foot and role not in ("references",) else ""
     notes = f'<aside class="notes">{E(sl.get("speakerNotes",""))}</aside>' if sl.get("speakerNotes") else ""
-    return (f'<section class="{cls}" id="s-{E(sl["id"])}" data-max="{mx}" aria-roledescription="slide" aria-label="{E(sl.get("actionTitle") or role)}">'
-            f'{bg}{deco}<div class="ov"></div>{body}{foot}{notes}</section>')
+    return (f'<section class="{cls}" id="s-{E(sl["id"])}" data-max="{mx}"{extra_attrs} aria-roledescription="slide" aria-label="{E(sl.get("actionTitle") or role)}">'
+            f'{bg}{deco}<div class="ov"></div>{body}{lk}{foot}{notes}</section>')
 
 SECTIONS_HTML = "".join(slide_section(s) for s in slides)
 
@@ -426,6 +487,16 @@ else:
     rows = [list(range(len(slides)))]
 ROWS = [len(r) for r in rows]
 ORDER = [i for r in rows for i in r]
+if CANVAS:
+    POS = bl.canvas_positions(BP, slides)
+else:  # the classic grid: one row per section, reading order left to right
+    POS = [None] * len(slides)
+    for r_, row_ in enumerate(rows):
+        for c_, i_ in enumerate(row_):
+            POS[i_] = {"x": c_ * (1920 + 520) + 960, "y": r_ * (1080 + 520) + 540, "z": 0, "s": 1, "r": 0, "tx": 0, "ty": 0}
+DEPTH = CANVAS and any(p["tx"] or p["ty"] or p["z"] for p in POS)
+HUB_I = IDX.get(nav.get("hubSlideId"), next((i for i, s in enumerate(slides) if s.get("role") == "agenda"), 0))
+START_I = IDX.get(nav.get("startSlideId"), 0)
 
 # ---------- font: embedded, never a CDN (the deck must open offline) ----------
 font_face = ""; stack = f'"{fonts["display"]}",'
@@ -444,6 +515,20 @@ GRID = ("background-image:linear-gradient(rgba(44,95,124,.05) 1px,transparent 1p
         if TOK["motif"] == "grid" else "")
 FRAME = TOK["frame"]
 BODYCLS = f'sys-{SYS} frame-{FRAME} motif-{TOK["motif"]} kick-{TOK["kicker"]} cover-{TOK["coverAlign"]}' + (" pdf" if PDF else "") + (" rm" if RM_META else "")
+
+_HE = LANG.split("-")[0] == "he"
+_KEYS = [("→ / Space", "הבא", "next"), ("←", "הקודם", "back"), ("Home / End", "התחלה / סוף", "first / last"),
+         ("1–9", "קפיצה לקישור בשקף", "follow a link on the slide"), ("U", "חזרה מקפיצה", "return from a jump"),
+         ("M", "מפה (שקף הרכזת)", "map (hub slide)"), ("O", "מבט־על", "overview"), ("N", "הערות", "notes"),
+         ("P", "מסך מציג בחלון נפרד", "presenter window"), ("B / .", "מסך שחור", "black screen"),
+         ("R", "תנועה מופחתת", "reduced motion"), ("F", "מסך מלא", "full screen"), ("?", "המקשים האלה", "these keys")]
+HELP = "<b>" + E(S["help"]) + "</b><br>" + "<br>".join(f"<kbd>{E(k)}</kbd>{E(h if _HE else en)}" for k, h, en in _KEYS)
+CFG = {"POS": POS, "ROWS": ROWS, "RTL": RTL, "CANVAS": CANVAS, "HUB": HUB_I, "START": START_I,
+       "IDS": [s.get("id") for s in slides], "TITLES": [s.get("actionTitle") or s.get("role", "") for s in slides],
+       "T": {k: S[k] for k in ("correct", "incorrect", "answer", "next", "notes", "end", "step", "presenter", "goBack")},
+       "RM": RM_META, "LANG": LANG, "PDF": PDF}
+RUNTIME = open(os.path.join(HERE, "deck_runtime.js"), encoding="utf-8").read().replace(
+    "/*CFG*/{}", json.dumps(CFG, ensure_ascii=False).replace("</", "<\\/"))
 
 HTML = r'''<!DOCTYPE html><html lang="''' + E(LANG) + '"' + (' dir="rtl"' if RTL else '') + r'''><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>''' + E(meta.get("title", "Deck")) + r'''</title><style>
@@ -536,6 +621,26 @@ pre.code{color:#cfe;font-family:var(--mono);font-size:22px;padding:24px;text-ali
 .eg-ans{display:none;font-size:27px;margin-top:12px}.eg-ans.inline{display:block}.eg-note{font-size:20px;color:var(--mute);margin-top:10px}
 .eg-img{max-width:100%;max-height:380px;border-radius:10px;border:1px solid var(--hair)}.eg-link{font-size:26px;margin-top:10px}.eg-link a{color:var(--accent)}
 .notes{display:none}.ov{display:none}
+.slide{transform-origin:50% 50%;backface-visibility:hidden}
+body.d3 .stage{perspective:2600px;perspective-origin:50% 50%}body.d3 .world{transform-style:preserve-3d}
+.mv{position:absolute;inset:0}
+#tl{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:40;pointer-events:none}#tl:empty{display:none}
+#tl>.slide{left:0!important;top:0!important;transform:none!important}#tl .fl{position:absolute;margin:0;z-index:5}
+.pts li.strike,.statement p.strike{color:var(--mute)}.st{background:linear-gradient(var(--accent2),var(--accent2)) no-repeat ''' + START + r''' 56%/0 4px;transition:background-size .7s var(--ease) .45s}
+.slide.in .strike.x .st{background-size:100% 4px}
+.photo.kb{animation:kb 26s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+body.rm .photo.kb{animation:none}
+.hot{position:absolute;z-index:8;border:3px dashed transparent;border-radius:14px;background:transparent;cursor:pointer;transition:border-color .3s,background .3s}
+.hot:hover,.hot:focus-visible{border-color:var(--accent2);background:rgba(255,255,255,.08)}body.ui .slide.in .hot{border-color:rgba(127,140,155,.45)}
+.links{position:absolute;bottom:96px;''' + START + r''':var(--m);display:flex;gap:14px;flex-wrap:wrap;z-index:6}
+.lk{font:inherit;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px;border-radius:999px;border:1.5px solid var(--hair);background:rgba(255,255,255,.9);color:var(--ink);cursor:pointer}
+.slide.dark .lk{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}.lk:hover,.lk:focus-visible{border-color:var(--accent2)}
+.lk-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-size:17px}.lk-back .lk-n{background:var(--mute)}
+#blk{position:fixed;inset:0;background:#000;z-index:90;display:none;cursor:none}#blk.on{display:block}
+#help{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(8,12,18,.72)}#help.on{display:flex}
+#help .box{background:#121c27;color:#e8eef3;border-radius:18px;padding:34px 44px;font-size:19px;line-height:1.9;min-width:460px}#help kbd{display:inline-block;min-width:34px;text-align:center;font:700 16px var(--mono);background:#24313f;border-radius:6px;padding:1px 8px;margin-inline-end:12px}
+#hb{display:none}#hb.on{display:inline}.mhide{visibility:hidden!important}
+body.nocur,body.nocur *{cursor:none!important}
 [data-step]{opacity:0;transform:translateY(26px);transition:opacity .6s var(--ease),transform .8s var(--ease)}
 .slide.in [data-step].on{opacity:1;transform:none}
 body.rm [data-step]{transform:none;transition:opacity .15s linear}body.rm .tile{transition:none}
@@ -546,70 +651,17 @@ body.rm [data-step]{transform:none;transition:opacity .15s linear}body.rm .tile{
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(14,22,32,.95);color:#e8eef3;padding:24px 8vw;font-size:24px;line-height:1.5;transform:translateY(100%);transition:.4s;z-index:60;''' + ('direction:rtl' if RTL else '') + r'''}#notes.open{transform:none}
 body.overview .slide{cursor:pointer}body.overview .ov{display:block;position:absolute;''' + END + r''':40px;top:20px;font-size:180px;font-weight:800;color:var(--accent2);z-index:9}
 @media print{@page{size:1920px 1080px;margin:0}html,body{height:auto;overflow:visible}.vp{position:static}.stage{position:static;transform:none!important;width:1920px;height:auto}.world{position:static;transform:none!important}
-.slide{position:relative!important;left:auto!important;top:auto!important;break-after:page;box-shadow:none}[data-step]{opacity:1!important;transform:none!important}.hud,#notes{display:none}
+.slide{position:relative!important;left:auto!important;top:auto!important;transform:none!important;break-after:page;box-shadow:none}.hot,#tl,#help,#blk{display:none!important}.photo.kb{animation:none}
+.st{background-size:100% 4px!important}[data-step]{opacity:1!important;transform:none!important}.hud,#notes{display:none}
 .eg-reveal,.eg-fb,.eg-note,.opt .cnt,.opt .bar{display:none}}
-body.pdf [data-step]{opacity:1;transform:none}
-</style></head><body class="''' + BODYCLS + r'''">
-<div class="vp"><div class="stage" id="stage"><div class="world" id="world">''' + SECTIONS_HTML + r'''</div></div></div>
-<div class="hud"><div class="box"><span id="count" dir="ltr"></span><button type="button" data-a="map">Map</button><button type="button" data-a="ov">Overview</button><button type="button" data-a="n">Notes</button><button type="button" data-a="rm" aria-pressed="false">Motion</button><button type="button" data-a="f">Full</button></div></div>
-<div id="notes" aria-live="off"></div>
+body.pdf [data-step]{opacity:1;transform:none}body.pdf .st{background-size:100% 4px}
+</style></head><body class="''' + BODYCLS + (' d3' if DEPTH else '') + r'''">
+<div class="vp"><div class="stage" id="stage"><div class="mv" id="mv"><div class="world" id="world">''' + SECTIONS_HTML + r'''</div></div><div id="tl" aria-hidden="true"></div></div></div>
+<div class="hud"><div class="box"><span id="count" dir="ltr"></span><button type="button" id="hb" data-a="back">''' + E(S["goBack"]) + r'''</button><button type="button" data-a="map">Map</button><button type="button" data-a="ov">Overview</button><button type="button" data-a="n">Notes</button><button type="button" data-a="rm" aria-pressed="false">Motion</button><button type="button" data-a="f">Full</button></div></div>
+<div id="notes" aria-live="off"></div><div id="blk"></div>
+<div id="help" role="dialog" aria-label="keys"><div class="box">''' + HELP + r'''</div></div>
 <script>
-const ROWS=''' + json.dumps(ROWS) + r''', ORDER=''' + json.dumps(ORDER) + r''', ZOOM=''' + ("true" if ZOOM else "false") + r''', RTL=''' + ("true" if RTL else "false") + r''';
-const T=''' + json.dumps({k: S[k] for k in ("correct", "incorrect", "answer")}, ensure_ascii=False) + r''';
-const HUB=''' + json.dumps(next((i for i, s in enumerate(slides) if s.get("role") == "agenda"), 0)) + r''';
-const SW=1920,SH=1080,GX=520,GY=520,stage=document.getElementById('stage'),world=document.getElementById('world');
-const slides=[...document.querySelectorAll('.slide')];
-let RM=''' + ("true" if RM_META else "false") + r'''||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-function setRM(v){RM=v;document.body.classList.toggle('rm',RM);const b=document.querySelector('[data-a=rm]');if(b)b.setAttribute('aria-pressed',RM?'true':'false');}
-setRM(RM);
-const pos=[];let k=0;ROWS.forEach((n,r)=>{for(let c=0;c<n;c++){const idx=ORDER[k++];pos[idx]={x:c*(SW+GX),y:r*(SH+GY)};}});
-slides.forEach((s,i)=>{s.style.left=pos[i].x+'px';s.style.top=pos[i].y+'px';const o=s.querySelector('.ov');if(o)o.textContent=String(i+1).padStart(2,'0');const pg=s.querySelector('.runhead .pg');if(pg)pg.textContent=String(i+1).padStart(2,'0');});
-function layout(){const f=Math.min(innerWidth/SW,innerHeight/SH);stage.style.transform=`translate(${(innerWidth-SW*f)/2}px,${(innerHeight-SH*f)/2}px) scale(${f})`;}
-addEventListener('resize',layout);layout();
-const cam={cx:SW/2,cy:SH/2,k:1};function apply(){world.style.transform=`translate(${SW/2-cam.cx*cam.k}px,${SH/2-cam.cy*cam.k}px) scale(${cam.k})`;}
-const tgt=i=>({cx:pos[i].x+SW/2,cy:pos[i].y+SH/2,k:1});
-let raf=0,fid=0;
-function vw(w0,w1,d,rho){const r2=rho*rho,r4=r2*r2;const b0=(w1*w1-w0*w0+r4*d*d)/(2*w0*r2*d),b1=(w1*w1-w0*w0-r4*d*d)/(2*w1*r2*d);const r0=Math.log(Math.sqrt(b0*b0+1)-b0),r1=Math.log(Math.sqrt(b1*b1+1)-b1);const S=(r1-r0)/rho;return{S,f:t=>{const s=t*S,u=(w0/r2)*Math.cosh(r0)*Math.tanh(rho*s+r0)-(w0/r2)*Math.sinh(r0);return{u:u/d,w:w0*Math.cosh(r0)/Math.cosh(rho*s+r0)};}};}
-function fly(to,inst){cancelAnimationFrame(raf);const id=++fid,fr={...cam};if(inst||RM){Object.assign(cam,to);apply();return Promise.resolve();}
-const w0=SW/fr.k,w1=SW/to.k,dx=to.cx-fr.cx,dy=to.cy-fr.cy,dd=Math.hypot(dx,dy);let S,f;
-if(dd<2){const L=Math.log(w1/w0);S=Math.abs(L)/1.35+.001;f=t=>({u:0,w:w0*Math.exp(L*t)});}else{const o=vw(w0,w1,dd,1.35);S=o.S;f=o.f;}
-const dur=Math.min(2400,Math.max(1000,S*600)),t0=performance.now();
-return new Promise(res=>{const st=now=>{if(id!==fid)return res();let t=Math.min(1,(now-t0)/dur);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,r=f(e);cam.cx=fr.cx+(dd<2?0:dx*r.u);cam.cy=fr.cy+(dd<2?0:dy*r.u);cam.k=SW/r.w;apply();if(t<1)raf=requestAnimationFrame(st);else{Object.assign(cam,to);apply();res();}};raf=requestAnimationFrame(st);});}
-let idx=0,step=0,ov=false;
-function setStep(i,s){slides[i].querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',+e.dataset.step<=s));step=s;}
-function maxStep(i){return +slides[i].dataset.max||0;}
-function activate(i){slides.forEach((s,j)=>{s.classList.toggle('in',j===i);s.inert=(j!==i)&&!ov;});document.getElementById('count').textContent=(i+1)+' / '+slides.length;const n=slides[i].querySelector('.notes');document.getElementById('notes').textContent=n?n.textContent:'';}
-function go(i,opt){opt=opt||{};i=Math.max(0,Math.min(slides.length-1,i));if(ov){ov=false;document.body.classList.remove('overview');}
-if(document.activeElement&&document.activeElement!==document.body&&slides[idx].contains(document.activeElement))document.activeElement.blur();
-idx=i;setStep(i,opt.step==='max'?maxStep(i):0);activate(i);fly(tgt(i),opt.inst);}
-function next(){if(ov)return;if(step<maxStep(idx))setStep(idx,step+1);else if(idx<slides.length-1)go(idx+1);}
-function prev(){if(ov)return;if(step>0)setStep(idx,step-1);else if(idx>0)go(idx-1,{step:'max'});}
-function overview(){if(ov){go(idx);return;}ov=true;document.body.classList.add('overview');slides.forEach(s=>{s.classList.add('in');s.inert=false;});
-const cols=Math.max(...ROWS),W=cols*SW+(cols-1)*GX,H=ROWS.length*SH+(ROWS.length-1)*GY;fly({cx:W/2,cy:H/2,k:Math.min(SW/(W+300),SH/(H+300))});}
-/* quizzes + local polls: real radio buttons, local feedback, no network, keys never leak to the deck */
-document.querySelectorAll('.engage').forEach(g=>{const opts=[...g.querySelectorAll('.opt')];if(!opts.length)return;
-const fb=g.querySelector('.eg-fb'),mode=g.dataset.mode,corr=g.dataset.correct,counts={};let total=0;
-opts.forEach((b,i)=>{b.tabIndex=i?-1:0;});
-function choose(b){opts.forEach(o=>{o.setAttribute('aria-checked',o===b?'true':'false');o.tabIndex=o===b?0:-1;});
-if(mode==='quiz'){opts.forEach(o=>o.classList.remove('ok','no'));const ok=b.dataset.opt===corr;b.classList.add(ok?'ok':'no');fb.textContent=(ok?T.correct:T.incorrect)+(b.dataset.fb?' '+b.dataset.fb:'');}
-else{counts[b.dataset.opt]=(counts[b.dataset.opt]||0)+1;total++;opts.forEach(o=>{const c=counts[o.dataset.opt]||0;o.querySelector('.cnt').textContent=c;o.querySelector('.bar').style.width=(100*c/total)+'%';});}}
-opts.forEach((b,i)=>{b.addEventListener('click',e=>{e.stopPropagation();choose(b);});
-b.addEventListener('keydown',e=>{const fwd=['ArrowDown',RTL?'ArrowLeft':'ArrowRight'],back=['ArrowUp',RTL?'ArrowRight':'ArrowLeft'];
-if(fwd.includes(e.key)||back.includes(e.key)){e.preventDefault();const j=(i+(fwd.includes(e.key)?1:-1)+opts.length)%opts.length;opts[j].focus();}
-else if(e.key===' '||e.key==='Enter'){e.preventDefault();choose(b);}e.stopPropagation();});});
-const rv=g.querySelector('.eg-reveal');if(rv)rv.addEventListener('click',e=>{e.stopPropagation();const c=opts.find(o=>o.dataset.opt===corr);if(!c)return;opts.forEach(o=>o.classList.remove('no'));c.classList.add('ok');c.focus();fb.textContent=g.querySelector('.eg-ans').textContent;});});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){({map:()=>go(HUB),ov:overview,n:()=>document.getElementById('notes').classList.toggle('open'),rm:()=>setRM(!RM),f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()})[a.dataset.a]();return;}
-if(e.target.closest('.engage'))return;
-if(ov){const s=e.target.closest('.slide');if(s)go(slides.indexOf(s));return;}
-const g=e.target.closest('[data-goto]');if(g){go(+g.dataset.goto);return;}});
-addEventListener('keydown',e=>{const k=e.key,t=e.target;
-if(t&&t.closest&&t.closest('.engage,input,textarea,select,[contenteditable]'))return;      /* interaction owns its keys */
-if((k===' '||k==='Enter')&&t&&t.closest&&t.closest('button,a'))return;                       /* let the focused control act */
-if([' ','ArrowRight','ArrowDown','PageDown','Enter'].includes(k)){e.preventDefault();next();}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))prev();else if(k==='m'||k==='M')go(HUB);else if(k==='o'||k==='O')overview();else if(k==='n'||k==='N')document.getElementById('notes').classList.toggle('open');else if(k==='r'||k==='R')setRM(!RM);else if(k==='f'||k==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();else if(k==='Escape'){document.getElementById('notes').classList.remove('open');if(ov)go(idx);}});
-let it;addEventListener('mousemove',()=>{document.body.classList.add('ui');clearTimeout(it);it=setTimeout(()=>document.body.classList.remove('ui'),2500);});
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>go(0,{inst:true}));
-window.deck={go,next,prev,overview,setRM,state:()=>({idx,step,RM})};
-</script></body></html>'''
+''' + RUNTIME + r'''</script></body></html>'''
 
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(HTML)

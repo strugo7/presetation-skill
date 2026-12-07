@@ -36,8 +36,12 @@ python <pptx-skill>/scripts/office/validate.py out.pptx
   `presenterCue` goes into the notes.
 - **Sources:** a citation footer on each slide and generated "Sources & credits" slides with hyperlinks.
 - **Backgrounds:** generated grid (light) / navy (dark); a photo asset gets a navy scrim.
-- **Motion:** `animation.transition:"morph"` and, when `navigation.mode=="zoom"`, Morph on every slide
-  + **Sections** + a map slide, named objects so Morph only matches what it should.
+- **Motion:** `transition` → Morph (fade fallback) / fade / push (direction by RTL); zoom decks get
+  Morph on every slide, canvas decks fade, both with **Sections** + a map slide; named objects so Morph
+  only matches what it should. `animation.reveals` become click-stepped fade entrances (bullets by
+  paragraph); `bullets[].strike` is struck text. Not built: region zoom, diagram build-up, Ken Burns.
+- **Links:** agenda tiles jump to their section; `slide.links` become buttons or invisible hotspots;
+  `kind:"back"` jumps to the last slide viewed.
 
 ## Capabilities
 What this format does with each blueprint feature (layouts, charts, quizzes, polls, reveals, sources,

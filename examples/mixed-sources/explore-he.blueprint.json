@@ -1,0 +1,720 @@
+{
+ "meta": {
+  "title": "שלושה סימנים, עשר שניות",
+  "subtitle": "גרסה לא־לינארית: מפה, ענפים וזום לפרטים",
+  "authors": [
+   "צוות ההדרכה"
+  ],
+  "date": "2026-11-16",
+  "language": "he",
+  "rtl": true,
+  "durationMinutes": 20,
+  "audience": {
+   "who": "סטודנטים מתחילים",
+   "expertise": "lay",
+   "goal": "learn",
+   "profile": "סטודנטים בשנה א׳, משתמשים בדוא״ל יומיומי, בלי רקע באבטחה",
+   "priorKnowledge": "שימוש בדוא״ל ובדפדפן",
+   "motivation": "לא ליפול בהונאה",
+   "convincingEvidence": "דוגמה פתורה ותרגול"
+  },
+  "deliveryMode": "workshop",
+  "tone": "סקרן וחם, בגוף שני רבים",
+  "accessibility": {
+   "reducedMotion": false
+  }
+ },
+ "narrative": {
+  "scaffold": "workshop",
+  "throughline": "שלושה סימנים קבועים חושפים את רוב מיילי הפישינג, ואפשר ללמוד אותם בתרגול קצר.",
+  "ask": "לבדוק את כתובת השולח לפני כל לחיצה על קישור.",
+  "objectives": {
+   "know": [
+    "שלושת הסימנים: כתובת שולח, דחיפות מלאכותית, קישור שלא תואם",
+    "מתקפת פישינג עוברת ארבעה שלבים, ואפשר לעצור אותה בשני"
+   ],
+   "feel": {
+    "from": "\"לי זה לא יקרה\"",
+    "to": "ביטחון שאפשר לזהות בעשר שניות"
+   },
+   "do": {
+    "action": "לבדוק את כתובת השולח לפני כל לחיצה על קישור, ולדווח על מייל חשוד אחד",
+    "when": "השבוע, בכל מייל שיש בו קישור",
+    "firstStep": "לפתוח עכשיו את תיבת הדואר ולבדוק את המייל האחרון עם קישור"
+   }
+  }
+ },
+ "design": {
+  "system": "classroom-workshop",
+  "variant": "cobalt-grid חם, כותרות ממוספרות, כרטיסים מעוגלים",
+  "fonts": {
+   "display": "Assistant",
+   "body": "Assistant",
+   "mono": "JetBrains Mono"
+  }
+ },
+ "sources": [
+  {
+   "id": "notes",
+   "title": "סיכום תוכנית מודעות לפישינג — חצי שנה ראשונה",
+   "shortTitle": "סיכום התוכנית",
+   "kind": "markdown",
+   "file": {
+    "name": "notes.md",
+    "path": "sources/notes.md"
+   },
+   "creator": "צוות ההדרכה (חומר דוגמה)",
+   "accessedAt": "2026-11-16",
+   "notes": "ארגון ונתונים בדויים לצורך דוגמה"
+  },
+  {
+   "id": "results",
+   "title": "תוצאות סימולציות פישינג ינואר–יוני 2026 (נתוני דוגמה)",
+   "shortTitle": "results.csv",
+   "kind": "csv",
+   "file": {
+    "name": "results.csv",
+    "path": "sources/results.csv"
+   },
+   "creator": "צוות ההדרכה (חומר דוגמה)",
+   "accessedAt": "2026-11-16"
+  },
+  {
+   "id": "dash",
+   "title": "לוח מחוונים של הסימולציות, יוני 2026 (צילום מסך)",
+   "shortTitle": "צילום לוח המחוונים",
+   "kind": "image",
+   "file": {
+    "name": "dashboard.png",
+    "path": "sources/dashboard.png"
+   },
+   "creator": "צוות ההדרכה (חומר דוגמה)",
+   "accessedAt": "2026-11-16"
+  },
+  {
+   "id": "attack",
+   "title": "MITRE ATT&CK — T1566 Phishing",
+   "shortTitle": "ATT&CK T1566",
+   "kind": "web",
+   "url": "https://attack.mitre.org/techniques/T1566/",
+   "creator": "The MITRE Corporation",
+   "accessedAt": "2026-11-16",
+   "license": "ATT&CK Terms of Use (© The MITRE Corporation; reproduced with permission)"
+  }
+ ],
+ "assets": [
+  {
+   "id": "dashboard",
+   "path": "sources/dashboard.png",
+   "kind": "screenshot",
+   "provider": "original",
+   "creator": "צוות ההדרכה (חומר דוגמה)",
+   "credit": "צילום מסך מקורי של לוח הדוגמה",
+   "license": "MIT (חומר דוגמה של הריפו)",
+   "alt": "לוח מחוונים: שיעור הקלקה יורד ושיעור דיווח עולה מינואר עד יוני"
+  }
+ ],
+ "sections": [
+  {
+   "id": "chain",
+   "title": "איך המתקפה עובדת",
+   "slideIds": [
+    "model",
+    "worked"
+   ]
+  },
+  {
+   "id": "signs",
+   "title": "שלושת הסימנים",
+   "slideIds": [
+    "sign1",
+    "sign1d",
+    "sign2",
+    "sign3"
+   ]
+  },
+  {
+   "id": "proof",
+   "title": "זה עובד, ותורכם",
+   "slideIds": [
+    "evidence",
+    "quiz"
+   ]
+  }
+ ],
+ "navigation": {
+  "mode": "canvas",
+  "hubSlideId": "hub",
+  "canvas": {
+   "layout": "auto",
+   "depth": false,
+   "spacing": 0.35
+  }
+ },
+ "slides": [
+  {
+   "id": "cover",
+   "role": "cover",
+   "dark": true,
+   "kicker": "סדנת מודעות · שיעור 1",
+   "actionTitle": "שלושה סימנים, עשר שניות: מזהים פישינג לפני שלוחצים",
+   "speakerNotes": "פותחים בשאלה. היום נצא עם שלושה סימנים שבודקים בעשר שניות.",
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "stakes"
+   },
+   "animation": {
+    "transition": "zoom"
+   }
+  },
+  {
+   "id": "myth",
+   "role": "concept",
+   "layout": "statement",
+   "kicker": "מה שכולנו חושבים",
+   "actionTitle": "מייל פישינג לא נראה חשוד. הוא נראה בדיוק כמו מייל רגיל.",
+   "bullets": [
+    {
+     "text": "\"פישינג מלא בשגיאות כתיב ונראה מפוקפק\"",
+     "strike": true
+    },
+    {
+     "text": "כמעט 19 מכל 100 עובדים לחצו על הקישור בינואר"
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "results",
+     "locator": "results.csv!C2",
+     "kind": "fact"
+    }
+   ],
+   "animation": {
+    "transition": "fade",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "bullet:0"
+      ],
+      "note": "קוראים את המשפט בקול, כאילו מסכימים. עוצרים שנייה."
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:1"
+      ],
+      "note": "הקו נמחק והמספר מופיע. נותנים לו לשקוע לפני שממשיכים."
+     }
+    ]
+   },
+   "speakerNotes": "האמונה שמייל מזויף נראה מזויף היא בדיוק מה שהופך אותנו לפגיעים.",
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "surprise",
+    "serves": [
+     "feel"
+    ]
+   }
+  },
+  {
+   "id": "hub",
+   "role": "agenda",
+   "kicker": "המפה",
+   "actionTitle": "שלוש דרכים להיכנס לנושא. בחרו מאיפה מתחילים.",
+   "speakerNotes": "שואלים את החדר מאיפה להתחיל: איך המתקפה עובדת, הסימנים, או ההוכחה שזה עובד. לוחצים על הכרטיס שבחרו; M חוזר לכאן.",
+   "engagement": {
+    "type": "question",
+    "prompt": "מאיפה להתחיל?",
+    "presenterCue": "הצבעה מהירה בידיים, ולוחצים על הכרטיס שנבחר."
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "choice"
+   }
+  },
+  {
+   "id": "model",
+   "section": "chain",
+   "role": "process",
+   "kicker": "המודל",
+   "actionTitle": "מתקפת פישינג עוברת ארבעה שלבים, ואפשר לעצור אותה כבר בשני",
+   "exhibit": {
+    "type": "diagram",
+    "caption": "שרשרת פישינג פשוטה (T1566 בשפת MITRE ATT&CK)",
+    "data": {
+     "kind": "chain",
+     "steps": [
+      "מייל מתחזה",
+      "לחיצה על קישור",
+      "הזנת סיסמה",
+      "גישה לחשבון"
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "הלחיצה היא הרגע שבו אתם עדיין שולטים"
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "attack",
+     "locator": "T1566",
+     "kind": "fact"
+    }
+   ],
+   "animation": {
+    "transition": "zoom",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 5,
+      "zoom": {
+       "x": 0.5,
+       "y": 0,
+       "w": 0.25,
+       "h": 1
+      },
+      "note": "זום על הלחיצה: זה השלב שבו אתם עדיין שולטים."
+     }
+    ]
+   },
+   "speakerNotes": "כל לחיצה מוסיפה שלב לשרשרת. אחרי השלב הרביעי זום על השני: זה המקום שבו הרגל קטן עוצר הכול.",
+   "intent": {
+    "type": "know",
+    "energy": 2,
+    "serves": [
+     "know:1"
+    ]
+   }
+  },
+  {
+   "id": "worked",
+   "section": "chain",
+   "role": "evidence",
+   "layout": "full-exhibit",
+   "kicker": "דוגמה פתורה",
+   "actionTitle": "שלוש הודעות, ואחת מהן היא שלכם",
+   "exhibit": {
+    "type": "diagram",
+    "caption": "מהלך מייל פישינג אופייני, מפושט",
+    "data": {
+     "kind": "sequence",
+     "actors": [
+      "תוקף",
+      "עובד/ת",
+      "אתר מזויף"
+     ],
+     "messages": [
+      {
+       "from": "תוקף",
+       "to": "עובד/ת",
+       "label": "מייל מ-support@paypa1.com"
+      },
+      {
+       "from": "עובד/ת",
+       "to": "אתר מזויף",
+       "label": "לחיצה על \"אמתו את החשבון\"",
+       "emphasis": true
+      },
+      {
+       "from": "אתר מזויף",
+       "to": "תוקף",
+       "label": "שם משתמש וסיסמה"
+      }
+     ]
+    }
+   },
+   "citations": [
+    {
+     "sourceId": "notes",
+     "locator": "תצפית 3",
+     "kind": "fact"
+    }
+   ],
+   "animation": {
+    "transition": "push",
+    "build": "steps"
+   },
+   "links": [
+    {
+     "to": "sign1",
+     "label": "לסימן הראשון: הכתובת",
+     "kind": "branch"
+    },
+    {
+     "to": "hub",
+     "label": "למפה",
+     "kind": "back"
+    }
+   ],
+   "speakerNotes": "הודעה אחת בכל לחיצה. עוצרים על ההודעה המודגשת: זו הפעולה היחידה שבידיים שלכם.",
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:1"
+    ]
+   }
+  },
+  {
+   "id": "sign1",
+   "section": "signs",
+   "role": "concept",
+   "kicker": "סימן 1",
+   "actionTitle": "כתובת השולח: אות אחת שונה מספיקה",
+   "exhibit": {
+    "type": "code",
+    "side": "left",
+    "data": "From: IT Support <it-support@micros0ft-help.com>\nSubject: הסיסמה שלך תפוג היום\n\nלחצו כאן כדי לשמור על הגישה לחשבון."
+   },
+   "bullets": [
+    {
+     "text": "קוראים את הדומיין מהסוף להתחלה"
+    },
+    {
+     "text": "0 במקום o, 1 במקום l"
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "notes",
+     "locator": "תצפית 3",
+     "kind": "fact"
+    }
+   ],
+   "animation": {
+    "transition": "morph",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "bullet:0"
+      ],
+      "zoom": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 0.3
+      },
+      "note": "זום על שורת From. שואלים: מה לא בסדר כאן?"
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:1"
+      ]
+     }
+    ]
+   },
+   "links": [
+    {
+     "to": "sign1d",
+     "label": "למה דווקא הסימן הזה?",
+     "kind": "detail",
+     "region": {
+      "x": 0.05,
+      "y": 0.3,
+      "w": 0.4,
+      "h": 0.45
+     }
+    },
+    {
+     "to": "hub",
+     "label": "למפה",
+     "kind": "back"
+    }
+   ],
+   "speakerNotes": "זה הסימן שהכי פחות עובדים זיהו. לחיצה על המייל עצמו פותחת את הפירוט.",
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:0"
+    ]
+   }
+  },
+  {
+   "id": "sign1d",
+   "section": "signs",
+   "role": "evidence",
+   "layout": "big-number",
+   "kicker": "פירוט",
+   "actionTitle": "הכתובת היא הסימן שהכי פחות עובדים זיהו",
+   "exhibit": {
+    "type": "chart",
+    "bigNumber": {
+     "value": "1",
+     "unit": "אות",
+     "context": "ההבדל בין micros0ft ל-microsoft"
+    }
+   },
+   "citations": [
+    {
+     "sourceId": "notes",
+     "locator": "תצפית 3",
+     "kind": "fact"
+    }
+   ],
+   "animation": {
+    "place": {
+     "parent": "sign1",
+     "x": -0.25,
+     "y": 0.34,
+     "scale": 0.16,
+     "rotate": -4
+    }
+   },
+   "links": [
+    {
+     "to": "sign1",
+     "label": "חזרה לסימן",
+     "kind": "back"
+    }
+   ],
+   "speakerNotes": "הפירוט יושב בתוך השקף של הסימן. U מחזיר בדיוק לאן שהיינו.",
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "surprise",
+    "serves": [
+     "feel"
+    ]
+   }
+  },
+  {
+   "id": "sign2",
+   "section": "signs",
+   "role": "concept",
+   "kicker": "סימן 2",
+   "actionTitle": "דחיפות מלאכותית: \"היום\", \"מיד\", \"אחרת החשבון ייחסם\"",
+   "bullets": [
+    {
+     "text": "לחץ זמן נועד לעקוף את הבדיקה שלכם"
+    },
+    {
+     "text": "ארגון אמיתי לא נועל חשבון בתוך שעה במייל"
+    }
+   ],
+   "animation": {
+    "transition": "morph"
+   },
+   "links": [
+    {
+     "to": "hub",
+     "label": "למפה",
+     "kind": "back"
+    }
+   ],
+   "speakerNotes": "שימו לב שהכותרת עוברת ממקום למקום: אותו מבנה, סימן חדש.",
+   "intent": {
+    "type": "know",
+    "energy": 2,
+    "serves": [
+     "know:0"
+    ]
+   }
+  },
+  {
+   "id": "sign3",
+   "section": "signs",
+   "role": "concept",
+   "kicker": "סימן 3",
+   "actionTitle": "קישור שלא תואם: מעבר עכבר לפני כל לחיצה",
+   "bullets": [
+    {
+     "text": "הטקסט אומר דבר אחד, הכתובת בתחתית הדפדפן אחר"
+    },
+    {
+     "text": "בטלפון: לחיצה ארוכה, לא לחיצה"
+    }
+   ],
+   "animation": {
+    "transition": "morph"
+   },
+   "links": [
+    {
+     "to": "evidence",
+     "label": "להוכחה שזה עובד",
+     "kind": "branch"
+    },
+    {
+     "to": "hub",
+     "label": "למפה",
+     "kind": "back"
+    }
+   ],
+   "speakerNotes": "שלושה סימנים, כל אחד בודקים בשלוש שניות.",
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:0"
+    ]
+   }
+  },
+  {
+   "id": "evidence",
+   "section": "proof",
+   "role": "evidence",
+   "kicker": "זה עובד",
+   "actionTitle": "אחרי חצי שנה של תרגול, עובדים לוחצים פי שלושה פחות",
+   "exhibit": {
+    "type": "chart",
+    "side": "left",
+    "caption": "שיעור הקלקה חודשי, 400 עובדים (נתוני דוגמה)",
+    "data": {
+     "kind": "line",
+     "categories": [
+      "ינו׳",
+      "פבר׳",
+      "מרץ",
+      "אפר׳",
+      "מאי",
+      "יוני"
+     ],
+     "series": [
+      {
+       "name": "שיעור הקלקה",
+       "values": [
+        18.5,
+        15.2,
+        12.8,
+        9.6,
+        7.9,
+        6.1
+       ]
+      }
+     ],
+     "unit": "%",
+     "yLabel": "אחוז העובדים שלחצו",
+     "decimals": 1
+    }
+   },
+   "bullets": [
+    {
+     "text": "מ-18.5% בינואר ל-6.1% ביוני",
+     "lead": "ירידה חדה"
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "results",
+     "locator": "results.csv!C2:C7",
+     "kind": "fact"
+    }
+   ],
+   "animation": {
+    "transition": "zoom",
+    "place": {
+     "rotate": -4
+    },
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:0"
+      ],
+      "note": "ההקלה בחדר: זה עובד, ולא צריך להיות מומחים."
+     }
+    ]
+   },
+   "speakerNotes": "הקו יורד כל חודש. הקפיצה הגדולה הגיעה עם דף ההסבר המיידי.",
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "relief",
+    "serves": [
+     "feel"
+    ]
+   }
+  },
+  {
+   "id": "quiz",
+   "section": "proof",
+   "role": "concept",
+   "kicker": "תרגול",
+   "actionTitle": "תורכם: איזה פרט במייל הזה הוא הסימן החשוד ביותר?",
+   "exhibit": {
+    "type": "code",
+    "data": "From: Payroll <payroll@company-hr-portal.co>\nSubject: עדכון דחוף לתלוש של החודש\n\nאשרו את פרטי הבנק עד 17:00 היום."
+   },
+   "engagement": {
+    "type": "quiz",
+    "prompt": "בחרו תשובה אחת",
+    "options": [
+     {
+      "id": "a",
+      "text": "הדומיין של השולח"
+     },
+     {
+      "id": "b",
+      "text": "השעה 17:00"
+     },
+     {
+      "id": "c",
+      "text": "המילה \"תלוש\""
+     }
+    ],
+    "correctOptionId": "a",
+    "feedback": {
+     "a": "נכון: company-hr-portal.co אינו הדומיין של הארגון.",
+     "b": "הדחיפות היא סימן, אבל הכתובת חדה יותר.",
+     "c": "המילה לגיטימית. בדקו קודם את הכתובת."
+    },
+    "presenterCue": "20 שניות לבחירה, ואז חושפים.",
+    "answerPlacement": "next-slide"
+   },
+   "citations": [
+    {
+     "sourceId": "notes",
+     "locator": "תצפית 3",
+     "kind": "derived"
+    }
+   ],
+   "animation": {
+    "transition": "zoom",
+    "place": {
+     "rotate": -4
+    }
+   },
+   "speakerNotes": "שאלת תרגול אחת על כל שלושת הסימנים.",
+   "intent": {
+    "type": "do",
+    "energy": 4,
+    "device": "rehearsal",
+    "serves": [
+     "do"
+    ]
+   }
+  },
+  {
+   "id": "close",
+   "role": "close",
+   "dark": true,
+   "actionTitle": "השבוע: בדקו את כתובת השולח בכל מייל עם קישור, ודווחו על אחד חשוד.",
+   "speakerNotes": "הבקשה קטנה ומדידה. בשבוע הבא נתחיל מהמיילים שדיווחתם עליהם.",
+   "intent": {
+    "type": "do",
+    "energy": 4,
+    "device": "first-step",
+    "serves": [
+     "do"
+    ]
+   },
+   "animation": {
+    "transition": "zoom"
+   }
+  }
+ ]
+}

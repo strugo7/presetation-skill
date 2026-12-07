@@ -25,6 +25,22 @@ cells), and the team's untested estimate is marked `disputed`.
 | Direction | `classroom-workshop`: green/orange, numbered kickers, rounded cards, grid | `executive-data-briefing`: navy/amber, running head, hairline frames, compact titles |
 | Interaction | posed question + quiz (live in HTML; answer slide in PPTX/PDF) | none |
 
+## A third cut: the same lesson, explored (`explore-he.blueprint.json`)
+The student lesson as a **non-linear canvas** (`navigation.mode:"canvas"`). Open the HTML and press `O`
+to see the map.
+| Slide | What it shows |
+|---|---|
+| `myth` | strike-through reframe: the belief appears, the next click strikes it and the number arrives |
+| `hub` | the map: the room chooses where to start (tiles fly to their section; `M` returns) |
+| `model` | build-up chain (one node per click), then a region zoom on "the click" |
+| `worked` | sequence messages one per click; `push` transition; links onward and back |
+| `sign1` → `sign1d` | a hotspot over the email dives into a detail **nested inside the slide** (`place.parent`, scale 0.16); `U` returns to the same click |
+| `sign2`, `sign3` | `morph`: the title flies, the rest cross-fades |
+| `evidence`, `quiz` | the proof section, tilted −4° on the canvas; the camera turns to meet it |
+Presenter: `P` opens the presenter window with a cue per click (`reveals[].note`), `#sign1/1` deep-links
+to a click, `?` lists the keys. PPTX gets Sections, linked tiles, push, click-stepped reveals and back
+links; PDF gets every slide upright, in reading order.
+
 ## Build
 ```bash
 examples/mixed-sources/build.sh      # HTML + PPTX + PDF for both decks → examples/mixed-sources/build/ (git-ignored)

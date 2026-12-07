@@ -62,14 +62,33 @@ has a working path. The full matrix lives in presentation-studio/references/form
   clicks; see techniques.md §3.
 - **PDF:** linear, in reading order.
 
+## 5b. Links, branches and the way back (`slide.links`, canvas mode)
+- **What for:** answering the room's question by jumping, not by hunting slides: a detail behind a
+  claim, the other branch of a choice, the appendix table. The talk's spine still runs on →.
+- **HTML:** a `region` link is an invisible hotspot over the thing itself (outlined when the mouse
+  moves); other links are numbered buttons at the foot. Keys `1–9` follow them. Every jump is pushed
+  on a stack: `U`, the HUD "Back" button or a `kind:"back"` link returns to the **same slide and
+  step**. `M` also pushes, so `U` after the map returns to where you were.
+- **PPTX:** buttons and hotspots are hyperlinks; `back` = "last slide viewed". Agenda tiles link to
+  their section.
+- **PDF:** button labels print as text; nothing jumps.
+- **Rules:** every branch has a way back; ≤ 3 links per slide in a live talk; label links with what
+  the room asked ("Why this one?"), not "More".
+
+## 5c. Presenter toolkit (HTML)
+`P` opens a presenter window (current slide, the cue for this click from `reveals[].note`, notes,
+next, elapsed timer, clock); its keys drive the deck. `B` or `.` blacks the screen, `?` lists keys,
+`#slide/step` in the URL restarts at any click, a held key never skips, and a press during a motion
+finishes it faster instead of skipping it.
+
 ## 6. Motion and reduced motion
 - **Restraint.** Motion segments ideas and carries continuity (techniques.md). Never put meaning only
   in motion.
 - **HTML respects** `prefers-reduced-motion` and `meta.accessibility.reducedMotion`; the presenter can
-  also toggle with `R` or the Motion button. In reduced mode there is no camera flight and reveals are
-  short fades with no movement.
-- **PPTX:** apart from transitions, no animation is generated. If you specify entrance animations,
-  describe them in `animation.notes` for the presenter to add. Keep them subtle.
+  also toggle with `R` or the Motion button. In reduced mode there is no camera flight or transition,
+  no Ken Burns, and reveals are short fades with no movement.
+- **PPTX:** transitions plus click-stepped fade entrances for reveals; none when
+  `meta.accessibility.reducedMotion`. Region zoom and build-up are not generated.
 - **PDF** captures every reveal step and every answer as static content.
 
 ## 7. Patterns from practice (sources: design-gallery.md #4, #7, #8, #12, #13)
@@ -91,3 +110,5 @@ has a working path. The full matrix lives in presentation-studio/references/form
 - [ ] any poll that needs more than one device names the external tool in `presenterCue`
 - [ ] no slide's meaning depends on an animation
 - [ ] hub decks have a `hubSlideId` and `zoomTargets` that exist (`validate_blueprint.py`)
+- [ ] every `links` branch has a way back; nested details (`place.parent`) are reachable by a link
+- [ ] every region zoom and morph has a static twin (title, caption or kicker says the same)

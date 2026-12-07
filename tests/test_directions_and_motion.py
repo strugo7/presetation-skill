@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Direction previews (same blueprint, 2-3 systems side by side), chart colours that stay distinct in
-every system, and motion behaviour that the docs promise (PPTX transitions; HTML ignores them)."""
+every system, and motion behaviour that the docs promise (transitions in PPTX and HTML)."""
 import json
 import os
 import re
@@ -128,7 +128,7 @@ class ChartColours(TmpDirMixin, unittest.TestCase):
 
 
 class MotionMatchesDocs(TmpDirMixin, unittest.TestCase):
-    """format-capabilities.md: PPTX maps transitions; HTML ignores them (camera flight); reveal zoom unused."""
+    """format-capabilities.md: PPTX maps transitions; HTML runs them (fade/push/morph/none, zoom = camera)."""
     def bp(self):
         mk = lambda i, tr: {"id": "s%d" % i, "role": "concept", "actionTitle": "Slide %d" % i,
                             **({"animation": {"transition": tr}} if tr else {})}
@@ -145,23 +145,28 @@ class MotionMatchesDocs(TmpDirMixin, unittest.TestCase):
         self.assertIn("p159:morph", xml[2])
         self.assertIn("<p:fade/>", xml[2])                # fallback for apps without Morph
         self.assertIn("<p:fade/>", xml[3])
-        self.assertIn("<p:fade/>", xml[4])                # push is built as a fade
-        self.assertNotIn("push", xml[4])
+        self.assertIn('<p:push dir="l"/>', xml[4])        # a real push (dir="r" in RTL decks)
         self.assertNotIn("transition", xml[5])
         # shared names so Morph matches titles across slides
         prs = Presentation(out)
         self.assertTrue(all(any(sh.name == "!!title" for sh in s.shapes) for s in prs.slides))
 
-    def test_html_ignores_transition_and_reveal_zoom(self):
+    def test_html_honours_transitions_and_region_zoom(self):
         bp = self.bp()
-        bp["slides"][1]["animation"]["reveals"] = [{"step": 1, "show": ["title"], "zoom": "annotate"}]
+        bp["slides"][1]["animation"]["reveals"] = [{"step": 1, "show": ["title"], "zoom": "annotate"}]   # legacy string: ignored
+        bp["slides"][2]["animation"]["reveals"] = [{"step": 1, "show": ["title"], "zoom": {"x": .5, "y": 0, "w": .5, "h": .5},
+                                                    "note": "pause here"}]
         path = write_tmp_blueprint(bp, self.tmp)
         out = os.path.join(self.tmp, "h")
         run_script("render_html.py", path, out)
         with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
             h = f.read()
-        self.assertNotIn("morph", h.lower())
-        self.assertNotIn("data-zoom", h)
+        self.assertIn('id="s-s2" data-max="1" data-tr="morph"', h)
+        self.assertIn('data-tr="fade"', h)
+        self.assertIn('data-tr="push"', h)
+        self.assertIn('data-tr="none"', h)
+        self.assertEqual(h.count("data-zooms="), 1)        # only the region object
+        self.assertIn("data-snotes=", h)
         self.assertIn('data-step="1"', h)                 # the reveal itself is built
         self.assertIn('id="count" dir="ltr"', h)          # "1 / 5" never flips to "5 / 1" in RTL decks
 
