@@ -57,11 +57,24 @@ No blueprint field changes for this path. Old blueprints are untouched, because 
 `design.system` on temporary copies.
 
 ## 2. Typography
-Hebrew/RTL or another non-Latin script: choose a font that actually has those glyphs (e.g. **Assistant**,
-Heebo, Noto) and set it as the body/display — never rely on a Latin display font for non-Latin text.
-Otherwise pick a distinctive display face + a clean body (avoid Inter/Roboto/Arial *as the display*).
-Use size and weight for hierarchy, one or two families max. Reserve a monospace only for code/command
-tokens. Write `fonts.display/body/mono`.
+Don't default to the same face every time. Pick a **pairing** from `shared/fonts/catalog.json` that
+matches the deck's voice and write `design.fontPairing` (or `design.fonts.display/body/mono` by catalog
+id/family for a custom pair):
+
+| Voice | Pairing (display / body) |
+|---|---|
+| Calm, institutional, default | `clear` (Assistant), `institutional` (Noto Serif / Noto Sans Hebrew) |
+| Product, modern, crisp | `modern` (Heebo), `geometric` (Miriam Libre / Heebo), `grotesk` (Space Grotesk / Heebo) |
+| Workshop, students, warm | `friendly` (Rubik), `playful` (Fredoka / Rubik), `handmade` (Playpen Sans Hebrew / Assistant) |
+| Keynote, campaign, bold | `poster` (Secular One / Heebo), `condensed` (Karantina / Heebo), `magazine` (Suez One / Assistant) |
+| Report, essay, culture | `editorial` (Frank Ruhl Libre / Assistant), `academic` (David Libre / Noto Sans Hebrew), `elegant` (Bellefair / Assistant) |
+| Engineering, data | `technical` (IBM Plex Sans Hebrew + Plex Mono) |
+| Latin-led, characterful | `serif-latin` (Fraunces), `quirky` (Bricolage Grotesque) — Hebrew falls back to Assistant |
+
+Every family has Hebrew + Latin subsets (except the Latin-only ones, marked `hebrew:false`); all are
+OFL and embedded in the HTML. Use size and weight for hierarchy, two families at most; a monospace only
+for code. Single-weight display faces (Secular One, Suez One, Karantina, Bellefair) are never faux-bolded:
+the builders cap the title weight. Vary pairings across decks, not within one.
 
 ## 3. The motif (pick ONE, repeat it)
 A faint graph grid; big section numbers (01/02/03); framed screenshot cards; a consistent photo
@@ -74,6 +87,14 @@ decisive figure, `full-exhibit` for an exhibit that must be read, `split` for a 
 plus meaning, `statement` for a single sentence or question. Leave it empty to use the role default.
 Vary the rhythm deliberately; repeat a layout when the job repeats. One content job per slide.
 
+## 3b2. Diagram look (napkin-style variety)
+The engineer chooses the diagram's *relationship* (sequence, cycle, hierarchy, comparison…); you choose
+its *look* in `exhibit.data.style` / `kind` (spec: blueprint-spec.md, "diagram library"). Don't repeat
+one look across a deck: steps can be `chevrons`, `stairs` (growth), `path` (a roadmap over time),
+`numbered` (rules, checklists), `arrows` (input → output), `circles` (capabilities), `cards` (rich text).
+Other shapes: `cycle`, `hub`, `pyramid`, `funnel`, `matrix`, `venn`, `layers`, `stats`, `compare`,
+`iceberg`. Set `highlight` on the one item the title is about. See examples/gallery for every look.
+
 ## 3c. Device frames (product, demo, launch decks)
 For a screenshot of software, choose `exhibit.device` (`phone` / `laptop` / `tablet` / `browser`),
 following layout-patterns.md §11. You own that field. The engineer owns `exhibit.devices` (which
@@ -84,9 +105,15 @@ Frames are the built-in generic drawings: no brand bezels, no logos, never mirro
 asset-sources.md §5b for why, and for the narrow case where Apple's official bezels are allowed.
 
 ## 4. Dark/light rhythm + backgrounds
-Default sandwich: **dark** cover, section dividers, stakes, close; **light** content. Set each slide's
-`dark` and `background.kind`:
-- `grid` — light content slides (the motif grid).
+Default sandwich: **dark** cover, section dividers, stakes, close; **light** content. Not every deck is
+white with a grey grid: set a deck default in `design.background` (`"dots"`, or
+`{"light": "paper", "dark": "mesh"}`) and override per slide with `background.kind`:
+- quiet texture for content: `solid`, `grid`, `dots`, `paper` (warm grain), `diagonal`, `blueprint`.
+- atmosphere for covers, dividers, feel beats: `gradient`, `mesh` (blurred colour fields), `spotlight`,
+  `topo` (contour lines), `waves`, `halftone`.
+- `generative` + `preset` (`aurora`, `particles`, `flow`, `waves`): animated in HTML on the active slide
+  only, a still in PPTX/PDF. Use on 1–3 slides (cover, a divider, close) — never behind dense content.
+- `intensity` (0.2–2) tunes how visible a texture is; keep content slides ≤ 1.
 - `navy`/`solid` — dark statement slides.
 - `photo` — a dark slide with an atmospheric image behind a navy scrim (set `background.assetRef` to
   an `assets[]` id — or legacy `background.photo` path — and `background.scrim:true`). Use photos only
@@ -94,7 +121,11 @@ Default sandwich: **dark** cover, section dividers, stakes, close; **light** con
   and print the credit on that slide and on the sources page.
 
 ## 5. Assets
-Follow asset-sources.md: user material first; then a provider whose licence you record. Every image gets
+Follow asset-sources.md: user material first; then a provider whose licence you record.
+`shared/find_images.py` searches Openverse and Wikimedia (no key) and Unsplash / Pexels / Pixabay /
+Freepik (key in an environment variable), downloads the chosen image and writes its `assets[]` entry
+with credit and licence (and can set it as a slide's background). Photos add emotion on covers, story
+moments and dividers; open the source page to confirm the licence before publishing. Every image gets
 an `assets[]` entry with `provider`, `sourceUrl`, `creator`, `license`, `licenseUrl`, `credit`, `alt`, and
 a PNG `fallbackPath` for any SVG (PPTX can't place SVG). One icon family per deck (Tabler by default).
 Keep files local with stable names so the deck works offline.

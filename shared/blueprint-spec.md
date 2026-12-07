@@ -207,6 +207,21 @@ Legacy: a string `zoom` (e.g. `"annotate"`) is accepted and ignored.
 { "kind": "timeline", "events": [ { "when": "2017", "label": "…" } ] }
 { "kind": "sequence", "actors": ["Client","Server"],
   "messages": [ { "from": "Client", "to": "Server", "label": "ClientHello", "emphasis": false } ] }
+// diagram library (shared/diagrams.py): one layout -> SVG in HTML, native editable shapes in PPTX.
+// items are strings or {title, text, value}; "highlight": index to emphasise (accent2)
+{ "kind": "steps", "style": "cards|chevrons|stairs|path|numbered|arrows|circles", "items": [...] }
+{ "kind": "chain", "style": "chevrons", "steps": [...] }      // chain + a style = steps; chain alone = classic
+{ "kind": "cycle", "center": "…", "items": [...] }            // loop with arrows
+{ "kind": "hub", "center": "…", "items": [...] }              // centre + spokes
+{ "kind": "pyramid", "items": [...] }                         // top = first item
+{ "kind": "funnel", "items": [ { "value": "100", "title": "…", "text": "…" } ] }
+{ "kind": "matrix", "x": {"label","low","high"}, "y": {...}, "items": [TL, TR, BL, BR] }
+{ "kind": "venn", "items": [2-3 sets], "center": "overlap label" }
+{ "kind": "layers", "items": [...] }                          // stack, top = first
+{ "kind": "stats", "items": [ { "value": "-40%", "title": "…", "text": "…" } ] }
+{ "kind": "compare", "left": {"title","items":[],"tone":"bad"}, "right": {...,"tone":"good"}, "vs": "מול" }
+{ "kind": "iceberg", "above": [...], "below": [...], "aboveLabel": "…", "belowLabel": "…" }
+// with animation.build:"steps" every item is one click (the first arrives with the diagram), same count in HTML and PPTX
 ```
 
 ### Layouts (`slide.layout`, optional; implemented in HTML and PPTX)
@@ -223,6 +238,23 @@ section numerals), exhibit frame (`card` · `hairline` · `bleed`), margins, kic
 `signal`, `cobalt-grid`, `swiss`, `editorial`, `mono` (+ `custom`). Directions layered on them:
 `editorial-report`, `product-demo`, `executive-data-briefing`, `classroom-workshop`, `keynote`,
 `technical-case` (see deck-designer/references/design-systems.md). `design.tokens` overrides any token.
+
+### Fonts (`design.fontPairing`, `design.fonts`)
+A library of 31 open-licence families (OFL, `shared/fonts/catalog.json`, files in `shared/fonts/lib/`,
+Hebrew + Latin subsets). `design.fontPairing` picks a pairing (`clear`, `modern`, `friendly`, `playful`,
+`handmade`, `poster`, `condensed`, `magazine`, `editorial`, `academic`, `elegant`, `technical`,
+`geometric`, `institutional`, `grotesk`, `serif-latin`, `quirky`); `design.fonts.display/body/mono`
+(catalog id or family name) override it. With neither, each system has a default pairing. HTML embeds
+the files (offline); PPTX names the fonts, so install them (or embed in PowerPoint) on the presenting
+machine. A Latin-only display face gets Assistant as Hebrew fallback automatically.
+
+### Backgrounds (`design.background`, `slide.background`)
+Kinds: `solid` `grid` `dots` `paper` `gradient` `mesh` `spotlight` `diagonal` `topo` `waves` `halftone`
+`blueprint` `generative` (+ `photo` with `assetRef`). Order: `slide.background.kind` >
+`design.background` (a kind, or `{light, dark, preset, intensity}`) > the system's default.
+`generative` takes `preset`: `aurora` `particles` `flow` `waves` — animated on the active slide in HTML,
+a still of the same look in PPTX/PDF and under reduced motion. `intensity` 0.2–2 (default 1).
+Every kind is drawn from one recipe (`shared/backgrounds.py`): CSS/SVG in HTML, a PNG in PPTX.
 
 ### Generated slides
 Builders add, without touching the blueprint: a **Sources & credits** section built from `sources[]`

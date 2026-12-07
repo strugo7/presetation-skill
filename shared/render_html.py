@@ -20,6 +20,8 @@ import sys, os, json, html, base64, shutil, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import blueprint_lib as bl  # noqa: E402
+import backgrounds as BGS  # noqa: E402
+import diagrams as DG  # noqa: E402
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 flags = [a for a in sys.argv[1:] if a.startswith("--")]
@@ -38,7 +40,8 @@ S = bl.strings(LANG)
 d = BP.get("design", {})
 SYS, TOK = bl.resolve_system(d)
 pal = bl.palette(d)
-fonts = {**{"display": "Assistant", "body": "Assistant", "mono": "ui-monospace,Menlo,monospace"}, **d.get("fonts", {})}
+fonts = bl.resolve_fonts(d)
+LIGHT = pal[TOK["lightBg"]] if TOK["lightBg"] in pal else pal["bg"]
 slides = bl.expand_slides(BP, "print" if PDF else "live")
 sections = BP.get("sections", [])
 nav = BP.get("navigation", {})
@@ -175,8 +178,10 @@ def table_html(data):
     trs = "".join("<tr>" + "".join(f"<td>{E(str(c))}</td>" for c in r) + "</tr>" for r in rows)
     return f'<table class="ex-table"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
 
+CUR_DARK = [False]
 def diagram_html(data):
     kind = data.get("kind", "chain")
+    if DG.handles(data): return DG.svg(data, pal, RTL, CUR_DARK[0], data.get("title") or kind)[0]
     if kind == "sequence": return svg_sequence(data)
     if kind == "timeline":
         evs = data.get("events") or [{"label": s} for s in data.get("steps", [])]
@@ -342,7 +347,7 @@ def build_steps(body_html, start):
     def rep_(m):
         n[0] += 1
         return f'{m.group(0)} data-step="{n[0]}"'
-    out = re.sub(r'<(?:div|g) class="(?:node[^"]*|ev|msg)"', rep_, body_html)
+    out = re.sub(r'<(?:div|g) class="(?:node[^"]*|ev|msg|dg)"', rep_, body_html)
     return out, n[0]
 
 def links_html(sl):
@@ -377,7 +382,7 @@ def head(sl, kicker, title):
 
 def slide_section(sl):
     role = sl.get("role", "concept"); lay = sl.get("layout")
-    dark = sl.get("dark", role in ("cover", "stakes", "close", "quote", "divider"))
+    dark = sl.get("dark", role in ("cover", "stakes", "close", "quote", "divider")); CUR_DARK[0] = dark
     bgk = (sl.get("background") or {}); photo = asset_src(bgk.get("assetRef") or bgk.get("photo"))
     cls = "slide " + ("dark" if dark else "light") + (f" lay-{lay}" if lay else "") + f" role-{role}"
     tok_step, mx = reveal_attrs(sl)
@@ -385,6 +390,9 @@ def slide_section(sl):
     ex = sl.get("exhibit"); eng = engage_html(sl)
     bg = ""
     kb = " kb" if (sl.get("animation") or {}).get("background") == "kenburns" else ""
+    if not photo:
+        _css, _extra = BGS.html_layer(BGS.resolve(BP, sl, dark, TOK, pal, LIGHT))
+        bg = f'<div class="bgx" style="{_css}" aria-hidden="true">{_extra}</div>'
     if photo: bg = f'<div class="photo{kb}" style="background-image:url({photo})" role="img" aria-label="{E(A.alt(bgk.get("assetRef"), ""))}"></div><div class="scrim"></div>'
     body = ""
     if role == "cover" and not lay:
@@ -451,7 +459,9 @@ def slide_section(sl):
             mx = tok_step.get(f"bullet:{i_}", 0) + 1
     if anim.get("build") == "steps" and not PDF:   # builds follow the reveals that show something; zoom/note-only steps may sit on a build step
         shown_max = max([r.get("step", 1) for r in anim.get("reveals", []) if r.get("show")], default=0)
-        body, bend = build_steps(body, shown_max)
+        ex_step = max([r.get("step", 1) for r in anim.get("reveals", []) if "exhibit" in (r.get("show") or [])], default=-1)
+        first_with_exhibit = 'class="dg"' in body and ex_step == shown_max and shown_max > 0   # no empty click: part 1 arrives with the diagram
+        body, bend = build_steps(body, shown_max - 1 if first_with_exhibit else shown_max)
         mx = max(mx, bend)
     zs, ns = reveal_extras(sl)
     extra_attrs = ""
@@ -498,21 +508,36 @@ DEPTH = CANVAS and any(p["tx"] or p["ty"] or p["z"] for p in POS)
 HUB_I = IDX.get(nav.get("hubSlideId"), next((i for i, s in enumerate(slides) if s.get("role") == "agenda"), 0))
 START_I = IDX.get(nav.get("startSlideId"), 0)
 
-# ---------- font: embedded, never a CDN (the deck must open offline) ----------
-font_face = ""; stack = f'"{fonts["display"]}",'
-if FONT and os.path.exists(FONT):
+# ---------- fonts: embedded from the shipped OFL library, never a CDN (the deck must open offline) ----------
+NEED_HE = RTL or bool(re.search("[\u0590-\u05FF]", json.dumps(BP, ensure_ascii=False)))
+SUBS = ("latin", "hebrew") if NEED_HE else ("latin",)
+font_face = ""; embedded = set()
+def _embed(name):
+    global font_face
+    if name in embedded or not EMBED: return
+    css = bl.font_face_css(name, SUBS)
+    if css: font_face += css; embedded.add(name)
+if FONT and os.path.exists(FONT):   # --font=path.ttf: the user's own display font
     b64 = base64.b64encode(open(FONT, "rb").read()).decode()
     font_face = f'@font-face{{font-family:"{fonts["display"]}";src:url(data:font/ttf;base64,{b64}) format("truetype");font-weight:200 800}}'
-elif EMBED and os.path.exists(bl.DEFAULT_FONT):
-    b64 = base64.b64encode(open(bl.DEFAULT_FONT, "rb").read()).decode()
-    font_face = f'@font-face{{font-family:"PSDeck";src:url(data:font/ttf;base64,{b64}) format("truetype");font-weight:200 800}}'
-    stack += '"PSDeck",'
-stack += 'system-ui,"Segoe UI","Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif'
+    embedded.add(fonts["display"])
+for _n in (fonts["display"], fonts["body"], fonts["mono"]): _embed(_n)
+# Hebrew text always has an embedded Hebrew-capable face behind it (Latin-only display fonts fall back per glyph)
+HE_FALLBACK = next((n for n in (fonts["body"], fonts["display"]) if bl.has_hebrew(n) and n in embedded), None)
+if NEED_HE and not HE_FALLBACK:
+    _embed("Assistant"); HE_FALLBACK = "Assistant" if "Assistant" in embedded else None
+def _stack(*names):
+    seen = []
+    for n in names:
+        if n and n not in seen: seen.append(n)
+    return ",".join(f'"{n}"' for n in seen) + ',system-ui,"Segoe UI","Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif'
+stack = _stack(fonts["display"], HE_FALLBACK, fonts["body"])
+body_stack = _stack(fonts["body"], HE_FALLBACK)
+mono_stack = f'"{fonts["mono"]}",ui-monospace,Menlo,Consolas,monospace'
+if bl.font_max_weight(fonts["display"]) < 600 and not FONT:   # single-weight display faces: no faux bold
+    TOK["titleWeight"] = 400
 
 M = TOK["margin"]; TS = TOK["titleScale"]; TW = TOK["titleWeight"]; BS = TOK["bodyScale"]; RAD = TOK["radius"]
-LIGHT = pal[TOK["lightBg"]] if TOK["lightBg"] in pal else pal["bg"]
-GRID = ("background-image:linear-gradient(rgba(44,95,124,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(44,95,124,.05) 1px,transparent 1px);background-size:40px 40px"
-        if TOK["motif"] == "grid" else "")
 FRAME = TOK["frame"]
 BODYCLS = f'sys-{SYS} frame-{FRAME} motif-{TOK["motif"]} kick-{TOK["kicker"]} cover-{TOK["coverAlign"]}' + (" pdf" if PDF else "") + (" rm" if RM_META else "")
 
@@ -535,12 +560,15 @@ HTML = r'''<!DOCTYPE html><html lang="''' + E(LANG) + '"' + (' dir="rtl"' if RTL
 ''' + font_face + r'''
 :root{--bg:#''' + pal["bg"] + r''';--bgAlt:#''' + pal["bgAlt"] + r''';--ink:#''' + pal["ink"] + r''';--mute:#''' + pal["mute"] + r''';
 --accent:#''' + pal["accent"] + r''';--accent2:#''' + pal["accent2"] + r''';--hair:#''' + pal["hair"] + r''';--dark:#''' + pal["dark"] + r''';--light:#''' + LIGHT + r''';
---disp:''' + stack + r''';--mono:''' + fonts["mono"] + r''';--ease:cubic-bezier(.65,0,.2,1);--m:''' + str(M) + r'''px;--ts:''' + str(TS) + r''';--tw:''' + str(TW) + r''';--bs:''' + str(BS) + r''';--r:''' + str(RAD) + r'''px}
-*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#0b141d;font-family:var(--disp)}
+--disp:''' + stack + r''';--body:''' + body_stack + r''';--mono:''' + mono_stack + r''';--ease:cubic-bezier(.65,0,.2,1);--m:''' + str(M) + r'''px;--ts:''' + str(TS) + r''';--tw:''' + str(TW) + r''';--bs:''' + str(BS) + r''';--r:''' + str(RAD) + r'''px}
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%;overflow:hidden;background:#0b141d;font-family:var(--body)}
+.title,.cover h1,.statement h2,.bn-v,.bn-t,.bigsec,.tile .tn,.tile .ts,.secnum,.eyebrow,.kicker{font-family:var(--disp)}
 .vp{position:fixed;inset:0;overflow:hidden}.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--dark)}
 .world{position:absolute;left:0;top:0;transform-origin:0 0;direction:ltr}
 .slide{position:absolute;width:1920px;height:1080px;overflow:hidden;''' + ('direction:rtl;text-align:right' if RTL else 'text-align:left') + r''';box-shadow:0 40px 120px rgba(0,0,0,.45)}
-.slide.light{background-color:var(--light);color:var(--ink);''' + GRID + r'''}
+.slide.light{background-color:var(--light);color:var(--ink)}
+''' + DG.CSS + r'''
+.slide{isolation:isolate}.bgx{position:absolute;inset:0;z-index:-1;pointer-events:none}.bgx .gen{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.bgx .gen.on{opacity:1}
 .slide.dark{background:var(--dark);color:#fff}
 .photo{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:saturate(.8)}
 .scrim{position:absolute;inset:0;background:linear-gradient(''' + ('270deg' if RTL else '90deg') + r''',rgba(28,42,58,.96),rgba(28,42,58,.62) 70%,rgba(28,42,58,.4))}

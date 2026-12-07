@@ -81,7 +81,7 @@ class Render(TmpDirMixin, unittest.TestCase):
         run_script("render_pptx.py", DEMO, out, DEMO_DIR)
         prs = Presentation(out)
         ids = [s["id"] for s in bl.expand_slides(bl.load(DEMO), "pptx")]
-        pics = lambda sid: [sh for sh in prs.slides[ids.index(sid)].shapes if sh.shape_type == 13]
+        pics = lambda sid: [sh for sh in prs.slides[ids.index(sid)].shapes if sh.shape_type == 13 and sh.name != "!!background"]
         self.assertEqual(len(pics("pair")), 2)
         self.assertEqual(len(pics("laptop")), 2)                    # screen + loupe
         geoms = [p._element.spPr.find("{http://schemas.openxmlformats.org/drawingml/2006/main}prstGeom").get("prst") for p in pics("laptop")]

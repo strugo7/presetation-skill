@@ -112,7 +112,9 @@ one idea each), and the `exhibit` **plan** — type + which asset + where to dra
   footer and generate the sources slides; you don't hand-write a references slide unless the user wants one.
 - **Choose the exhibit by relationship** (charts-and-diagrams.md): line for time, column/bar for
   categories, big number for one decisive figure, table for exact values, sequence/chain/timeline for
-  processes. Give charts a `unit`, and a `highlight` for the point the title makes. Keep documentary
+  processes; and the diagram library for other relationships — `cycle` (a loop), `hub` (one thing
+  serving many), `pyramid`/`layers` (hierarchy, stack), `funnel` (drop-off), `matrix` (2x2 decision),
+  `venn` (overlap), `compare` (two options), `stats` (2–4 KPIs), `iceberg` (visible vs hidden). Give charts a `unit`, and a `highlight` for the point the title makes. Keep documentary
   screenshots and explanatory diagrams apart.
 - **Exhibit role, not look.** You set `exhibit.type`, data and what it must show; the designer chooses
   `layout` and frame.

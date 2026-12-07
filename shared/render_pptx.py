@@ -14,7 +14,7 @@ Deps:   python-pptx, Pillow   (LibreOffice/Chrome only needed by render_pdf.py)
 """
 import sys, os, uuid, zipfile, re, shutil, tempfile
 from pptx import Presentation
-from pptx.util import Inches, Pt
+from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
@@ -28,6 +28,8 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import blueprint_lib as bl  # noqa: E402
+import backgrounds as BGS  # noqa: E402
+import diagrams as DG  # noqa: E402
 
 BP = bl.load(sys.argv[1])
 OUT = sys.argv[2]
@@ -47,7 +49,7 @@ def C(k): return RGBColor.from_string(pal[k])
 def RGB(h): return RGBColor.from_string(h)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 MUTE_D = RGBColor(0x9A, 0xA6, 0xB2)
-fonts = {**{"display": "Arial", "body": "Arial", "mono": "Courier New"}, **d.get("fonts", {})}
+fonts = bl.resolve_fonts(d)   # named, not embedded: install the families from shared/fonts (or Google Fonts)
 FD, FB, FM = fonts["display"], fonts["body"], fonts["mono"]
 A = bl.Assets(BP, ASSETS)
 SLIDES = bl.expand_slides(BP, "pptx")
@@ -56,7 +58,7 @@ SECTIONS = BP.get("sections", [])
 
 MG = TOK["margin"] / 144.0                       # tokens are px at 1920; 144 px = 1 in
 CW = 13.333 - 2 * MG                             # content width
-TS, BOLDT, BS = TOK["titleScale"], TOK["titleWeight"] >= 700, TOK["bodyScale"]
+TS, BOLDT, BS = TOK["titleScale"], TOK["titleWeight"] >= 700 and bl.font_max_weight(FD) >= 600, TOK["bodyScale"]
 LIGHT = pal[TOK["lightBg"]] if TOK["lightBg"] in pal else pal["bg"]
 FRAME = TOK["frame"]
 
@@ -68,16 +70,14 @@ BLANK = prs.slide_layouts[6]
 # ---------- generated backgrounds ----------
 _TMP = tempfile.mkdtemp(prefix="psbg_")
 def hx(s): return tuple(int(s[i:i+2], 16) for i in (0, 2, 4))
-def _grid(path, base, minor, major):
-    im = Image.new("RGB", (2000, 1125), base); dr = ImageDraw.Draw(im)
-    for x in range(0, 2000, 40): dr.line([(x, 0), (x, 1125)], fill=minor)
-    for y in range(0, 1125, 40): dr.line([(0, y), (2000, y)], fill=minor)
-    for x in range(0, 2000, 200): dr.line([(x, 0), (x, 1125)], fill=major)
-    for y in range(0, 1125, 200): dr.line([(0, y), (2000, y)], fill=major)
-    im.save(path)
-LIGHT_BG = os.path.join(_TMP, "l.png"); lb = hx(LIGHT)
-_grid(LIGHT_BG, lb, tuple(max(0, c - 13) for c in lb), tuple(max(0, c - 22) for c in lb))
-DARK_BG = os.path.join(_TMP, "d.png"); dk = hx(pal["dark"]); _grid(DARK_BG, dk, tuple(min(255, c+5) for c in dk), tuple(min(255, c+10) for c in dk))
+_BG_CACHE = {}
+def bg_png(sl, dark):
+    spec = BGS.resolve(BP, sl, dark, TOK, pal, LIGHT)
+    if BGS.still_kind(spec) == "solid": return None
+    key = (BGS.still_kind(spec), spec["base"], spec["seed"] if BGS.still_kind(spec) in ("mesh", "topo", "waves", "paper") else 0, spec["intensity"], dark)
+    if key not in _BG_CACHE:
+        _BG_CACHE[key] = BGS.png(spec, os.path.join(_TMP, "bg%d.png" % len(_BG_CACHE)))
+    return _BG_CACHE[key]
 
 # ---------- text helpers (RTL-correct) ----------
 def _rtl(p, align):
@@ -156,18 +156,17 @@ def alpha_fill(shape, hexcol, alpha_pct):
     clr = shape.fill._xPr.find(qn('a:solidFill'))[0]
     clr.append(parse_xml('<a:alpha %s val="%d"/>' % (nsdecls('a'), int(alpha_pct * 1000))))
 
-def bg(slide, dark=False, photo=None):
+def bg(slide, dark=False, photo=None, sl=None):
     p = A.file_for(photo, raster_only=True) if photo else None
     if p:
         fitted(slide, p, 0, 0, 13.333, 7.5, cover=True, alt=A.alt(photo, ""))
         sc = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, SW, SH); sc.line.fill.background(); sc.shadow.inherit = False
         alpha_fill(sc, pal["dark"], 62 if dark else 30)
-    elif dark:
-        if TOK["motif"] == "grid": slide.shapes.add_picture(DARK_BG, 0, 0, SW, SH)
-        else: slide.background.fill.solid(); slide.background.fill.fore_color.rgb = C("dark")
     else:
-        if TOK["motif"] == "grid": slide.shapes.add_picture(LIGHT_BG, 0, 0, SW, SH)
-        else: slide.background.fill.solid(); slide.background.fill.fore_color.rgb = RGB(LIGHT)
+        slide.background.fill.solid(); slide.background.fill.fore_color.rgb = C("dark") if dark else RGB(LIGHT)
+        pic = bg_png(sl or {}, dark)
+        if pic:
+            sh = slide.shapes.add_picture(pic, 0, 0, SW, SH); sh.name = "!!background"
 
 def sec_index(sl):
     for i, s in enumerate(SECTIONS):
@@ -432,9 +431,58 @@ def ex_devices(slide, ex, x, y, w, h):
     if cap:
         para(tb(slide, x, y + h - ch, w, ch, MSO_ANCHOR.MIDDLE), cap, 10.5, C("mute"), align=AL_MAIN, sa=0, first=True)
 
+# ---------- diagram library (shared/diagrams.py): native shapes, one build part per group ----------
+PART_IDS = set()
+CUR_DARK = [False]
+def ex_dg(slide, data, x, y, w, h):
+    lay = DG.layout(data, pal, RTL, CUR_DARK[0])
+    k = min(w / lay.W, h / lay.H); ox = x + (w - lay.W * k) / 2; oy = y
+    col = lambda c: None if c is None else RGB(lay.C.get(c, c))
+    E_ = lambda v: Emu(int(Inches(v)))
+    for p in lay.p:
+        t = p["t"]; sh = None
+        if t in ("rect", "ell"):
+            X, Y, Wd, Hd = ox + p["x"] * k, oy + p["y"] * k, p["w"] * k, p["h"] * k
+            if t == "rect":
+                rad = min(0.5, p.get("r", 0) / max(min(p["w"], p["h"]), 1))
+                sh = rrect(slide, X, Y, Wd, Hd, col(p["fill"]) if p["fill"] else False, None, rad=rad, shadow=False)
+            else:
+                sh = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(X), Inches(Y), Inches(Wd), Inches(Hd)); sh.shadow.inherit = False
+                if p["fill"]: sh.fill.solid(); sh.fill.fore_color.rgb = col(p["fill"])
+                else: sh.fill.background()
+                sh.line.fill.background()
+        elif t in ("poly", "line"):
+            pts = [(ox + a * k, oy + b * k) for a, b in p["pts"]]
+            fb = slide.shapes.build_freeform(E_(pts[0][0]), E_(pts[0][1]), scale=1.0)
+            fb.add_line_segments([(E_(a), E_(b)) for a, b in pts[1:]], close=(t == "poly"))
+            sh = fb.convert_to_shape(); sh.shadow.inherit = False
+            if t == "poly" and p["fill"]: sh.fill.solid(); sh.fill.fore_color.rgb = col(p["fill"])
+            else: sh.fill.background()
+            if t == "line":
+                sh.line.color.rgb = col(p["stroke"]); sh.line.width = Pt(max(0.75, p["sw"] * k * 72))
+                if p.get("dash"): sh.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+                if p.get("arrow"): _arrow(sh)
+            else: sh.line.fill.background()
+        elif t == "text":
+            al = {"start": PP_ALIGN.LEFT, "end": PP_ALIGN.RIGHT}.get(p["align"], PP_ALIGN.CENTER)
+            an = {"top": MSO_ANCHOR.TOP, "bottom": MSO_ANCHOR.BOTTOM}.get(p["valign"], MSO_ANCHOR.MIDDLE)
+            tf = tb(slide, ox + p["x"] * k, oy + p["y"] * k, p["w"] * k, p["h"] * k, an); sh = list(slide.shapes)[-1]
+            for j, ln_ in enumerate(p["text"].split("\n")):
+                para(tf, ln_, max(7, p["size"] * k * 72 * 0.98), col(p["color"]), p["bold"], al, FD if p["font"] == "disp" else FB, sa=0, line=1.05, first=(j == 0))
+        if sh is not None:
+            if t != "line" and p.get("stroke"):
+                sh.line.color.rgb = col(p["stroke"]); sh.line.width = Pt(max(0.75, p.get("sw", 2) * k * 72))
+            if p.get("alpha", 1) < 1 and p.get("fill"): alpha_fill(sh, lay.C.get(p["fill"], p["fill"]), round(p["alpha"] * 100))
+            if p["g"]:
+                TAGS.setdefault("part:%d" % p["g"], []).append((sh.shape_id, None)); PART_IDS.add(sh.shape_id)
+    return lay.H * k
+def dg_ratio(data):
+    lay = DG.layout(data, pal, RTL, False); return lay.H / lay.W
+
 TAGS = {}   # reveal token -> [(shape_id, paragraph index or None)] for the slide being built
 def _tag(slide, before, token, para_i=None):
     for sh in list(slide.shapes)[before:]:
+        if sh.shape_id in PART_IDS and token == "exhibit": continue   # build parts reveal on their own clicks
         TAGS.setdefault(token, []).append((sh.shape_id, para_i))
 
 def _strike(p):
@@ -454,6 +502,10 @@ def _place_exhibit(slide, ex, box, bleed=False):
     elif t == "table": ex_table(slide, ex.get("data", {}), x, y, w, min(h, 0.5 * (len(ex.get("data", {}).get("rows", [])) + 1)))
     elif t == "diagram":
         dd = ex.get("data", {}); k = dd.get("kind", "chain")
+        if DG.handles(dd):
+            used = ex_dg(slide, dd, x, y, w, h - (0.4 if cap else 0))
+            if cap: para(tb(slide, x, y + used + 0.08, w, 0.32), cap, 12, C("mute"), italic=True, align=AL_MAIN, first=True, sa=0)
+            return
         if k == "sequence": ex_sequence(slide, dd, x, y, w, h - 0.4)
         elif k == "timeline": ex_timeline(slide, dd, x, y, w, min(h, 2.2))
         else: ex_chain(slide, dd, x, y, w, min(h, 1.9))
@@ -545,7 +597,8 @@ def render(sl, n):
     role = sl.get("role", "concept"); lay = sl.get("layout")
     dark = sl.get("dark", role in ("cover", "stakes", "close", "quote", "divider"))
     bgk = (sl.get("background") or {})
-    s = prs.slides.add_slide(BLANK); bg(s, dark, bgk.get("assetRef") or bgk.get("photo")); motif(s, sl, dark, n)
+    CUR_DARK[0] = dark
+    s = prs.slides.add_slide(BLANK); bg(s, dark, bgk.get("assetRef") or bgk.get("photo"), sl); motif(s, sl, dark, n)
     title = sl.get("actionTitle", ""); kicker = sl.get("kicker", "")
     bullets = sl.get("bullets", []); ex = sl.get("exhibit"); eng = sl.get("engagement") or {}
     has_eng = eng.get("type") not in (None, "none") and not sl.get("_answerFor")
@@ -624,6 +677,9 @@ def render(sl, n):
         header(s, sl, kicker, title, dark=dark)
         dk = (ex.get("data") or {}).get("kind")
         hh = 3.6 if dk == "sequence" else 1.9
+        if DG.handles(ex.get("data") or {}):
+            room = 6.75 - (top + 0.4) - ((0.62 * len(bullets) + 0.15) if bullets else 0)
+            hh = min(room, CW * dg_ratio(ex["data"]) + (0.4 if ex.get("caption") else 0))
         place_exhibit(s, ex, (MG, top + 0.5, CW, hh))
         y = top + 0.5 + hh + (0.1 if dk == "sequence" else 0.65)
         bh = bullets_box(s, bullets, MG, y, CW, 6.85 - y, 16)
@@ -685,7 +741,18 @@ P_NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
 def timing_xml(sl_data, tags, shapes):
     """Reveal steps -> one click each, every token of the step fading in together (p:timing).
     Paragraph tokens (bullets in one text box) animate by paragraph."""
-    reveals = sorted((sl_data.get("animation") or {}).get("reveals", []), key=lambda r: r.get("step", 1))
+    anim_ = sl_data.get("animation") or {}
+    reveals = sorted((dict(r) for r in anim_.get("reveals", [])), key=lambda r: r.get("step", 1))
+    parts = sorted(int(t_.split(":")[1]) for t_ in tags if t_.startswith("part:"))
+    if parts:
+        if anim_.get("build") == "steps":
+            base_ = max([r.get("step", 1) for r in reveals if r.get("show")], default=0)
+            ex_ = max([r.get("step", 1) for r in reveals if "exhibit" in (r.get("show") or [])], default=-1)
+            off = 0 if (ex_ == base_ and base_ > 0) else 1   # part 1 arrives with the diagram (same as HTML)
+            reveals = reveals + [{"step": base_ + j + off, "show": ["part:%d" % g_]} for j, g_ in enumerate(parts)]
+        else:   # no build: the parts appear with the exhibit
+            for r in reveals:
+                if "exhibit" in r.get("show", []): r["show"] = list(r["show"]) + ["part:%d" % g_ for g_ in parts]
     kinds = {sh.shape_id: sh._element.tag.split('}')[1] for sh in shapes}
     nid = [2]
     def new():

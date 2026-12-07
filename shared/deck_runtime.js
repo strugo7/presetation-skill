@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const stage = $('stage'), world = $('world'), mv = $('mv'), tl = $('tl');
 const slides = [...world.children].filter(e => e.classList.contains('slide'));
 let RM = C.RM || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-function setRM(v) { RM = v; document.body.classList.toggle('rm', RM); const b = document.querySelector('[data-a=rm]'); if (b) b.setAttribute('aria-pressed', RM ? 'true' : 'false'); }
+function setRM(v) { RM = v; if (typeof GEN !== 'undefined' && GEN.cv) { const c = GEN.cv; genStop(); setTimeout(() => genFor([...slides].indexOf(c.closest('.slide'))), 0); } document.body.classList.toggle('rm', RM); const b = document.querySelector('[data-a=rm]'); if (b) b.setAttribute('aria-pressed', RM ? 'true' : 'false'); }
 setRM(RM);
 
 /* ---------- place the slides ---------- */
@@ -143,9 +143,72 @@ function stepNote(i, s) { try { return (JSON.parse(slides[i].dataset.snotes || '
 function setStep(i, s) { slides[i].querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
   slides[i].querySelectorAll('.strike').forEach(e => e.classList.toggle('x', s > (+e.dataset.step || 0))); step = s; }
 function notesText(i) { const n = slides[i].querySelector('.notes'); return n ? n.textContent : ''; }
+
+/* ---- generative backgrounds: drawn only on the active slide, still under reduced motion / print ---- */
+var GEN = { cv: null, raf: 0, t0: 0, st: null };
+function hexRGB(h) { return [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)); }
+function genInit(cv) {
+  const [base, a1, a2, ink] = cv.dataset.c.split(',').map(hexRGB), I = +cv.dataset.i || 1, kind = cv.dataset.gen;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = []; const n = kind === 'particles' ? 90 : kind === 'flow' ? 420 : 0;
+  for (let k = 0; k < n; k++) P.push({ x: rnd() * 960, y: rnd() * 540, vx: (rnd() - .5) * .6, vy: (rnd() - .5) * .6 });
+  return { base, a1, a2, ink, I, kind, P, lt: (base[0] + base[1] + base[2]) > 384, ctx: cv.getContext('2d') };
+}
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function genFrame(st, t) {
+  const g = st.ctx, W = 960, H = 540, I = st.I;
+  if (st.kind === 'aurora') {
+    g.fillStyle = rgba(st.base, 1); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    [[st.a1, .3, .21], [st.a2, .7, .17], [st.a1, .55, .13]].forEach(([c, x0, sp], k) => {
+      const x = W * (x0 + .18 * Math.sin(t * sp + k * 2)), y = H * (.45 + .25 * Math.cos(t * sp * .8 + k)), r = H * (.55 + .1 * Math.sin(t * .3 + k));
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(c, .22 * I)); gr.addColorStop(1, rgba(c, 0));
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    });
+    g.globalCompositeOperation = 'source-over';
+  } else if (st.kind === 'particles') {
+    g.fillStyle = rgba(st.base, 1); g.fillRect(0, 0, W, H);
+    st.P.forEach(p => { p.x = (p.x + p.vx + W) % W; p.y = (p.y + p.vy + H) % H; });
+    g.lineWidth = 1;
+    for (let a = 0; a < st.P.length; a++) for (let b = a + 1; b < st.P.length; b++) {
+      const dx = st.P[a].x - st.P[b].x, dy = st.P[a].y - st.P[b].y, d = dx * dx + dy * dy;
+      if (d < 9000) { g.strokeStyle = rgba(st.ink, (1 - d / 9000) * .14 * I); g.beginPath(); g.moveTo(st.P[a].x, st.P[a].y); g.lineTo(st.P[b].x, st.P[b].y); g.stroke(); }
+    }
+    st.P.forEach((p, k) => { g.fillStyle = rgba(k % 5 ? st.ink : st.a1, (k % 5 ? .25 : .6) * I); g.beginPath(); g.arc(p.x, p.y, k % 5 ? 1.6 : 2.6, 0, 6.3); g.fill(); });
+  } else if (st.kind === 'flow') {
+    if (!st.painted) { g.fillStyle = rgba(st.base, 1); g.fillRect(0, 0, W, H); st.painted = 1; }
+    g.fillStyle = rgba(st.base, .04); g.fillRect(0, 0, W, H);
+    g.lineWidth = 1.2;
+    st.P.forEach((p, k) => {
+      const ang = Math.sin(p.x * .006 + t * .15) * 2 + Math.cos(p.y * .008 - t * .1) * 2;
+      const x0 = p.x, y0 = p.y; p.x += Math.cos(ang) * 1.1; p.y += Math.sin(ang) * 1.1;
+      if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) { p.x = Math.random() * W; p.y = Math.random() * H; return; }
+      g.strokeStyle = rgba(k % 7 ? st.ink : st.a1, (k % 7 ? (st.lt ? .05 : .10) : (st.lt ? .2 : .35)) * I); g.beginPath(); g.moveTo(x0, y0); g.lineTo(p.x, p.y); g.stroke();
+    });
+  } else {  // waves
+    g.fillStyle = rgba(st.base, 1); g.fillRect(0, 0, W, H); g.lineWidth = 1.2;
+    for (let k = 0; k < 22; k++) {
+      const y0 = H * (.25 + .75 * k / 22); g.strokeStyle = rgba(k % 6 ? st.ink : st.a1, (k % 6 ? .09 : .3) * I); g.beginPath();
+      for (let x = 0; x <= W; x += 12) { const u = x / W, y = y0 + 30 * Math.sin(6.9 * u + t * .5 + k * .12) + 15 * Math.sin(5.1 * u - t * .3 - k * .2) - 45 * Math.exp(-((u - .7) ** 2) / .05) * (k / 22); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+  }
+}
+function genStop() { cancelAnimationFrame(GEN.raf); GEN.raf = 0; if (GEN.cv) GEN.cv.classList.remove('on'); GEN.cv = null; }
+function genFor(i) {
+  const cv = slides[i] && slides[i].querySelector('canvas.gen');
+  if (cv === GEN.cv && (GEN.raf || RM)) return;
+  genStop(); if (!cv || C.PDF) return;
+  GEN.cv = cv; GEN.st = cv._st || (cv._st = genInit(cv)); cv.classList.add('on');
+  if (RM) { genFrame(GEN.st, 4); return; }   // one still frame
+  GEN.t0 = performance.now();
+  const loop = now => { if (GEN.cv !== cv) return; genFrame(GEN.st, (now - GEN.t0) / 1000 + 4); GEN.raf = requestAnimationFrame(loop); };
+  GEN.raf = requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) genStop(); else genFor(idx); });
 function activate(i) {
   slides.forEach((s, j) => { s.classList.toggle('in', j === i); s.inert = (j !== i) && !ov; });
   $('count').textContent = (i + 1) + ' / ' + slides.length;
+  genFor(i);
   sync();
 }
 function sync() {

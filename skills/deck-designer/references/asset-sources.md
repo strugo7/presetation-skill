@@ -128,6 +128,24 @@ Rules that follow:
 - A frame is decoration around evidence. The screenshot inside still gets its own `assets[]` entry,
   `alt` and credit.
 
+## 5c. Searching and fetching with `shared/find_images.py`
+```bash
+python3 shared/find_images.py providers                       # which providers are ready here
+python3 shared/find_images.py search "empty lecture hall morning light" --orientation landscape --n 6
+python3 shared/find_images.py fetch 2 --out <deck>/assets --id cover-hall --alt "…" \
+        --blueprint <deck>.json --slide cover --as background   # or --as exhibit
+```
+- No key: **Openverse**, **Wikimedia Commons**. Keys (environment only — never in a blueprint, never
+  pasted in chat): `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`, `PIXABAY_API_KEY`, `FREEPIK_API_KEY`. In a
+  cloud session, add the key as an environment secret for that host.
+- `fetch` writes the `assets[]` entry (provider, sourceUrl, creator, license, licenseUrl, credit, alt,
+  usedIn) and calls the provider's "image used" endpoint where its API terms ask for it (Unsplash
+  `download_location`; Freepik's download endpoint). Unsplash+ and Freepik premium items are skipped.
+- Openverse doesn't verify licences and Wikimedia licences are per file: open `sourceUrl` before you
+  publish. Wikimedia may throttle anonymous downloads (429); `IMAGE_SEARCH_CONTACT` adds contact details
+  to the User-Agent only if the user chooses to.
+- Requests use a generic User-Agent and send nothing about the user.
+
 ## 6. Inspiration vs. embedding
 Figma Community, Dribbble, Pinterest, Behance and designer portfolios are for **design research
 only**. Take principles from them (hierarchy, rhythm, relative scale, grid) and turn them into our
@@ -135,9 +153,10 @@ own layouts and tokens; see design-gallery.md. Don't embed their images, templat
 item's own licence allows it and you credit it as required. Never commit copies of commercial
 projects to the repo.
 
-## 7. Fonts (Hebrew-capable, Google Fonts, SIL OFL 1.1; **read** from github.com/google/fonts)
-Assistant (bundled in `shared/fonts/`), Heebo, Rubik, Frank Ruhl Libre (serif), Noto Sans Hebrew,
-Secular One (display). OFL allows embedding in documents. Keep `OFL.txt` with any font file you
+## 7. Fonts (Hebrew-capable, SIL OFL 1.1, from the Fontsource npm packages of Google Fonts)
+31 families in `shared/fonts/lib/<id>/` with each family's `OFL.txt`, listed with mood and pairings in
+`shared/fonts/catalog.json` (`shared/fonts/fetch_fonts.py` re-downloads them and checks the licence is
+OFL-1.1). OFL allows embedding in documents. Keep `OFL.txt` with any font file you
 redistribute; don't sell the fonts alone.
 
 ## 8. `assets[]` entry template

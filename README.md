@@ -76,6 +76,13 @@ Show me two directions for this deck, then build the executive-data-briefing one
 (other directions: editorial-report, product-demo, classroom-workshop, keynote, technical-case)
 ```
 
+**More looks, not one template** — fonts, backgrounds and diagram shapes vary per deck:
+```
+Use the playful font pairing, paper backgrounds with an aurora cover, and show the adoption stages as stairs.
+Find a free photo of a workshop for the cover (Openverse / Wikimedia, or Unsplash if I set a key).
+```
+`examples/gallery/` shows every diagram look, background kind and a font pairing in one Hebrew deck.
+
 **Export to two formats**:
 ```
 Build it as HTML (with the quiz live) and PPTX; also give me a PDF handout.
@@ -148,12 +155,15 @@ order, and lay out right-to-left.
 - `shared/` — the blueprint contract (`blueprint-spec.md`, `blueprint.schema.json`), the shared library
   (`blueprint_lib.py`: validation, assets, sources, tokens, charts, merge), `validate_blueprint.py`, the
   renderers (`render_html.py`, `render_pptx.py`, `render_pdf.py`, `pptx_to_html.py`,
-  `pptx_to_keynote.applescript`), `preview_directions.py` (side-by-side direction previews) and `fonts/`
-  (Assistant, SIL OFL).
+  `pptx_to_keynote.applescript`), `preview_directions.py` (side-by-side direction previews) `fonts/`
+  (31 OFL families + `catalog.json` pairings), `backgrounds.py` (13 background kinds, one recipe for
+  CSS and PNG), `diagrams.py` (the diagram library: one layout → SVG and native PPTX shapes) and
+  `find_images.py` (free-image search + download with credits).
 - `examples/sample-blueprint.json` — the original 6-slide deck (kept working unchanged).
 - `examples/features-blueprint.json` — a Hebrew fixture exercising every newer field.
 - `examples/mixed-sources/` — one mixed source set → two decks for two audiences, and a non-linear canvas cut.
 - `examples/product-demo/` — a product demo with device frames (original sample screenshots).
+- `examples/gallery/` — every diagram look, background kind and a font pairing in one Hebrew deck.
 
 ## Tests
 ```bash
@@ -166,8 +176,8 @@ present, the PDF is checked for reveal text, answers and sources. Missing tools 
 
 ## Dependencies
 `python-pptx`, `Pillow` (PPTX); Google Chrome/Chromium (PDF; optional LibreOffice for the pptx→pdf
-route); `jsonschema` (optional, schema validation). The Assistant font ships in `shared/fonts/` and is
-embedded in HTML automatically; install it (or another Hebrew font) on machines that open the PPTX.
+route); `jsonschema` (optional, schema validation). The font library ships in `shared/fonts/lib/` and is
+embedded in HTML automatically; install the deck's fonts on machines that open the PPTX.
 Node + Playwright are only used by the optional interaction test and the `--png` option of `preview_directions.py`. See `requirements.txt`.
 
 ## Credits & sources

@@ -62,20 +62,26 @@ SYSTEM_TOKENS = {
                          "dark": "1A1A1A", "hair": "D9D9D9", "bgAlt": "F5F5F2"}},
 }
 SYSTEM_TOKENS["custom"] = dict(SYSTEM_TOKENS["cobalt-grid"])
+# default backgrounds per system (shared/backgrounds.py); design.background overrides, slide.background.kind wins
+for _k, _v in {"cobalt-grid": ("grid", "solid"), "signal": ("solid", "spotlight"), "swiss": ("solid", "solid"),
+               "editorial": ("paper", "solid"), "mono": ("solid", "solid"), "custom": ("grid", "solid")}.items():
+    SYSTEM_TOKENS[_k]["bgLight"], SYSTEM_TOKENS[_k]["bgDark"] = _v
 
 # alias -> (base preset, token overrides). Documented in deck-designer/references/design-systems.md.
 SYSTEM_ALIASES = {
     "editorial-report": ("editorial", {"titleScale": 1.15, "coverAlign": "start", "motif": "rule"}),
-    "product-demo": ("cobalt-grid", {"motif": "none", "frame": "card", "radius": 22, "lightBg": "bgAlt"}),
+    "product-demo": ("cobalt-grid", {"motif": "none", "frame": "card", "radius": 22, "lightBg": "bgAlt",
+                                     "bgLight": "gradient", "bgDark": "mesh"}),
     "executive-data-briefing": ("signal", {"titleScale": 0.9, "margin": 100, "kicker": "caps",
                                            "motif": "rule", "frame": "hairline", "radius": 0}),
     "classroom-workshop": ("cobalt-grid", {"titleScale": 1.05, "kicker": "number", "radius": 26,
-                                           "bodyScale": 1.08,
+                                           "bodyScale": 1.08, "bgLight": "dots", "bgDark": "topo",
                                            "palette": {"accent": "1F6F5C", "accent2": "D9822B",
                                                        "dark": "17322B", "bgAlt": "F3F7F5"}}),
     "keynote": ("editorial", {"titleScale": 1.45, "coverAlign": "center", "motif": "none",
-                              "lightBg": "bg"}),
+                              "lightBg": "bg", "bgLight": "spotlight", "bgDark": "mesh"}),
     "technical-case": ("swiss", {"kicker": "number", "motif": "numbers", "titleScale": 1.0,
+                                 "bgLight": "blueprint", "bgDark": "blueprint",
                                  "palette": {"accent": "2C5F7C", "accent2": "C2410C", "dark": "16202B"}}),
 }
 
@@ -99,6 +105,94 @@ def resolve_system(design):
     if design.get("gridBackground") is False and tok["motif"] == "grid":
         tok["motif"] = "none"
     return base, tok
+
+
+# ---------------------------------------------------------------------------------------------
+# Fonts: a shipped OFL library (shared/fonts/catalog.json) + named pairings. Every deck gets a
+# display / body / mono trio; HTML embeds the files (offline), PPTX names them.
+# ---------------------------------------------------------------------------------------------
+FONT_CATALOG = os.path.join(FONT_DIR, "catalog.json")
+SYSTEM_FONT_PAIRING = {"cobalt-grid": "clear", "signal": "modern", "swiss": "geometric", "editorial": "editorial",
+                       "mono": "technical", "custom": "clear", "editorial-report": "editorial", "product-demo": "modern",
+                       "executive-data-briefing": "modern", "classroom-workshop": "friendly", "keynote": "poster",
+                       "technical-case": "technical"}
+UNICODE_RANGE = {"hebrew": "U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F",
+                 "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,"
+                          "U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"}
+_FONT_CACHE = {}
+
+
+def font_catalog():
+    if "cat" not in _FONT_CACHE:
+        with open(FONT_CATALOG, encoding="utf-8") as f:
+            _FONT_CACHE["cat"] = json.load(f)
+    return _FONT_CACHE["cat"]
+
+
+def font_family(name):
+    """Catalog entry for a family name or id (case-insensitive), else None."""
+    n = (name or "").strip().strip('"').lower()
+    return next((f for f in font_catalog()["families"] if n in (f["id"], f["family"].lower())), None)
+
+
+def resolve_fonts(design):
+    """{display, body, mono, pairing} family names. Order: design.fonts (explicit) > design.fontPairing >
+    the system's default pairing > "clear". Unknown family names are kept (the user's own font)."""
+    design = design or {}
+    pairs = font_catalog()["pairings"]
+    pid = design.get("fontPairing") or SYSTEM_FONT_PAIRING.get(design.get("system") or "cobalt-grid", "clear")
+    base = dict(pairs.get(pid) or pairs["clear"])
+    base.pop("for", None)
+    out = {**base, **{k: v for k, v in (design.get("fonts") or {}).items() if k in ("display", "body", "mono") and v}}
+    out["pairing"] = pid if pid in pairs else "clear"
+    return out
+
+
+def font_max_weight(name):
+    f = font_family(name)
+    if not f:
+        return 800
+    return 800 if f.get("variable") else max(f.get("weights") or [400])
+
+
+def font_files(name, subsets=("latin", "hebrew")):
+    """[(path, subset, weight-range string)] for a catalog family; [] when not shipped."""
+    f = font_family(name)
+    if not f:
+        return []
+    if f.get("bundled"):
+        return [(os.path.join(FONT_DIR, f["bundled"]), None, "200 800")]
+    d = os.path.join(FONT_DIR, "lib", f["id"])
+    out = []
+    for sub in subsets:
+        if f.get("variable"):
+            p = os.path.join(d, "%s-%s-wght-normal.woff2" % (f["id"], sub))
+            if os.path.exists(p):
+                out.append((p, sub, "100 900"))
+        else:
+            for w in f.get("weights") or [400]:
+                p = os.path.join(d, "%s-%s-%d-normal.woff2" % (f["id"], sub, w))
+                if os.path.exists(p):
+                    out.append((p, sub, str(w)))
+    return out
+
+
+def font_face_css(name, subsets=("latin", "hebrew")):
+    """@font-face rules (base64, no network) for one family; '' if the family isn't shipped."""
+    import base64
+    rules = []
+    for path, sub, wt in font_files(name, subsets):
+        b64 = base64.b64encode(open(path, "rb").read()).decode()
+        fmt, mime = ("truetype", "font/ttf") if path.endswith(".ttf") else ("woff2", "font/woff2")
+        rng = (";unicode-range:" + UNICODE_RANGE[sub]) if sub else ""
+        rules.append('@font-face{font-family:"%s";src:url(data:%s;base64,%s) format("%s");font-weight:%s;'
+                     'font-display:block%s}' % (font_family(name)["family"], mime, b64, fmt, wt, rng))
+    return "".join(rules)
+
+
+def has_hebrew(name):
+    f = font_family(name)
+    return bool(f and f.get("hebrew"))
 
 
 def palette(design):

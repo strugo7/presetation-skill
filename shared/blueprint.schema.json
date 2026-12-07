@@ -195,7 +195,19 @@
           "type": "object"
         },
         "fonts": {
-          "type": "object"
+          "type": "object",
+          "description": "explicit fonts by catalog id or family (shared/fonts/catalog.json); wins over fontPairing",
+          "properties": {
+            "display": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "mono": {
+              "type": "string"
+            }
+          }
         },
         "motif": {
           "type": "string"
@@ -210,6 +222,88 @@
         "tokens": {
           "type": "object",
           "description": "per-deck overrides of the system tokens (titleScale, motif, frame, ...)"
+        },
+        "fontPairing": {
+          "type": "string",
+          "description": "a pairing id from shared/fonts/catalog.json (clear, modern, friendly, playful, handmade, poster, condensed, magazine, editorial, academic, elegant, technical, geometric, institutional, grotesk, serif-latin, quirky)"
+        },
+        "background": {
+          "description": "deck default background kind, one string or per tone; slide.background.kind overrides",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "solid",
+                "grid",
+                "dots",
+                "paper",
+                "gradient",
+                "mesh",
+                "spotlight",
+                "diagonal",
+                "topo",
+                "waves",
+                "halftone",
+                "blueprint",
+                "generative"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "enum": [
+                    "solid",
+                    "grid",
+                    "dots",
+                    "paper",
+                    "gradient",
+                    "mesh",
+                    "spotlight",
+                    "diagonal",
+                    "topo",
+                    "waves",
+                    "halftone",
+                    "blueprint",
+                    "generative"
+                  ]
+                },
+                "dark": {
+                  "type": "string",
+                  "enum": [
+                    "solid",
+                    "grid",
+                    "dots",
+                    "paper",
+                    "gradient",
+                    "mesh",
+                    "spotlight",
+                    "diagonal",
+                    "topo",
+                    "waves",
+                    "halftone",
+                    "blueprint",
+                    "generative"
+                  ]
+                },
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "aurora",
+                    "particles",
+                    "flow",
+                    "waves"
+                  ]
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 2
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -482,8 +576,19 @@
               "kind": {
                 "type": "string",
                 "enum": [
-                  "grid",
                   "solid",
+                  "grid",
+                  "dots",
+                  "paper",
+                  "gradient",
+                  "mesh",
+                  "spotlight",
+                  "diagonal",
+                  "topo",
+                  "waves",
+                  "halftone",
+                  "blueprint",
+                  "generative",
                   "navy",
                   "photo"
                 ]
@@ -496,6 +601,21 @@
               },
               "assetRef": {
                 "type": "string"
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "aurora",
+                  "particles",
+                  "flow",
+                  "waves"
+                ],
+                "description": "for kind generative: animated in HTML, still elsewhere"
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.2,
+                "maximum": 2
               }
             }
           },

@@ -1,0 +1,993 @@
+{
+ "meta": {
+  "title": "גלריית רכיבים: איך צוות מאמץ כלי AI",
+  "subtitle": "כל סוגי הדיאגרמות, הרקעים והפונטים בדק אחד",
+  "authors": [
+   "צוות ההדרכה"
+  ],
+  "date": "2026-12-07",
+  "language": "he",
+  "rtl": true,
+  "durationMinutes": 15,
+  "audience": {
+   "who": "מנהלי הדרכה",
+   "expertise": "informed",
+   "goal": "decide"
+  },
+  "deliveryMode": "live-talk",
+  "tone": "ענייני וחם",
+  "accessibility": {
+   "reducedMotion": false
+  }
+ },
+ "narrative": {
+  "scaffold": "explainer",
+  "throughline": "אימוץ AI בצוות הוא תהליך מדורג: מסקרנות לשגרה.",
+  "ask": "לבחור צוות פיילוט אחד החודש.",
+  "objectives": {
+   "know": [
+    "חמשת השלבים של אימוץ כלי בצוות"
+   ],
+   "feel": {
+    "from": "עוד כלי שיעבור",
+    "to": "יש דרך מסודרת"
+   },
+   "do": {
+    "action": "לבחור צוות פיילוט",
+    "when": "החודש",
+    "firstStep": "לרשום שלושה צוותים מועמדים"
+   }
+  }
+ },
+ "design": {
+  "system": "product-demo",
+  "fontPairing": "friendly",
+  "background": {
+   "light": "gradient",
+   "dark": "mesh"
+  }
+ },
+ "sources": [
+  {
+   "id": "notes",
+   "title": "הערות דוגמה לגלריה",
+   "shortTitle": "הערות",
+   "kind": "markdown",
+   "creator": "צוות ההדרכה (חומר דוגמה)",
+   "accessedAt": "2026-12-07",
+   "notes": "תוכן בדוי להמחשת הרכיבים"
+  }
+ ],
+ "sections": [
+  {
+   "id": "g",
+   "title": "רכיבים"
+  }
+ ],
+ "slides": [
+  {
+   "id": "cover",
+   "section": "g",
+   "role": "cover",
+   "actionTitle": "מסקרנות לשגרה: איך צוות מאמץ כלי AI",
+   "kicker": "גלריית רכיבים",
+   "bullets": [
+    {
+     "text": "14 סוגי דיאגרמות · 13 רקעים · 17 צמדי פונטים"
+    }
+   ],
+   "background": {
+    "kind": "generative",
+    "preset": "aurora"
+   },
+   "speakerNotes": "פתיחה.",
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "vision"
+   }
+  },
+  {
+   "id": "chev",
+   "section": "g",
+   "role": "process",
+   "kicker": "שלבים · חצים",
+   "actionTitle": "אימוץ עובר חמישה שלבים, וכל שלב נשען על הקודם",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "chevrons",
+     "items": [
+      {
+       "title": "סקרנות",
+       "text": "מישהו מנסה לבד"
+      },
+      {
+       "title": "ניסוי",
+       "text": "שימוש אחד מוגדר"
+      },
+      {
+       "title": "פיילוט",
+       "text": "צוות אחד, חודש"
+      },
+      {
+       "title": "הטמעה",
+       "text": "נהלים והדרכה"
+      },
+      {
+       "title": "שגרה",
+       "text": "חלק מהעבודה"
+      }
+     ]
+    },
+    "alt": "אימוץ עובר חמישה שלבים, וכל שלב נשען על הקודם"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "אימוץ עובר חמישה שלבים, וכל שלב נשען על הקודם",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   }
+  },
+  {
+   "id": "stairs",
+   "section": "g",
+   "role": "process",
+   "kicker": "שלבים · מדרגות",
+   "actionTitle": "כל מדרגה דורשת השקעה קטנה יותר מהקודמת",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "stairs",
+     "items": [
+      {
+       "title": "מודעות",
+       "text": "הרצאה של 20 דקות"
+      },
+      {
+       "title": "התנסות",
+       "text": "סדנה מעשית"
+      },
+      {
+       "title": "ליווי",
+       "text": "שעת שאלות שבועית"
+      },
+      {
+       "title": "עצמאות",
+       "text": "ספריית תבניות"
+      }
+     ]
+    },
+    "alt": "כל מדרגה דורשת השקעה קטנה יותר מהקודמת"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "כל מדרגה דורשת השקעה קטנה יותר מהקודמת",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "background": {
+    "kind": "dots"
+   }
+  },
+  {
+   "id": "path",
+   "section": "g",
+   "role": "process",
+   "kicker": "שלבים · מסלול",
+   "actionTitle": "מפת הדרכים לרבעון: ארבע תחנות",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "path",
+     "items": [
+      {
+       "title": "ינואר",
+       "text": "בחירת צוות"
+      },
+      {
+       "title": "פברואר",
+       "text": "סדנה ותבניות"
+      },
+      {
+       "title": "מרץ",
+       "text": "מדידה ראשונה"
+      },
+      {
+       "title": "אפריל",
+       "text": "הרחבה לצוות שני"
+      }
+     ]
+    },
+    "alt": "מפת הדרכים לרבעון: ארבע תחנות"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "מפת הדרכים לרבעון: ארבע תחנות",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "background": {
+    "kind": "topo"
+   }
+  },
+  {
+   "id": "num",
+   "section": "g",
+   "role": "process",
+   "kicker": "שלבים · רשימה ממוספרת",
+   "actionTitle": "ארבעה כללים לשימוש בטוח",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "numbered",
+     "highlight": 1,
+     "items": [
+      {
+       "title": "בלי מידע אישי",
+       "text": "לא מעלים פרטי לקוחות או עובדים"
+      },
+      {
+       "title": "בודקים כל עובדה",
+       "text": "התשובה היא טיוטה, לא מקור"
+      },
+      {
+       "title": "מציינים שימוש",
+       "text": "כותבים כשטקסט נוצר בעזרת הכלי"
+      },
+      {
+       "title": "משתפים תבניות",
+       "text": "מה שעבד לאחד יעבוד לכולם"
+      }
+     ]
+    },
+    "alt": "ארבעה כללים לשימוש בטוח"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "ארבעה כללים לשימוש בטוח",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "background": {
+    "kind": "paper"
+   }
+  },
+  {
+   "id": "arrows",
+   "section": "g",
+   "role": "process",
+   "kicker": "שלבים · קופסאות וחצים",
+   "actionTitle": "כך נראית בקשה טובה לכלי",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "arrows",
+     "items": [
+      {
+       "title": "הקשר",
+       "text": "מי אני ומה המצב"
+      },
+      {
+       "title": "משימה",
+       "text": "מה בדיוק צריך"
+      },
+      {
+       "title": "פורמט",
+       "text": "איך התוצאה תיראה"
+      },
+      {
+       "title": "בדיקה",
+       "text": "מה יוודא שזה נכון"
+      }
+     ]
+    },
+    "alt": "כך נראית בקשה טובה לכלי"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "כך נראית בקשה טובה לכלי",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   }
+  },
+  {
+   "id": "circles",
+   "section": "g",
+   "role": "process",
+   "kicker": "שלבים · עיגולים",
+   "actionTitle": "שלוש יכולות שהצוות בונה",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "circles",
+     "items": [
+      {
+       "title": "לנסח",
+       "text": "בקשה ברורה"
+      },
+      {
+       "title": "לבדוק",
+       "text": "עובדות ומקורות"
+      },
+      {
+       "title": "לשפר",
+       "text": "סבב שני ושלישי"
+      }
+     ]
+    },
+    "alt": "שלוש יכולות שהצוות בונה"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "שלוש יכולות שהצוות בונה",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "background": {
+    "kind": "spotlight"
+   }
+  },
+  {
+   "id": "cards",
+   "section": "g",
+   "role": "process",
+   "kicker": "שלבים · כרטיסים",
+   "actionTitle": "מה עושים בכל שבוע של הפיילוט",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "cards",
+     "items": [
+      {
+       "title": "שבוע 1",
+       "text": "סדנה וכלים"
+      },
+      {
+       "title": "שבוע 2",
+       "text": "משימה אמיתית"
+      },
+      {
+       "title": "שבוע 3",
+       "text": "שיתוף תבניות"
+      },
+      {
+       "title": "שבוע 4",
+       "text": "מדידה והחלטה"
+      }
+     ]
+    },
+    "alt": "מה עושים בכל שבוע של הפיילוט"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "מה עושים בכל שבוע של הפיילוט",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   }
+  },
+  {
+   "id": "cycle",
+   "section": "g",
+   "role": "process",
+   "kicker": "מעגל",
+   "actionTitle": "הלמידה בצוות היא מעגל, לא קו",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "cycle",
+     "center": "שיפור מתמיד",
+     "items": [
+      {
+       "title": "מנסים",
+       "text": "משימה אחת"
+      },
+      {
+       "title": "משתפים",
+       "text": "מה עבד"
+      },
+      {
+       "title": "מתעדים",
+       "text": "תבנית"
+      },
+      {
+       "title": "מלמדים",
+       "text": "עמית אחד"
+      }
+     ]
+    },
+    "alt": "הלמידה בצוות היא מעגל, לא קו"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "הלמידה בצוות היא מעגל, לא קו",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "background": {
+    "kind": "waves"
+   }
+  },
+  {
+   "id": "hub",
+   "section": "g",
+   "role": "process",
+   "kicker": "רכזת",
+   "actionTitle": "הכלי משרת חמש משימות ליבה",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "hub",
+     "center": "עוזר AI",
+     "items": [
+      {
+       "title": "סיכומים",
+       "text": "פגישות ומסמכים"
+      },
+      {
+       "title": "טיוטות",
+       "text": "מיילים והצעות"
+      },
+      {
+       "title": "ניתוח",
+       "text": "טבלאות ונתונים"
+      },
+      {
+       "title": "רעיונות",
+       "text": "סיעור מוחות"
+      },
+      {
+       "title": "תרגום",
+       "text": "עברית ואנגלית"
+      }
+     ]
+    },
+    "alt": "הכלי משרת חמש משימות ליבה"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "הכלי משרת חמש משימות ליבה",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "background": {
+    "kind": "blueprint"
+   }
+  },
+  {
+   "id": "pyr",
+   "section": "g",
+   "role": "process",
+   "kicker": "פירמידה",
+   "actionTitle": "רוב הערך מגיע מהבסיס, לא מהשיא",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "pyramid",
+     "items": [
+      {
+       "title": "אוטומציה",
+       "text": "תהליכים שלמים"
+      },
+      {
+       "title": "תבניות",
+       "text": "בקשות קבועות לצוות"
+      },
+      {
+       "title": "שימוש יומי",
+       "text": "טיוטות וסיכומים"
+      },
+      {
+       "title": "אוריינות",
+       "text": "להבין מה הכלי יודע ומה לא"
+      }
+     ]
+    },
+    "alt": "רוב הערך מגיע מהבסיס, לא מהשיא"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "רוב הערך מגיע מהבסיס, לא מהשיא",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   }
+  },
+  {
+   "id": "fun",
+   "section": "g",
+   "role": "process",
+   "kicker": "משפך",
+   "actionTitle": "מכל 100 עובדים, 22 משתמשים בכלי כל יום",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "funnel",
+     "highlight": 3,
+     "items": [
+      {
+       "value": "100",
+       "title": "קיבלו גישה",
+       "text": "כל הארגון"
+      },
+      {
+       "value": "64",
+       "title": "ניסו פעם אחת",
+       "text": "בחודש הראשון"
+      },
+      {
+       "value": "38",
+       "title": "חזרו",
+       "text": "יותר מ-3 פעמים"
+      },
+      {
+       "value": "22",
+       "title": "שגרה",
+       "text": "כל יום עבודה"
+      }
+     ]
+    },
+    "alt": "מכל 100 עובדים, 22 משתמשים בכלי כל יום",
+    "caption": "נתוני דוגמה"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "מכל 100 עובדים, 22 משתמשים בכלי כל יום",
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "surprise"
+   }
+  },
+  {
+   "id": "mx",
+   "section": "g",
+   "role": "process",
+   "kicker": "מטריצה 2×2",
+   "actionTitle": "מתחילים במשימות שקל לבדוק ושחוזרות הרבה",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "matrix",
+     "highlight": 1,
+     "x": {
+      "label": "כמה פעמים חוזרת",
+      "low": "נדיר",
+      "high": "יומי"
+     },
+     "y": {
+      "label": "קל לבדוק",
+      "low": "קשה",
+      "high": "קל"
+     },
+     "items": [
+      {
+       "title": "לא שווה",
+       "text": "נדיר, קל לבדוק"
+      },
+      {
+       "title": "להתחיל כאן",
+       "text": "יומי וקל לבדוק: סיכומים, טיוטות"
+      },
+      {
+       "title": "להשאיר לאדם",
+       "text": "נדיר וקשה לבדוק"
+      },
+      {
+       "title": "בזהירות",
+       "text": "יומי אבל קשה לבדוק: ייעוץ, ניתוח"
+      }
+     ]
+    },
+    "alt": "מתחילים במשימות שקל לבדוק ושחוזרות הרבה"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "מתחילים במשימות שקל לבדוק ושחוזרות הרבה",
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "contrast"
+   },
+   "background": {
+    "kind": "grid"
+   }
+  },
+  {
+   "id": "venn",
+   "section": "g",
+   "role": "process",
+   "kicker": "ון",
+   "actionTitle": "הצלחה בפיילוט נמצאת בחיתוך של שלושה דברים",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "venn",
+     "center": "פיילוט מוצלח",
+     "items": [
+      {
+       "title": "צורך",
+       "text": "כאב אמיתי"
+      },
+      {
+       "title": "כלי",
+       "text": "שמתאים לו"
+      },
+      {
+       "title": "זמן",
+       "text": "ללמידה"
+      }
+     ]
+    },
+    "alt": "הצלחה בפיילוט נמצאת בחיתוך של שלושה דברים"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "הצלחה בפיילוט נמצאת בחיתוך של שלושה דברים",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   }
+  },
+  {
+   "id": "layers",
+   "section": "g",
+   "role": "process",
+   "kicker": "שכבות",
+   "actionTitle": "ארבע שכבות של מדיניות שימוש",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "layers",
+     "items": [
+      {
+       "title": "חוק ורגולציה",
+       "text": "פרטיות ואבטחת מידע"
+      },
+      {
+       "title": "מדיניות ארגונית",
+       "text": "אילו כלים ולאיזה מידע"
+      },
+      {
+       "title": "נהלי צוות",
+       "text": "תבניות ובדיקה הדדית"
+      },
+      {
+       "title": "שיקול דעת אישי",
+       "text": "בכל שימוש"
+      }
+     ]
+    },
+    "alt": "ארבע שכבות של מדיניות שימוש"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "ארבע שכבות של מדיניות שימוש",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   }
+  },
+  {
+   "id": "stats",
+   "section": "g",
+   "role": "process",
+   "kicker": "מספרים",
+   "actionTitle": "שלושה מספרים מהפיילוט",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "stats",
+     "highlight": 0,
+     "items": [
+      {
+       "value": "‎-40%",
+       "title": "זמן לטיוטה",
+       "text": "ממוצע על 120 משימות"
+      },
+      {
+       "value": "22",
+       "title": "משתמשים יומיים",
+       "text": "מתוך 100"
+      },
+      {
+       "value": "4.3",
+       "title": "שביעות רצון",
+       "text": "מתוך 5"
+      }
+     ]
+    },
+    "alt": "שלושה מספרים מהפיילוט",
+    "caption": "נתוני דוגמה"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "שלושה מספרים מהפיילוט",
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "surprise"
+   },
+   "dark": true
+  },
+  {
+   "id": "cmp",
+   "section": "g",
+   "role": "process",
+   "kicker": "השוואה",
+   "actionTitle": "הדרכה חד-פעמית לעומת ליווי",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "compare",
+     "left": {
+      "title": "הרצאה אחת",
+      "tone": "bad",
+      "items": [
+       "נשכח אחרי שבוע",
+       "בלי משימה אמיתית",
+       "בלי מדידה"
+      ]
+     },
+     "right": {
+      "title": "פיילוט מלווה",
+      "tone": "good",
+      "items": [
+       "תרגול על עבודה אמיתית",
+       "תבניות משותפות",
+       "החלטה על בסיס נתונים"
+      ]
+     },
+     "vs": "מול"
+    },
+    "alt": "הדרכה חד-פעמית לעומת ליווי"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "הדרכה חד-פעמית לעומת ליווי",
+   "intent": {
+    "type": "know",
+    "energy": 2
+   }
+  },
+  {
+   "id": "ice",
+   "section": "g",
+   "role": "process",
+   "kicker": "קרחון",
+   "actionTitle": "הכלי הוא החלק הקטן; ההרגלים מתחת למים",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "iceberg",
+     "above": [
+      "רישיון לכלי",
+      "הדרכת פתיחה"
+     ],
+     "below": [
+      "הרגלי בדיקה",
+      "תבניות משותפות",
+      "זמן ללמידה",
+      "מדיניות ברורה"
+     ],
+     "aboveLabel": "מה שרואים",
+     "belowLabel": "מה שקובע"
+    },
+    "alt": "הכלי הוא החלק הקטן; ההרגלים מתחת למים"
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps",
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "exhibit"
+      ]
+     }
+    ]
+   },
+   "speakerNotes": "הכלי הוא החלק הקטן; ההרגלים מתחת למים",
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "contrast"
+   }
+  },
+  {
+   "id": "close",
+   "section": "g",
+   "role": "close",
+   "actionTitle": "החודש: בוחרים צוות פיילוט אחד",
+   "speakerNotes": "סיום.",
+   "background": {
+    "kind": "generative",
+    "preset": "particles"
+   },
+   "intent": {
+    "type": "do",
+    "energy": 4
+   }
+  }
+ ],
+ "navigation": {
+  "mode": "linear"
+ },
+ "assets": []
+}

@@ -60,7 +60,8 @@ the map/agenda slide, so finishing the zoom is a ~2-click manual step in PowerPo
 (see deck-animator/references/techniques.md). Morph needs 2019/365 too; older/other apps show a fade.
 
 ## Fonts
-Name the font in `design.fonts`. For portability, tell the user to enable **File → Save → Embed fonts
+The deck's fonts come from `design.fontPairing` / `design.fonts` (catalog: `shared/fonts/catalog.json`).
+The PPTX names them; tell the user which families to install (Google Fonts has each one) or to embed. For portability, tell the user to enable **File → Save → Embed fonts
 in the file** (PowerPoint embeds reliably; script-side variable-font embedding is not reliable).
 
 ## Deliver
