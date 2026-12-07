@@ -67,8 +67,14 @@ If a module is missing, say which format needs it and offer the HTML build, whic
    level. End with a one-line recommendation.
 
 2. **Engineer.** Spawn **presentation-engineer** with brief + fact sheet + sources. It writes structure,
-   `citations`, exhibit plan, engagement, and runs the ghost-deck test. For decks >10 slides or complex
-   content, show the user the action titles in order and get a yes.
+   `citations`, exhibit plan, engagement, the Know · Feel · Do objectives and each slide's `intent`, and
+   runs the ghost-deck and arc tests. For decks >10 slides or complex content, show the user the action
+   titles in order **with their K/F/D letter and the energy curve** and get a yes:
+   ```bash
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/arc_report.py" blueprint.json --svg arc.svg
+   ```
+   (send `arc.svg` where the host can display files). Ask specifically: "Is this the feeling you want
+   them to leave with, and is the last slide the action you want?"
 
 3. **Design + Write in parallel.** Spawn **deck-designer** and **deck-writer** together on copies of the
    blueprint. Combine with `blueprint_lib.merge(base, {"designer": d, "writer": w})` (each stage's
@@ -122,6 +128,7 @@ stay out of your context. If subagents aren't available, run each stage inline b
 ## Scale discipline
 - Don't build before the outline is agreed (step 2). A wrong structure is the expensive mistake.
 - One exhibit per slide; ~1 slide/minute; dark/light sandwich; end on the ask.
+- Every deck carries Know · Feel · Do: open on a feel beat, no long know-only runs, end on a `do`.
 - Keep the blueprint valid at every hand-off (`validate_blueprint.py`). A half-filled blueprint still renders.
 - Every number on a slide traces to `sources[]` through `citations`.
 

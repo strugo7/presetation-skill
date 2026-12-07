@@ -11,9 +11,11 @@ slide exists.
 ```
  topic / source material
         │
-   grill-me ............ sharpen the one message, the audience, the ask  → brief.json
+   grill-me ............ sharpen the one message, the audience, the ask,
+                         and what they should Know · Feel · Do  → brief.json
         │
-   presentation-engineer  pedagogy + narrative scaffold → ghost-deck of action titles → structure
+   presentation-engineer  pedagogy + narrative scaffold → ghost-deck of action titles
+                          + Know/Feel/Do arc and energy curve → structure
         │
    deck-designer  ┐ (parallel)   deck-writer
    (visual system)│               (on-slide copy + speaker notes)
@@ -79,6 +81,16 @@ Show me two directions for this deck, then build the executive-data-briefing one
 Build it as HTML (with the quiz live) and PPTX; also give me a PDF handout.
 ```
 
+## Know · Feel · Do
+Every deck plans three objectives (`narrative.objectives`) — what the audience should **know**
+(≤3), how they should **feel** (a shift, from → to), and what they will **do** (observable, with a
+first step) — and tags each slide with its job on that arc (`slide.intent`: type, energy 1–5,
+device). The validator warns when a deck has no feel beat, runs more than 4 know-only slides, or
+doesn't end on a do. See the arc before building:
+```bash
+python3 shared/arc_report.py examples/mixed-sources/students-he.blueprint.json --svg arc.svg
+```
+
 ## Run a builder directly (no agents, just render a blueprint)
 ```bash
 python shared/render_html.py blueprint.json out_html   --font=/path/Assistant.ttf
@@ -124,7 +136,7 @@ order, and lay out right-to-left.
   `references/format-capabilities.md`).
 - `skills/grill-me` — Socratic topic sharpening → `brief.json` (`references/brief-and-audience.md`).
 - `agents/presentation-engineer` + `skills/presentation-engineer` — structure, pedagogy, evidence
-  (`structure-frameworks.md`, `deck-playbooks.md`, `pedagogy.md`, `charts-and-diagrams.md`,
+  (`know-feel-do.md`, `structure-frameworks.md`, `deck-playbooks.md`, `pedagogy.md`, `charts-and-diagrams.md`,
   `content-sources.md`).
 - `agents/deck-designer` + `skills/deck-designer` — visual direction, layouts, assets
   (`design-systems.md`, `layout-patterns.md`, `design-gallery.md`, `asset-sources.md`).

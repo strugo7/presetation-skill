@@ -140,6 +140,48 @@
         },
         "ask": {
           "type": "string"
+        },
+        "objectives": {
+          "type": "object",
+          "description": "Know / Feel / Do: what the audience should know, how they should feel (a shift from -> to), and what they will do afterwards.",
+          "properties": {
+            "know": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "1-3 things they must know or understand"
+            },
+            "feel": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "description": "the emotional shift: how they arrive -> how they should leave"
+            },
+            "do": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "description": "an observable action, not 'understand' or 'be aware'"
+                },
+                "when": {
+                  "type": "string",
+                  "description": "by when / in what situation"
+                },
+                "firstStep": {
+                  "type": "string",
+                  "description": "the smallest first step, doable within 24h"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -592,6 +634,41 @@
                 }
               }
             }
+          },
+          "intent": {
+            "type": "object",
+            "description": "This slide's job on the Know / Feel / Do arc (engineer).",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "know",
+                  "feel",
+                  "do"
+                ]
+              },
+              "energy": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5,
+                "description": "target audience energy 1 (calm, reflective) .. 5 (peak)"
+              },
+              "device": {
+                "type": "string",
+                "description": "feel: story|contrast|human|surprise|stakes|vision|silence|humor ; do: commitment|first-step|checklist|demo-to-try|choice|deadline"
+              },
+              "serves": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(know:[0-9]+|feel|do)$"
+                },
+                "description": "which objectives this slide serves, e.g. ['know:0']"
+              }
+            },
+            "required": [
+              "type"
+            ]
           }
         }
       }

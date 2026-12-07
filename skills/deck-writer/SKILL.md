@@ -57,4 +57,13 @@ Method:
 
 8. **Alt text.** For each image asset: what it shows and why it's on the slide, ≤ 125 characters.
 
+9. **Write to the slide's `intent`** (skills/presentation-engineer/references/know-feel-do.md §4), when
+   present:
+   - **`know`** — precise, telegraphic, cited. The title states the fact.
+   - **`feel`** — concrete and sensory: one person, one moment, one number. Short sentences. The notes
+     carry the story and a `[pause]` cue after the key line. No adjectives doing the work ("shocking",
+     "amazing"); let the fact do it. Never invent a story or a quote; label an illustrative scenario.
+   - **`do`** — imperative, second person, the *when* and the *first step* from
+     `narrative.objectives.do` spelled out. One action per slide. No hedging ("you might consider").
+
 Hand off the updated blueprint. Don't change structure, exhibits, design, or animation.

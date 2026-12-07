@@ -54,6 +54,17 @@ two audiences with opposite needs are mixed ("investors and an intro lecture").
 3. **The ask.** "When you stop talking, what do you want them to *do, decide, or believe differently*?"
    No ask = it's a document, not a talk. Make them commit to one.
 
+3b. **Know · Feel · Do.** Turn the ask into three objectives (see
+   `skills/presentation-engineer/references/know-feel-do.md` §1). Ask only the ones you can't infer:
+   - **Know:** "Which ≤3 things must they understand for the ask to make sense?" More than three → the
+     rest is appendix.
+   - **Feel:** "How do they walk in — and how should they walk out?" Get a *shift* in their words
+     ("'not my problem' → 'I can stop this'"), not an adjective like "inspired". Name the honest starting
+     feeling: scepticism, fatigue, fear, "we tried this before".
+   - **Do:** "What will they *do*, that a camera could see, and when? What's the first step they could
+     take today — ideally in the room?" Reject "understand / be aware / להבין / לדעת" and ask again.
+   A talk with no feel shift informs but moves no one; a talk with no do is a document. Say so.
+
 4. **Why now / why them.** What makes this worth their time today? (stakes, a change, a deadline, a
    gap). This becomes the hook.
 
@@ -88,6 +99,8 @@ lines for confirmation, then write `brief.json`:
 ```json
 {
   "oneSentence": "", "ask": "",
+  "objectives": { "know": ["≤3"], "feel": { "from": "", "to": "" },
+                  "do": { "action": "observable", "when": "", "firstStep": "≤24h" } },
   "audience": { "who": "", "expertise": "expert|informed|lay", "goal": "decide|learn|buy-in|inspire",
                 "profile": "free text", "priorKnowledge": "", "motivation": "", "convincingEvidence": "" },
   "deliveryMode": "live-talk|pitch|demo|workshop|exec-briefing|research|self-read",
@@ -106,8 +119,8 @@ lines for confirmation, then write `brief.json`:
 }
 ```
 Every field beyond the original ones is optional — an older brief without them still works. The
-orchestrator copies `audience`, `deliveryMode`, `tone`, `accessibility` into `blueprint.meta`, and
-`sources` into `blueprint.sources`.
+orchestrator copies `audience`, `deliveryMode`, `tone`, `accessibility` into `blueprint.meta`,
+`objectives` into `blueprint.narrative.objectives`, and `sources` into `blueprint.sources`.
 
 `playbook` and `cuts` are optional. `cuts: ["live","read"]` tells the engineer to plan two cuts from the
 same sources (brief-and-audience.md §2b).

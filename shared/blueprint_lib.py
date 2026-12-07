@@ -438,7 +438,89 @@ def validate(bp, assets_dir=None):
     for s in bp.get("sources", []):
         if s.get("url") and not is_safe_url(s["url"]):
             errors.append("source '%s': url is not an http(s) URL" % s.get("id"))
+    warnings.extend(kfd_warnings(bp))
     return errors, warnings
+
+
+# ---------------------------------------------------------------------------------------------
+# Know / Feel / Do arc (narrative.objectives + slide.intent). All checks are warnings, and they
+# only run when the deck uses the layer, so older blueprints are untouched.
+# ---------------------------------------------------------------------------------------------
+KFD_TYPES = ("know", "feel", "do")
+ARC_SKIP_ROLES = ("references", "appendix")
+MAX_KNOW_RUN = 4          # ~4-5 minutes of pure information before attention sags
+VAGUE_DO = ("understand", "know", "be aware", "appreciate", "learn about", "think about", "consider",
+            "להבין", "לדעת", "להכיר", "להיות מודע", "לחשוב על", "להעריך")
+
+
+def kfd_arc(bp):
+    """[(index, slide_id, type|None, energy|None, device)] for the slides on the arc."""
+    out = []
+    for i, s in enumerate(bp.get("slides", []), 1):
+        if s.get("role") in ARC_SKIP_ROLES:
+            continue
+        it = s.get("intent") or {}
+        out.append((i, s.get("id"), it.get("type"), it.get("energy"), it.get("device", "")))
+    return out
+
+
+def kfd_warnings(bp):
+    obj = (bp.get("narrative") or {}).get("objectives") or {}
+    slides = [s for s in bp.get("slides", []) if s.get("role") not in ARC_SKIP_ROLES]
+    tagged = [s for s in slides if (s.get("intent") or {}).get("type")]
+    if not obj and not tagged:
+        return []
+    w = []
+    if len(obj.get("know") or []) > 3:
+        w.append("kfd: %d 'know' objectives; an audience keeps about 3, move the rest to the appendix"
+                 % len(obj["know"]))
+    do = obj.get("do") or {}
+    act = (do.get("action") or "").strip().lower()
+    if obj and not act:
+        w.append("kfd: narrative.objectives.do.action is empty; a talk without a 'do' is a document")
+    elif act and any(act == v or act.startswith(v + " ") for v in VAGUE_DO):
+        w.append("kfd: objectives.do.action '%s' is not observable; name something they will do" % do["action"])
+    if obj and not tagged:
+        w.append("kfd: narrative.objectives is set but no slide has intent.type; the arc can't be checked")
+        return w
+    types = [s["intent"]["type"] for s in tagged]
+    for t in ("feel", "do"):
+        if t not in types:
+            w.append("kfd: no '%s' slide; the deck informs but %s" % (
+                t, "moves no one" if t == "feel" else "asks for no action"))
+    last = tagged[-1]
+    if last["intent"]["type"] != "do":
+        w.append("kfd: the last beat (slide '%s') is '%s'; end on a 'do' (the first step, the ask)"
+                 % (last.get("id"), last["intent"]["type"]))
+    run = []
+    for s in slides + [None]:
+        it = (s or {}).get("intent") or {}
+        eng = ((s or {}).get("engagement") or {}).get("type", "none")
+        if s is not None and it.get("type") == "know" and eng in (None, "none"):
+            run.append(s.get("id"))
+            continue
+        if len(run) > MAX_KNOW_RUN:
+            w.append("kfd: %d 'know' slides in a row ('%s' .. '%s') with no feel/do beat or engagement"
+                     % (len(run), run[0], run[-1]))
+        run = []
+    for k, _ in enumerate(obj.get("know") or []):
+        served = [s for s in tagged if "know:%d" % k in (s["intent"].get("serves") or [])]
+        if any(s["intent"].get("serves") for s in tagged) and not served:
+            w.append("kfd: objectives.know[%d] is served by no slide (intent.serves)" % k)
+    for sec in bp.get("sections", []):
+        ids = set(sec.get("slideIds", []))
+        ts = [s["intent"]["type"] for s in tagged if s.get("id") in ids or s.get("section") == sec.get("id")]
+        if len(ts) >= 3 and "feel" not in ts:
+            w.append("kfd: section '%s' has %d slides and no 'feel' beat (give it a payoff)" % (sec.get("id"), len(ts)))
+    energies = [s["intent"].get("energy") for s in tagged if s["intent"].get("energy")]
+    if len(energies) >= 6 and max(energies) - min(energies) <= 1:
+        w.append("kfd: energy curve is flat (%d..%d); give each section a peak and a rest"
+                 % (min(energies), max(energies)))
+    for s in tagged:
+        if s["intent"]["type"] == "feel" and not s["intent"].get("device"):
+            w.append("kfd: slide '%s' is 'feel' with no device (story, contrast, human, surprise, stakes, vision…)"
+                     % s.get("id"))
+    return w
 
 
 # ---------------------------------------------------------------------------------------------
@@ -810,7 +892,7 @@ OWNERSHIP = {
                "assetFields": ["alt"]},
     "animator": {"top": ["navigation"], "slide": ["animation"]},
     "engineer": {"top": ["meta", "narrative", "sections", "sources"],
-                 "slide": ["role", "section", "exhibit", "engagement", "citations"], "addSlides": True},
+                 "slide": ["role", "section", "exhibit", "engagement", "citations", "intent"], "addSlides": True},
 }
 
 

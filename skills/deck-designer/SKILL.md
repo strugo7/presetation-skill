@@ -99,6 +99,17 @@ an `assets[]` entry with `provider`, `sourceUrl`, `creator`, `license`, `license
 a PNG `fallbackPath` for any SVG (PPTX can't place SVG). One icon family per deck (Tabler by default).
 Keep files local with stable names so the deck works offline.
 
+## 5b. Design to the slide's `intent`
+When slides carry `intent` (skills/presentation-engineer/references/know-feel-do.md §4), it decides
+the layout before taste does:
+- **`feel`** — `statement` or `big-number`; few words; generous space. Dark (or a photo behind a scrim)
+  when the role is a dark role — `stakes`, `quote`, `divider`, `cover`, `close`; otherwise a light statement.
+  A human photo only if it is real, licensed and relevant (never a generic stock emotion).
+- **`know`** — calm and light: `split` or `full-exhibit`, the exhibit leads, the motif carries.
+- **`do`** — the action is the largest element on the slide; a numbered first step, checklist or QR;
+  spend the warm accent (`accent2`) here and on each section's payoff, nowhere else.
+Keep the dark/light sandwich: `feel` beats are natural dark slides, `know` runs stay light.
+
 ## 6. Hand off
 Write back `design` + per-slide `layout`/`background`/`dark` + `assets[]`. State your system/direction,
 palette hexes, fonts, motif, and the layout rhythm in one short summary. Don't change titles, bullets,

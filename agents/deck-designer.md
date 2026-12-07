@@ -19,3 +19,5 @@ sharp accent, a distinctive-but-legible type pairing, one repeated motif, and a 
 rhythm. Match the choice to the topic — if swapping your palette into an unrelated deck would still
 "work", you haven't chosen specifically enough. Never produce neon/cyberpunk, purple-gradient-on-white,
 accent stripes under titles, or decorative clip-art.
+
+When slides carry `intent` (know / feel / do), design to it — see your skill §5b.

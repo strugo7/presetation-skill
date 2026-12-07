@@ -9,7 +9,7 @@
       "name": "presentation-studio",
       "source": "./",
       "description": "Orchestrated, multi-agent presentation builder (HTML / PPTX / PDF / Keynote / Google Slides) with a pedagogy-first planning engine and a Socratic topic-sharpening skill.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }

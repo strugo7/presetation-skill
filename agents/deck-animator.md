@@ -16,3 +16,5 @@ when the deck has parallel sections worth jumping between. Everything you write 
 builders realise what they support (PPTX: Morph, Sections for Zoom; HTML: camera flight, reveals — see the format matrix for what is not built, e.g. HTML transitions and region zoom). Check every `engagement` has a working path in each
 target format (live feedback in HTML, answer slide in PPTX/PDF, screenshot fallback for demos). Flag
 anything a given target format can't do so the orchestrator can tell the user.
+
+When slides carry `intent` and `energy`, let them set the motion — see your skill §4.

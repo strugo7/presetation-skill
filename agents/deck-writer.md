@@ -16,3 +16,5 @@ You refine `meta.title`/`subtitle`, and per slide: `actionTitle`, `kicker`, each
 ≤3 telegraphic bullets, ≤~40 words of body. Write in the deck's `meta.language` (RTL-aware), in a human
 voice — read every line aloud; if it sounds like a press release, rewrite it. Kill AI tells. Cite
 borrowed claims. Don't touch roles, exhibits, backgrounds, or animation.
+
+When slides carry `intent` (know / feel / do), write to it — see your skill, method step 9.

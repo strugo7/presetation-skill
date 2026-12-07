@@ -65,9 +65,21 @@ When `navigation.mode:"zoom"`: the `hubSlideId` is a map slide with a tile per s
 plays the section, and returns to the map. See `references/techniques.md` for the exact PPTX
 Section-Zoom recipe (zoom background on, return-to-zoom on) and the HTML camera equivalent.
 
-## 4. Payoff motion
+## 4. Payoff motion — follow the energy curve
 Each section usually has one "payoff" slide (the result/root/ask). Give it a touch more — a morph in,
 a warm-accent reveal — so the rhythm has peaks. Don't animate everything equally; uneven is good.
+
+When slides carry `intent` (skills/presentation-engineer/references/know-feel-do.md §4), let it set the
+motion instead of guessing:
+- **`know`** — segmenting: one reveal per idea (bullet, then exhibit, then interpretation); quiet `fade`.
+- **`feel`** — fewer, slower moves: a `morph` in where objects are shared, then a single reveal of the
+  key line after a beat. No stagger cascades; stillness is part of the effect. Note `[pause]` in
+  `animation.notes` so the writer and presenter keep it.
+- **`do`** — one clean reveal of the action (or show it at once); nothing else moves on that slide.
+- **Energy:** richest motion on `energy` 4–5 peaks; almost none on 1–2 rests. Check with
+  `shared/arc_report.py`.
+Honour format reality (§5): in HTML today the feel/know difference lives in the reveals; per-slide
+transitions are PPTX-only.
 
 ## 5. Format reality (write it into your hand-off)
 Checked against `${CLAUDE_PLUGIN_ROOT}/shared/render_html.py` and `${CLAUDE_PLUGIN_ROOT}/shared/render_pptx.py`. The single source is

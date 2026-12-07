@@ -18,6 +18,8 @@ Produce the structural half of `blueprint.json`.
   chooser table) and the live-vs-read rule, then only the matching playbook: executive, investor,
   students, technical, self-read, demo, research, data briefing, marketing/launch, sale,
   architecture, tutorial.
+- `references/know-feel-do.md` — always, at Step 1 (objectives) and Step 3b (the arc). Feel and do
+  device libraries, arc rules, typical shapes per goal, ethics line.
 - `references/pedagogy.md` — Steps 5–6, for teaching decks and engagement placement.
 - `references/charts-and-diagrams.md` — Step 5, whenever a slide has numbers, a process, a protocol or a
   timeline; also before using a screenshot as evidence.
@@ -35,6 +37,11 @@ claims, data points, figures, screenshots, quotes exist, and which are *fact*, *
 *missing*? Tag each as *evidence* (supports a point) or *context* (sets up a point). Evidence becomes
 exhibits; most context becomes one or two setup slides or speaker notes, not slides of its own. Never
 plan a slide around a number that isn't in the fact sheet.
+
+Then write `narrative.objectives` (know-feel-do.md §1) from the brief's `objectives`, or draft them
+yourself: ≤3 **know**, one **feel** shift (from → to), one observable **do** with *when* and a
+*first step*. `narrative.ask` is the `do.action` in one line. If you can't name the feel shift or the
+do, say so in the hand-off — the deck will inform but not move anyone.
 
 ## Step 2 — Pick ONE scaffold (don't present a menu)
 Diagnose from audience + goal, state your pick and why in one line, let the user correct. See
@@ -72,6 +79,19 @@ all three cohorts"). Then apply the two tests:
   the order, or that you can delete without the argument collapsing, is dead weight — cut it.
 
 Only once the ghost deck passes do you fill in bodies.
+
+## Step 3b — Tag the arc (Know · Feel · Do)
+Give every slide `intent: {type, energy, device, serves}` (know-feel-do.md §2). Then run the **arc
+test** alongside the ghost-deck test:
+- Read only the beat letters in order (`F K K F D …`). It opens on feel, never has more than 4 `K`
+  in a row without engagement, gives each section a `F` payoff, and **ends on `D`**.
+- The energy curve has peaks and rests — not flat, not all peaks.
+- Every `know` objective is served by a slide; every `feel` beat sits next to cited evidence.
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/shared/arc_report.py" blueprint.json --svg arc.svg
+```
+Fix gaps by re-ordering or turning a slide's job (a dry result becomes a `contrast` or a `surprise`
+with a poll) — not by adding decoration. Use the typical shape for the audience goal (§3) as a start.
 
 ## Step 4 — Size it to the clock
 ~1 content slide per minute (fewer for discussion-heavy). 10 min ≈ 8–10 content slides; 20 min ≈
@@ -119,8 +139,9 @@ Zoom/Morph navigation.
 ## Step 8 — Draft speaker notes & validate
 Draft natural 2–4 sentence `speakerNotes` per slide (the writer will polish). Copy `sources[]` into the
 blueprint. Validate: `python3 "${CLAUDE_PLUGIN_ROOT}/shared/validate_blueprint.py" blueprint.json` (schema + every citation,
-asset, section and quiz answer resolves). Hand off with: the chosen scaffold/playbook, the ghost-deck
-title list, the slide count vs. time budget, open `missing` facts, and any gaps you had to assume. Do
+asset, section and quiz answer resolves; `kfd:` warnings flag arc problems). Hand off with: the chosen
+scaffold/playbook, the ghost-deck title list with each slide's K/F/D letter, the objectives, the slide
+count vs. time budget, open `missing` facts, and any gaps you had to assume. Do
 not touch `design`/`layout`/`animation`/final prose.
 
 ## Re-planning for a new audience

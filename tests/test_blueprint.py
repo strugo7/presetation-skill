@@ -138,3 +138,103 @@ class Merge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+STUDENTS_HE = os.path.join(EXAMPLES, "mixed-sources", "students-he.blueprint.json")
+
+
+class KnowFeelDo(TmpDirMixin, unittest.TestCase):
+    """narrative.objectives + slide.intent: the Know / Feel / Do arc checks."""
+
+    def kfd(self, bp):
+        return [w for w in bl.validate(bl.normalise(bp), EXAMPLES)[1] if w.startswith("kfd:")]
+
+    def base(self):
+        return load_json(STUDENTS_HE)
+
+    def test_example_arc_is_clean(self):
+        errors, warnings = bl.validate(bl.load(STUDENTS_HE), os.path.dirname(STUDENTS_HE))
+        self.assertEqual(errors, [])
+        self.assertEqual([w for w in warnings if w.startswith("kfd:")], [])
+
+    def test_layer_off_for_old_blueprints(self):
+        self.assertEqual(self.kfd(load_json(SAMPLE)), [])
+        self.assertEqual(self.kfd(load_json(FEATURES)), [])
+
+    def test_must_end_on_do(self):
+        bp = self.base()
+        bp["slides"][-1]["intent"] = {"type": "know", "energy": 2}
+        self.assertTrue(any("last beat" in w for w in self.kfd(bp)))
+
+    def test_long_know_run(self):
+        bp = self.base()
+        for s in bp["slides"][:6]:
+            s["intent"] = {"type": "know", "energy": 2}
+            s.pop("engagement", None)
+        self.assertTrue(any("in a row" in w for w in self.kfd(bp)))
+
+    def test_engagement_breaks_know_run(self):
+        bp = self.base()
+        for s in bp["slides"][:6]:
+            s["intent"] = {"type": "know", "energy": 2}
+        bp["slides"][2]["engagement"] = {"type": "question", "prompt": "?"}
+        bp["slides"][1]["engagement"] = {"type": "none"}
+        self.assertFalse(any("in a row" in w for w in self.kfd(bp)))
+
+    def test_vague_do_hebrew_and_english(self):
+        for act in ("להבין את הסיכונים", "understand phishing"):
+            bp = self.base()
+            bp["narrative"]["objectives"]["do"]["action"] = act
+            self.assertTrue(any("not observable" in w for w in self.kfd(bp)), act)
+
+    def test_missing_feel_and_flat_energy(self):
+        bp = self.base()
+        for s in bp["slides"]:
+            if s["intent"]["type"] == "feel":
+                s["intent"] = {"type": "know", "energy": 3}
+            s["intent"]["energy"] = 3
+        ws = self.kfd(bp)
+        self.assertTrue(any("no 'feel' slide" in w for w in ws), ws)
+        self.assertTrue(any("flat" in w for w in ws), ws)
+
+    def test_unserved_know_objective(self):
+        bp = self.base()
+        bp["narrative"]["objectives"]["know"].append("a third thing nobody teaches")
+        self.assertTrue(any("know[2]" in w for w in self.kfd(bp)))
+
+    def test_section_without_feel(self):
+        bp = self.base()
+        ids = [s["id"] for s in bp["slides"]]
+        bp["sections"] = [{"id": "s1", "title": "x", "slideIds": ids[2:5]}, {"id": "s2", "title": "y", "slideIds": ids[:2] + ids[5:]}]
+        for s in bp["slides"]:
+            s["section"] = "s1" if s["id"] in ids[2:5] else "s2"
+        bp["slides"][4]["intent"] = {"type": "know", "energy": 3}
+        self.assertTrue(any("section 's1'" in w for w in self.kfd(bp)))
+
+    def test_schema_rejects_bad_intent(self):
+        try:
+            import jsonschema  # noqa: F401
+        except ImportError:
+            self.skipTest("jsonschema not installed")
+        bp = self.base()
+        bp["slides"][0]["intent"] = {"type": "joy", "energy": 7}
+        errors = bl.validate(bl.normalise(bp), EXAMPLES)[0]
+        self.assertTrue(any("intent" in e for e in errors), errors)
+
+    def test_merge_ownership(self):
+        base = self.base()
+        eng, wri = copy.deepcopy(base), copy.deepcopy(base)
+        eng["slides"][0]["intent"] = {"type": "do", "energy": 1}
+        wri["slides"][1]["intent"] = {"type": "do", "energy": 1}
+        out = bl.merge(base, {"engineer": eng, "writer": wri})
+        self.assertEqual(out["slides"][0]["intent"]["type"], "do")       # engineer owns intent
+        self.assertEqual(out["slides"][1]["intent"]["type"], "feel")     # writer can't change it
+
+    def test_arc_report_cli(self):
+        from tests.helpers import run_script
+        svg = os.path.join(self.tmp, "arc.svg")
+        out = run_script("arc_report.py", STUDENTS_HE, "--svg", svg)
+        self.assertIn("arc:    FFKKFDKD", out)
+        with open(svg, encoding="utf-8") as f:
+            s = f.read()
+        self.assertTrue(s.startswith("<svg") and s.count("<circle") >= 8)

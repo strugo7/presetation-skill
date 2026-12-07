@@ -9,7 +9,7 @@ to a sane default — the blueprint is always renderable, even half-filled.
 
 | Field group | Owner |
 |---|---|
-| `meta` (incl. `audience.profile`, `deliveryMode`, `tone`, `accessibility`), `narrative`, `sections`, `sources[]`, each slide's `role` / `section` / `exhibit` (type, data, ref, `bigNumber`) / `engagement` (type, options, `correctOptionId`, `answerPlacement`) / `citations` / draft `speakerNotes` | **presentation-engineer** |
+| `meta` (incl. `audience.profile`, `deliveryMode`, `tone`, `accessibility`), `narrative`, `sections`, `sources[]`, each slide's `role` / `section` / `intent` / `exhibit` (type, data, ref, `bigNumber`) / `engagement` (type, options, `correctOptionId`, `answerPlacement`) / `citations` / draft `speakerNotes` | **presentation-engineer** |
 | `design` (system, palette, fonts, motif, `tokens`, `variant`), each slide's `layout` / `background` / `dark`, visual `assets[]` (path, provider, licence, credit, fallbackPath) | **deck-designer** |
 | each slide's `animation`, deck `navigation` | **deck-animator** |
 | final wording of `actionTitle` / `kicker` / `bullets` / `speakerNotes` / `exhibit.caption`, `engagement.prompt` / `feedback` / `presenterCue`, `assets[].alt`, `meta.title` / `subtitle` | **deck-writer** |
@@ -56,7 +56,12 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
   "narrative": {
     "scaffold": "workshop|pitch|case|keynote|report|close|SCR|funnel|answer-first|sparkline|monroe",
     "throughline": "one sentence the whole deck proves",
-    "ask": "the single action/belief the audience should leave with"
+    "ask": "the single action/belief the audience should leave with",
+    "objectives": {               // optional: Know · Feel · Do (skills/presentation-engineer/references/know-feel-do.md)
+      "know": ["≤3 things they must understand"],
+      "feel": { "from": "how they arrive", "to": "how they should leave" },
+      "do":   { "action": "observable action", "when": "trigger / deadline", "firstStep": "doable within 24h" }
+    }
   },
 
   "design": {
@@ -104,6 +109,11 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
   "role": "cover|stakes|agenda|divider|concept|evidence|process|comparison|quote|close|references|appendix",
   "dark": false,                         // dark background slide (dividers, cover, close, stakes)
   "layout": "statement|split|full-exhibit|big-number",   // optional composition; absent = by role (below)
+  "intent": { "type": "know|feel|do",    // optional: the slide's main job on the arc (engineer)
+              "energy": 3,               // target audience energy 1 (calm) .. 5 (peak)
+              "device": "story",         // feel: story|human|surprise|contrast|stakes|vision|silence|humor
+                                         // do: first-step|commitment|checklist|demo-to-try|choice|deadline
+              "serves": ["know:0"] },    // which objectives it advances: know:N | feel | do
 
   "kicker": "VNC · זיהוי",               // small eyebrow label
   "actionTitle": "פורט 5900 פתוח, פרוטוקול 3.3",   // a full sentence stating the takeaway (NOT a topic label)
@@ -222,3 +232,7 @@ Hand-written `references` slides are kept as they are.
    figure says `"kind": "derived"`; contested material says `"disputed"` and the copy says so.
 9. **Same data, same picture.** HTML and PPTX read one chart spec (`blueprint_lib.chart_spec`), so
    values, units, categories and series names match across formats.
+10. **Know · Feel · Do.** When `narrative.objectives` or any `intent` is present, the arc should open
+   on feel, have no more than 4 know-only slides in a row, give each section a feel beat, and end on a
+   `do`. `validate_blueprint.py` reports the checkable breaks (all but the opening) as `kfd:` warnings; `shared/arc_report.py` prints the
+   arc and draws the energy curve. Designer, writer and animator read `intent` (know-feel-do.md §4).
