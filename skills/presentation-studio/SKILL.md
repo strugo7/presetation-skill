@@ -23,6 +23,8 @@ If a module is missing, say which format needs it and offer the HTML build, whic
 ## References — open when
 - `references/source-intake.md` — **always at step 0 when the user gives material** (files, links,
   pasted text, data, screenshots, transcripts). Read only the rows for the input types present.
+- `references/studio.md` — when the user wants to edit text / notes / design by hand in a browser
+  (`/studio`), or a deck they edited there needs rebuilding.
 - `references/format-capabilities.md` — at step 4 (which formats, what degrades), and whenever the user
   asks what a format can do. All builders point to this one matrix.
 

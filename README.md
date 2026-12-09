@@ -54,6 +54,12 @@ From a terminal instead: `claude plugin marketplace add strugo7/presentation-stu
 ## Use
 - `/new-deck <what you want + point me at the source files>` — runs the whole pipeline.
 - `/grill-me <your rough topic>` — just sharpen the idea first.
+- `/studio [blueprint.json]` — open **Presentation Studio**, a local web app: start from a topic and your
+  files, plan in a chat with Claude (grill-me), build, then edit each slide's text and speaker notes and
+  pick a theme / fonts / colours while the real HTML build updates live; ask Claude to rewrite a slide or invent a
+  theme from a description; export PowerPoint / PDF / HTML. Claude runs through your own
+  Claude Code login (`claude` CLI, headless) with this plugin's skills — no API key
+  (`python3 shared/studio/server.py`, standard library only; see `skills/presentation-studio/references/studio.md`).
 - Or say it in words. The **presentation-studio** skill orchestrates; it calls the agents and builders.
 
 ### Examples
@@ -150,6 +156,8 @@ order, and lay out right-to-left.
 ## The pieces
 - `skills/presentation-studio` — the conductor (`references/source-intake.md`,
   `references/format-capabilities.md`).
+- `shared/studio/` — Presentation Studio: `server.py` (local server, editor + live preview), `projects.py`
+  (workspace, uploads), `agent.py` (runs the skills via the `claude` CLI, streams events) and `web/` (the UI).
 - `skills/grill-me` — Socratic topic sharpening → `brief.json` (`references/brief-and-audience.md`).
 - `agents/presentation-engineer` + `skills/presentation-engineer` — structure, pedagogy, evidence
   (`know-feel-do.md`, `structure-frameworks.md`, `deck-playbooks.md`, `pedagogy.md`, `charts-and-diagrams.md`,
@@ -164,7 +172,7 @@ order, and lay out right-to-left.
   (`blueprint_lib.py`: validation, assets, sources, tokens, charts, merge), `validate_blueprint.py`, the
   renderers (`render_html.py`, `render_pptx.py`, `render_pdf.py`, `pptx_to_html.py`,
   `pptx_to_keynote.applescript`), `preview_directions.py` (side-by-side direction previews) `fonts/`
-  (31 OFL families + `catalog.json` pairings), `backgrounds.py` (13 background kinds, one recipe for
+  (64 OFL families + `catalog.json` pairings), `backgrounds.py` (13 background kinds, one recipe for
   CSS and PNG), `diagrams.py` (the diagram library: one layout → SVG and native PPTX shapes) and
   `find_images.py` (free-image search + download with credits), `codeblock.py` (code exhibits: load from
   the project, highlight, syntax-check) and `playground.py` / `playground.js` (the live API playground;

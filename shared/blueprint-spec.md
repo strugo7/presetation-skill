@@ -65,6 +65,7 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
   },
 
   "design": {
+    "theme": "soft-editorial",   // optional: a shipped or user theme (shared/themes); explicit fields below win
     "system": "signal|cobalt-grid|swiss|editorial|mono|custom",   // see deck-designer
     "palette": { "bg":"FFFFFF","bgAlt":"F6F7F9","ink":"1A2230","mute":"5B6472",
                  "accent":"2C5F7C","accent2":"B4722E","hair":"E2E5EA","dark":"1C2A3A" },
@@ -270,8 +271,20 @@ section numerals), exhibit frame (`card` · `hairline` · `bleed`), margins, kic
 `editorial-report`, `product-demo`, `executive-data-briefing`, `classroom-workshop`, `keynote`,
 `technical-case` (see deck-designer/references/design-systems.md). `design.tokens` overrides any token.
 
+### Themes (`design.theme`)
+A theme is a named look in one id: an 8-key palette, a display/body/mono trio with Hebrew
+counterparts (`fontsHe`, used when `meta.language` is `he`), a background kind and composition
+tokens. 34 shipped themes (`shared/themes/catalog.json`, adapted from the MIT Bold Template Pack, see
+`shared/themes/NOTICE.md`) — e.g. `soft-editorial`, `editorial-forest`, `vellum`, `neo-grid-bold`,
+`pink-script`, `peoples-platform`, `sakura-chroma`. User themes are single JSON files of the same
+shape in `<deck>/themes/`, `~/.presentation-studio/themes/` or `$PRESENTATION_THEMES`; make one with
+`shared/themes/theme_tool.py new`. The theme fills `design.system` (`custom` base), `palette`,
+`fonts`, `background` and `tokens`; every field written explicitly in `design` wins over it, so
+`{"theme": "vellum", "palette": {"accent": "3A7878"}}` is vellum with a teal accent. A theme carries
+palette, type, background and tokens — not a template's illustrations or bespoke layouts.
+
 ### Fonts (`design.fontPairing`, `design.fonts`)
-A library of 31 open-licence families (OFL, `shared/fonts/catalog.json`, files in `shared/fonts/lib/`,
+A library of 64 open-licence families (OFL, `shared/fonts/catalog.json`, files in `shared/fonts/lib/`,
 Hebrew + Latin subsets). `design.fontPairing` picks a pairing (`clear`, `modern`, `friendly`, `playful`,
 `handmade`, `poster`, `condensed`, `magazine`, `editorial`, `academic`, `elegant`, `technical`,
 `geometric`, `institutional`, `grotesk`, `serif-latin`, `quirky`); `design.fonts.display/body/mono`

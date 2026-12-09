@@ -15,6 +15,8 @@ licence, credit). Method below.
 ## References — open when
 - `references/design-systems.md` — step 1 (systems, directions, tokens), step 1b (direction previews,
   lineage of the presets) and step 2 (Hebrew typography).
+- `references/themes.md` — step 1 when a theme fits, the user names one, asks for "something like
+  <template>", or asks for a new look of their own (choosing, previewing and creating themes).
 - `references/layout-patterns.md` — step 3, choosing a layout per slide; read only the patterns you use.
 - `references/design-gallery.md` — when composing a custom direction, preparing direction previews, or when
   the user asks for "something like X". Start from its quick map (reference → preset → layout), find entries
@@ -27,7 +29,9 @@ Design for *this* content and audience. Security report ≠ a wellness workshop 
 a preset (`signal`, `cobalt-grid`, `swiss`, `editorial`, `mono`) or a direction built on one
 (`editorial-report`, `product-demo`, `executive-data-briefing`, `classroom-workshop`, `keynote`,
 `technical-case`), or compose `custom` + `design.tokens`. The system sets type scale, alignment, motif,
-exhibit frame and margins in both renderers. Commit to a thesis: a dominant colour (60–70% of the visual weight), 1–2
+exhibit frame and margins in both renderers. Or pick a **theme** (`design.theme`): a committed look —
+palette, font trio with Hebrew counterparts, background, tokens — from 34 shipped themes or the user's
+own; or make a new one for this deck (references/themes.md). Commit to a thesis: a dominant colour (60–70% of the visual weight), 1–2
 supporting tones, one sharp accent for emphasis, and a second warm accent reserved for the single
 "payoff" moment per section.
 

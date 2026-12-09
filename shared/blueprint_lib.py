@@ -401,15 +401,134 @@ def strings(lang):
 # ---------------------------------------------------------------------------------------------
 def load(path):
     with open(path, encoding="utf-8") as f:
-        return normalise(json.load(f))
+        return normalise(json.load(f), base_dir=os.path.dirname(os.path.abspath(path)))
 
 
-def normalise(bp):
+# ---------------------------------------------------------------------------------------------
+# Themes: a named palette + font trio (+ Hebrew counterparts) + background + tokens, applied with
+# design.theme. Shipped themes live in shared/themes/catalog.json; a user's own themes are single
+# JSON files of the same shape in <blueprint dir>/themes/, ~/.presentation-studio/themes/ or any
+# directory listed in $PRESENTATION_THEMES. Explicit design.* fields always win over the theme.
+# ---------------------------------------------------------------------------------------------
+THEME_CATALOG = os.path.join(HERE, "themes", "catalog.json")
+USER_THEME_DIR = os.path.join(os.path.expanduser("~"), ".presentation-studio", "themes")
+
+
+def theme_dirs(base_dir=None):
+    dirs = [os.path.join(base_dir, "themes")] if base_dir else []
+    dirs += [d for d in os.environ.get("PRESENTATION_THEMES", "").split(os.pathsep) if d]
+    dirs.append(USER_THEME_DIR)
+    return dirs
+
+
+def list_themes(base_dir=None):
+    """{id: theme}: shipped themes, then user themes (a user theme with a shipped id replaces it)."""
+    out = {}
+    if os.path.exists(THEME_CATALOG):
+        with open(THEME_CATALOG, encoding="utf-8") as f:
+            for th in json.load(f).get("themes", []):
+                out[th["id"]] = dict(th, origin="shipped")
+    for d in reversed(theme_dirs(base_dir)):
+        if not os.path.isdir(d):
+            continue
+        for fn in sorted(os.listdir(d)):
+            if not fn.endswith(".json"):
+                continue
+            try:
+                with open(os.path.join(d, fn), encoding="utf-8") as f:
+                    th = json.load(f)
+            except (OSError, ValueError):
+                continue
+            if isinstance(th, dict) and th.get("id") and isinstance(th.get("palette"), dict):
+                out[th["id"]] = dict(th, origin="user", file=os.path.join(d, fn))
+    return out
+
+
+def find_theme(theme_id, base_dir=None):
+    return list_themes(base_dir).get(theme_id) if theme_id else None
+
+
+PALETTE_KEYS = ("bg", "bgAlt", "ink", "mute", "accent", "accent2", "hair", "dark")
+TOKEN_NAMES = ("titleScale", "titleWeight", "coverAlign", "motif", "frame", "margin", "kicker", "lightBg",
+               "bodyScale", "radius", "bgLight", "bgDark")
+
+
+def _contrast(a, b):
+    def lum(h):
+        h = str(h).lstrip("#")
+        c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def theme_errors(th):
+    """(errors, warnings) for a theme dict (shipped or user-made)."""
+    errors, warnings = [], []
+    if not isinstance(th, dict):
+        return ["theme is not a JSON object"], []
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,47}", str(th.get("id", ""))):
+        errors.append("id: lower-case letters, digits and '-' only (max 48)")
+    if not th.get("name"):
+        errors.append("name: required")
+    pal = th.get("palette") or {}
+    for k in PALETTE_KEYS:
+        if not re.fullmatch(r"#?[0-9A-Fa-f]{6}", str(pal.get(k, ""))):
+            errors.append("palette.%s: 6-digit hex colour required" % k)
+    if not errors:
+        if _contrast(pal["ink"], pal["bg"]) < 4.5:
+            warnings.append("palette: ink on bg contrast %.1f:1 is below 4.5:1" % _contrast(pal["ink"], pal["bg"]))
+        if _contrast(pal["accent"], pal["bg"]) < 3:
+            warnings.append("palette: accent on bg contrast %.1f:1 is below 3:1 (accent is used for text)" % _contrast(pal["accent"], pal["bg"]))
+        if _contrast("FFFFFF", pal["dark"]) < 4.5:
+            warnings.append("palette: white text on dark is only %.1f:1" % _contrast("FFFFFF", pal["dark"]))
+    for key in ("fonts", "fontsHe"):
+        for role, name in (th.get(key) or {}).items():
+            if role not in ("display", "body", "mono"):
+                errors.append("%s.%s: roles are display, body, mono" % (key, role))
+            elif not font_family(name):
+                warnings.append("%s.%s: '%s' is not in the font catalog; it will only show if installed" % (key, role, name))
+    if th.get("fontsHe"):
+        for role in ("display", "body"):
+            n = (th["fontsHe"] or {}).get(role)
+            if n and font_family(n) and not font_family(n).get("hebrew"):
+                warnings.append("fontsHe.%s: '%s' has no Hebrew glyphs" % (role, n))
+    bg = th.get("background")
+    if bg is not None and not isinstance(bg, (str, dict)):
+        errors.append("background: a kind string or {light, dark}")
+    for k in (th.get("tokens") or {}):
+        if k not in TOKEN_NAMES:
+            errors.append("tokens.%s: unknown token (known: %s)" % (k, ", ".join(TOKEN_NAMES)))
+    return errors, warnings
+
+
+def apply_theme(design, theme, hebrew=False):
+    """Return design with the theme's values filled in under any explicit design.* values."""
+    d = dict(design or {})
+    d.setdefault("system", theme.get("base") or "custom")
+    d["palette"] = {**{k: str(v).lstrip("#").upper() for k, v in (theme.get("palette") or {}).items()},
+                    **(design.get("palette") or {})}
+    if not design.get("fontPairing") or design.get("fonts"):
+        fonts = (theme.get("fontsHe") if hebrew else None) or theme.get("fonts") or {}
+        d["fonts"] = {**fonts, **(design.get("fonts") or {})}
+    if theme.get("background") and not design.get("background"):
+        d["background"] = theme["background"]
+    d["tokens"] = {**(theme.get("tokens") or {}), **(design.get("tokens") or {})}
+    return d
+
+
+def normalise(bp, base_dir=None):
     bp = copy.deepcopy(bp)
     meta = bp.setdefault("meta", {})
     meta.setdefault("language", "en")
     if "rtl" not in meta:
         meta["rtl"] = meta["language"].split("-")[0] in RTL_LANGS
+    design = bp.get("design") or {}
+    if design.get("theme"):
+        th = find_theme(design["theme"], base_dir)
+        if th:
+            bp["design"] = apply_theme(design, th, hebrew=meta["language"].split("-")[0] == "he")
     aud = meta.get("audience")
     if isinstance(aud, dict) and "profile" not in aud and aud.get("who"):
         aud["profile"] = aud["who"]
@@ -461,6 +580,10 @@ def validate(bp, assets_dir=None):
             errors.append("schema: %s: %s" % (loc, e.message))
     except ImportError:
         warnings.append("jsonschema not installed: schema check skipped (cross-reference checks still ran)")
+
+    tid = (bp.get("design") or {}).get("theme")
+    if tid and not find_theme(tid, assets_dir):
+        warnings.append("design.theme '%s' is not a shipped or user theme; the system defaults are used" % tid)
 
     slides = bp.get("slides", [])
     slide_ids = [s.get("id") for s in slides]
