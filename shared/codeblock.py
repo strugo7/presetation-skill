@@ -462,8 +462,8 @@ def html(data, base_dir, step_base=0, static=False, rtl=False):
         csteps = []
     tips = "".join('<span class="cx-x" data-xi="%d" hidden>%s</span>' % (i, _esc(v)) for i, (_, v) in enumerate(explain))
     attrs = ' data-lang="%s"' % lang
-    if len(lines) > 13:   # long snippets shrink so the slide keeps room for the note
-        attrs += ' style="--cxs:%.2f"' % max(0.7, 13.0 / len(lines))
+    if len(lines) > 11:   # long snippets shrink so the slide keeps room for the step note under the code
+        attrs += ' style="--cxs:%.2f"' % max(0.66, 11.0 / len(lines))
     if csteps:
         attrs += " data-csteps='%s'" % _esc(json.dumps(csteps, ensure_ascii=False)).replace("'", "&#39;")
     if data.get("focus"):
