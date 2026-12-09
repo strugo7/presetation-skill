@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presentation Studio</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">◆</span> Presentation Studio</div>
+  <div class="deckname" id="deckname">…</div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="slide" aria-selected="true">שקף</button>
+    <button role="tab" data-tab="design" aria-selected="false">עיצוב</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="status" id="status" aria-live="polite">טוען…</div>
+  <button class="icon" id="undo" title="בטל (Ctrl+Z)" disabled>↶</button>
+  <button class="icon" id="redo" title="בצע שוב (Ctrl+Shift+Z)" disabled>↷</button>
+  <a class="btn ghost" id="openPreview" href="/preview/latest/" target="_blank" rel="noopener">פתח מצגת ↗</a>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<main class="layout" id="layout">
+  <!-- slide list -->
+  <aside class="slides" id="slideList" aria-label="שקפים"></aside>
+
+  <!-- preview -->
+  <section class="stage">
+    <div class="frame" id="frame">
+      <iframe id="f0" title="תצוגה מקדימה"></iframe>
+      <iframe id="f1" title="תצוגה מקדימה" hidden></iframe>
+      <div class="rendering" id="rendering" hidden>מרנדר…</div>
+    </div>
+    <div class="notesStrip" id="notesStrip">
+      <div class="label">הערות דובר</div>
+      <div class="text" id="notesPreview"></div>
+    </div>
+  </section>
+
+  <!-- inspector: slide -->
+  <aside class="panel" id="panelSlide" data-panel="slide">
+    <div class="panelHead"><span id="slideTitleHead">שקף</span><span class="muted" id="slideIdHead"></span></div>
+    <div class="row2">
+      <label>תפקיד<select id="fRole"></select></label>
+      <label>פריסה<select id="fLayout"><option value="">ברירת מחדל</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="fDark"> שקף כהה</label>
+    <label>כותרת עליונה (kicker)<input id="fKicker" type="text" dir="auto"></label>
+    <label>כותרת פעולה<textarea id="fTitle" rows="2" dir="auto"></textarea>
+      <span class="hint" id="titleHint"></span></label>
+    <div class="field">
+      <div class="fieldHead">נקודות <span class="muted">(עד 4)</span><button class="mini" id="addBullet">+ נקודה</button></div>
+      <ol class="bullets" id="bullets"></ol>
+    </div>
+    <label id="captionWrap" hidden>כיתוב לתרשים<input id="fCaption" type="text" dir="auto"></label>
+    <label>הערות דובר<textarea id="fNotes" rows="7" dir="auto"></textarea>
+      <span class="hint" id="notesHint"></span></label>
+    <div class="slideActions">
+      <button class="mini" id="moveUp" title="הזז למעלה">↑</button>
+      <button class="mini" id="moveDown" title="הזז למטה">↓</button>
+      <button class="mini" id="dupSlide">שכפל</button>
+      <button class="mini danger" id="delSlide">מחק</button>
+    </div>
+  </aside>
+
+  <!-- inspector: design -->
+  <aside class="panel wide" id="panelDesign" data-panel="design" hidden>
+    <div class="panelHead"><span>ערכת עיצוב</span><span class="muted" id="themeNow"></span></div>
+    <div class="filters" id="themeFilters">
+      <button class="chip on" data-f="all">הכול</button>
+      <button class="chip" data-f="light">בהיר</button>
+      <button class="chip" data-f="dark">כהה</button>
+      <button class="chip" data-f="user">שלי</button>
+      <input id="themeSearch" type="search" placeholder="חיפוש…">
+    </div>
+    <div class="themes" id="themes"></div>
+
+    <details class="sect" open>
+      <summary>מערכת עיצוב ופונטים</summary>
+      <div class="row2">
+        <label>מערכת<select id="dSystem"></select></label>
+        <label>זוג פונטים<select id="dPairing"><option value="">לפי הערכה / המערכת</option></select></label>
+      </div>
+      <div class="row3">
+        <label>כותרות<select id="dDisplay" class="fontSel"></select></label>
+        <label>גוף<select id="dBody" class="fontSel"></select></label>
+        <label>מונו<select id="dMono" class="fontSel"></select></label>
+      </div>
+      <div class="specimen" id="specimen"><div class="sd">כותרת לדוגמה · Display</div><div class="sb">טקסט גוף קצר שמראה איך הפונט נקרא. Body text sample.</div></div>
+    </details>
+
+    <details class="sect" open>
+      <summary>צבעים ורקע</summary>
+      <div class="swatches" id="swatches"></div>
+      <label>רקע<select id="dBackground"><option value="">לפי הערכה / המערכת</option></select></label>
+    </details>
+
+    <details class="sect">
+      <summary>+ שמור כערכה שלי</summary>
+      <p class="muted small">שומר את הצבעים, הפונטים והרקע הנוכחיים כערכה חדשה שתופיע בגלריה ובכל מצגת. ליצירת ערכה מתיאור מילולי — בקשו מ־Claude (skill: deck-designer).</p>
+      <div class="row2">
+        <label>שם<input id="tName" type="text" placeholder="למשל: קמפוס ירוק"></label>
+        <label>מזהה (באנגלית)<input id="tId" type="text" placeholder="campus-green" dir="ltr"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="tDeck"> שמור רק לתיקיית המצגת הזו</label>
+      <button class="btn" id="saveTheme">שמור ערכה</button>
+      <div class="hint" id="themeMsg"></div>
+    </details>
+  </aside>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
