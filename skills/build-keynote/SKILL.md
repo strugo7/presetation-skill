@@ -7,7 +7,8 @@ description: "Produce an Apple Keynote (.key) version of a deck. Keynote has no 
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
 > `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> folder. Where `${CLAUDE_PLUGIN_ROOT}` is not filled in for you (OpenAI Codex, plain checkouts), it means the
+> plugin root: the folder two levels above this `SKILL.md`, the one that holds `shared/` and `agents/`. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 **Honest constraint:** `.key` is a proprietary, undocumented bundle. Nothing can generate it headlessly
 and no library writes it. The reliable path is **PPTX → open in Keynote → save as Keynote**. Keynote
