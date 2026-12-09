@@ -4,8 +4,10 @@ and check its syntax at build time.
 
 exhibit.type "code", exhibit.data:
   { "src": "code/controllers/products.js", "lines": "38-51" }   # or "code": "..." inline
-  "lang":   js | sql | json | http | bash | text        (default: from the file extension)
-  "check":  auto | module | statements | class-body | expression | none   (js; auto tries them in order)
+  "lang":   js | jsx | sql | json | http | bash | html | text   (default: from the file extension)
+  "check":  auto | module | statements | class-body | expression | none   (js/jsx; auto tries them in order)
+            jsx is checked with esbuild (the project's node_modules/.bin/esbuild, $ESBUILD or PATH);
+            without esbuild a jsx snippet is reported "not checked", never an error.
   "title":  file name shown in the tab (default: src)
   "steps":  [ { "lines": "2-3", "note": "…" } ]  one click each: focus those lines, show the note
   "explain":{ "req.params.id": "…" }             tokens with a tooltip (hover / focus / click)
@@ -19,11 +21,11 @@ import shutil
 import subprocess
 import tempfile
 
-EXT = {".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js", ".sql": "sql", ".json": "json", ".http": "http",
-       ".sh": "bash", ".txt": "text"}
+EXT = {".js": "js", ".mjs": "js", ".cjs": "js", ".ts": "js", ".jsx": "jsx", ".tsx": "jsx", ".sql": "sql", ".json": "json",
+       ".http": "http", ".sh": "bash", ".txt": "text", ".html": "html", ".htm": "html"}
 
 JS_KW = set("""break case catch class const continue debugger default delete do else export extends finally for function
-if import in instanceof let new return super switch this throw try typeof var void while with yield async await static
+if import from in instanceof let new return super switch this throw try typeof var void while with yield async await static
 of get set null undefined true false NaN Infinity""".split())
 SQL_KW = set("""select from where insert into values update set delete create table primary key not null and or order by
 group having limit offset join left right inner outer on as distinct int integer varchar decimal text auto_increment
@@ -88,8 +90,98 @@ _JSON = re.compile(r"""(?P<key>"(?:\\.|[^"\\])*"(?=\s*:))|(?P<str>"(?:\\.|[^"\\]
                    r"""(?P<kw>\btrue\b|\bfalse\b|\bnull\b)|(?P<pun>[{}\[\],:])|(?P<ws>\s+)|(?P<other>.)""", re.S)
 
 
+_JSX_PREV_OK = {"", "(", ",", "=", "return", "=>", "?", ":", "{", "[", "&&", "||", ";", "}", "yield", "default"}
+
+
+def _jsx_tokens(code):
+    """JS with JSX: tags (`tag` for html elements, `cls` for components), attributes (`attr`), text children
+    (`jsxt`) and `{…}` expressions highlighted as JS. A small mode stack: js / tag / text / closing tag."""
+    toks, i, n = [], 0, len(code)
+    stack = [["js", 0]]          # frames: [mode, brace depth]; mode: js | expr | tag | ctag | text
+    prev = ""                    # previous significant JS token (to tell JSX `<` from less-than)
+    tagname = False              # the next word in a tag is its name
+    while i < n:
+        mode = stack[-1][0]
+        if mode in ("js", "expr"):
+            c = code[i]
+            if c == "<" and prev in _JSX_PREV_OK and re.match(r"<\s*([A-Za-z>]|/)", code[i:i + 3]) and not code.startswith("<=", i):
+                stack.append(["tag", 0]); toks.append(("pun", "<")); i += 1; tagname = True; continue
+            if mode == "expr" and c == "}" and stack[-1][1] == 0:
+                stack.pop(); toks.append(("pun", "}")); i += 1; prev = "}"; continue
+            m = _JS.match(code, i)
+            k, t = m.lastgroup, m.group()
+            if mode == "expr" and t == "{":
+                stack[-1][1] += 1
+            elif mode == "expr" and t == "}":
+                stack[-1][1] -= 1
+            if k == "word":
+                nxt = code[m.end():m.end() + 1]
+                k = "kw" if t in JS_KW else ("prop" if prev == "." and nxt != "(" else "fn" if nxt == "(" else "cls" if t[:1].isupper() else "var")
+            elif k in ("ws", "other"):
+                k = "plain"
+            toks.append((k, t)); i = m.end()
+            if k not in ("plain", "com"):
+                prev = t
+            continue
+        if mode in ("tag", "ctag"):
+            if code.startswith("/>", i):
+                toks.append(("pun", "/>")); i += 2; stack.pop(); prev = ")"; continue
+            c = code[i]
+            if c == ">":
+                toks.append(("pun", ">")); i += 1; stack.pop()
+                if mode == "tag":
+                    stack.append(["text", 0])
+                else:            # closing tag ends the element's children too
+                    if stack and stack[-1][0] == "text":
+                        stack.pop()
+                    prev = ")"
+                continue
+            if c == "/" and tagname:   # `</` : this is a closing tag
+                toks.append(("pun", "/")); i += 1; stack[-1][0] = "ctag"; continue
+            if c == "{":
+                toks.append(("pun", "{")); i += 1; stack.append(["expr", 0]); prev = "{"; continue
+            m = re.compile(r"(?P<ws>\s+)|(?P<word>[A-Za-z_$][\w$.:-]*)|(?P<str>\"[^\"]*\"|'[^']*')|(?P<op>=)|(?P<other>.)", re.S).match(code, i)
+            k, t = m.lastgroup, m.group()
+            if k == "word":
+                k = ("cls" if t[:1].isupper() else "tag") if tagname else "attr"
+                tagname = False
+            elif k in ("ws", "other"):
+                k = "plain"
+            toks.append((k, t)); i = m.end(); continue
+        # text children
+        if code.startswith("</", i):
+            stack.append(["ctag", 0]); toks.append(("pun", "</")); i += 2; tagname = True; continue
+        if code[i] == "<":
+            stack.append(["tag", 0]); toks.append(("pun", "<")); i += 1; tagname = True; continue
+        if code[i] == "{":
+            stack.append(["expr", 0]); toks.append(("pun", "{")); i += 1; prev = "{"; continue
+        m = re.compile(r"[^<{]+").match(code, i)
+        toks.append(("jsxt", m.group())); i = m.end()
+    return toks
+
+
+def _html_tokens(code):
+    out = []
+    for m in re.finditer(r"(?P<com><!--.*?-->)|(?P<pun></?|/?>)|(?P<str>\"[^\"]*\"|'[^']*')|(?P<word>[A-Za-z][\w:-]*)|(?P<op>=)|(?P<plain>[^<>\"'=A-Za-z]+|.)", code, re.S):
+        out.append((m.lastgroup, m.group()))
+    res, in_tag, first = [], False, False
+    for k, t in out:
+        if k == "pun":
+            in_tag = t in ("<", "</"); first = in_tag
+        elif k == "word":
+            k = ("tag" if first else "attr") if in_tag else "jsxt"; first = False
+        elif k == "plain" and not in_tag:
+            k = "jsxt"
+        res.append((k, t))
+    return res
+
+
 def _tokens(code, lang):
     toks = []
+    if lang == "jsx":
+        return _jsx_tokens(code)
+    if lang == "html":
+        return _html_tokens(code)
     if lang == "js":
         prev_sig = ""
         for m in _JS.finditer(code):
@@ -179,10 +271,53 @@ JS_WRAPS = {
 }
 
 
-def check(code, lang, mode="auto"):
-    """-> (ok, message). JS needs node on PATH (skipped with ok=True and a note if absent)."""
-    if mode == "none" or lang in ("text", "bash"):
+JSX_WRAPS = dict(JS_WRAPS, expression="(<>\n{code}\n</>);\n", statements="function __Slide() {{\n{code}\n}}\n")
+
+
+def find_esbuild(near=None):
+    """esbuild from $ESBUILD, the nearest node_modules/.bin above `near`, or PATH (None if absent)."""
+    if os.environ.get("ESBUILD") and os.path.exists(os.environ["ESBUILD"]):
+        return os.environ["ESBUILD"]
+    d = os.path.abspath(near or ".")
+    if os.path.isfile(d):
+        d = os.path.dirname(d)
+    while True:
+        p = os.path.join(d, "node_modules", ".bin", "esbuild")
+        if os.path.exists(p):
+            return p
+        up = os.path.dirname(d)
+        if up == d:
+            break
+        d = up
+    return shutil.which("esbuild")
+
+
+def _esbuild_check(esb, src):
+    try:
+        r = subprocess.run([esb, "--loader=jsx", "--log-level=error"], input=src, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, str(e)
+    msg = next((l.strip() for l in r.stderr.splitlines() if "ERROR" in l or "error" in l), r.stderr.strip()[:200])
+    return r.returncode == 0, msg
+
+
+def check(code, lang, mode="auto", near=None):
+    """-> (ok, message). JS needs node on PATH, JSX needs esbuild (both skipped with ok=True and a note if absent).
+    `near`: a path inside the code's project, where node_modules/.bin/esbuild is looked for."""
+    if mode == "none" or lang in ("text", "bash", "html"):
         return True, "not checked"
+    if lang == "jsx":
+        esb = find_esbuild(near)
+        if not esb:
+            return True, "esbuild not found: JSX not checked"
+        modes = [mode] if mode != "auto" else ["module", "statements", "expression"]
+        errs = []
+        for m in modes:
+            ok, msg = _esbuild_check(esb, JSX_WRAPS[m].format(code=code))
+            if ok:
+                return True, "jsx ok (%s)" % m
+            errs.append("%s: %s" % (m, msg))
+        return False, "JSX syntax error — " + " | ".join(errs[:2])
     if lang == "json":
         try:
             json.loads(code); return True, "json ok"
@@ -253,7 +388,7 @@ def _check_sql(code):
 # ---------------------------------------------------------------------------------------------
 THEME = {"kw": "#ff7ab2", "str": "#a5e07a", "num": "#f5c26b", "com": "#7f8ea3", "fn": "#6cc6ff", "prop": "#9fd8ff",
          "cls": "#ffcf6b", "var": "#e8edf5", "op": "#ff9e64", "pun": "#aab4c3", "ph": "#ffd34d", "sqlp": "#c9f0a8",
-         "plain": "#e8edf5", "key": "#9fd8ff"}
+         "plain": "#e8edf5", "key": "#9fd8ff", "tag": "#7ee0c8", "attr": "#c3a6ff", "jsxt": "#f1f4f9"}
 
 
 def _esc(s):
@@ -362,7 +497,7 @@ CSS = r'''
 .cx .t-kw{font-weight:600}.cx .t-com{font-style:italic}.cx .t-ph{font-weight:800;background:rgba(255,211,77,.16);border-radius:4px}
 .cx .xp{border-bottom:2px dashed #ffc65c;cursor:help;border-radius:3px;outline:none}.cx .xp:hover,.cx .xp:focus,.cx .xp.on{background:rgba(255,198,92,.22)}
 .cx-note{min-height:0;max-height:0;overflow:hidden;transition:max-height .4s var(--ease),padding .4s var(--ease);background:#16213a;color:#e9f1ff;font:500 calc(25px * var(--bs,1)) var(--body);
-  border-top:1px solid #23314d;border-radius:0 0 calc(var(--r) + 4px) calc(var(--r) + 4px);padding:0 26px;text-align:start;direction:inherit}
+  border-top:1px solid #23314d;border-radius:0 0 calc(var(--r) + 4px) calc(var(--r) + 4px);padding:0 26px;text-align:start}
 .cx-note.on{max-height:220px;padding:16px 26px}
 .cx-all{columns:2;column-gap:36px;font-size:.72em;line-height:1.35}.cx-all p{margin:0 0 6px;break-inside:avoid}.cx-all b{font-family:var(--mono);color:#6cc6ff;margin-inline-end:.6em;unicode-bidi:isolate;direction:ltr;display:inline-block}
 body.pdf .cx-note.on{max-height:none}
@@ -370,7 +505,7 @@ body.pdf .cx-note.on{max-height:none}
 .cx-tip{position:absolute;z-index:5;display:none;max-width:560px;background:#fff8e6;color:#2a2205;border:2px solid #ffc65c;border-radius:12px;padding:12px 16px;
   font:500 22px/1.45 var(--body);box-shadow:0 12px 30px rgba(0,0,0,.25);white-space:normal}
 .cx-tip.on{display:block}
-.cx-note[dir=rtl],.cx-tip[dir=rtl]{text-align:right}
+.cx-note[dir=rtl],.cx-tip[dir=rtl]{direction:rtl;unicode-bidi:isolate;text-align:right}
 .bd .cx,.fx .cx,.sp-vis .cx{max-height:calc(1080px - 330px)}
 @media print{.cx.foc .ln{opacity:1}.cx-note{max-height:none}}
 '''

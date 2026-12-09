@@ -568,6 +568,10 @@ def _place_exhibit(slide, ex, box, bleed=False):
         if cap: para(tb(slide, x, y + (h - 0.35 if k == "sequence" else min(h, 2.2 if k == "timeline" else 1.9) + 0.15), w, 0.35), cap, 13, C("mute"), italic=True, first=True, sa=0)
     elif t == "code": ex_code(slide, ex.get("data", ""), x, y, w, h, cap)
     elif t == "playground": ex_playground(slide, ex.get("data") or {}, x, y, w, h)
+    elif t == "react":   # live React demo: runs only in the HTML deck; here a labelled placeholder
+        dd = ex.get("data") or {}
+        para(tb(slide, x, y + h / 2 - 0.5, w, 1.0), "%s  ·  live demo (%s) — open the HTML deck" % (dd.get("url", "localhost:5173"), dd.get("mount", "")),
+             16, C("mute"), first=True, sa=0)
 
 # ---------- text column + engagement ----------
 LINKS = []   # (shape, target slide id) resolved after all slides exist

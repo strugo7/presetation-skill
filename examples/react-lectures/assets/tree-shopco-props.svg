@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 774" width="1740" height="774" font-family="Assistant, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4F6072"/></marker></defs>
+<path d="M1055,126 V181 H1055 V232" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<text x="1041" y="215" font-size="24" fill="#4F6072" direction="rtl" text-anchor="start">ללא Props</text>
+<path d="M1055,332 V387 H685 V438" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<text x="699" y="421" font-size="26" font-weight="700" fill="#087EA4" font-family="'JetBrains Mono', Menlo, Consolas, monospace">product</text>
+<path d="M685,538 V593 H315 V644" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<text x="329" y="627" font-size="26" font-weight="700" fill="#087EA4" font-family="'JetBrains Mono', Menlo, Consolas, monospace">product</text>
+<path d="M685,538 V593 H685 V644" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<text x="671" y="627" font-size="24" fill="#4F6072" direction="rtl" text-anchor="start">ללא Props</text>
+<path d="M685,538 V593 H1055 V644" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<text x="1069" y="627" font-size="26" font-weight="700" fill="#087EA4" font-family="'JetBrains Mono', Menlo, Consolas, monospace">text</text>
+<path d="M1055,332 V387 H1425 V438" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<text x="1439" y="421" font-size="26" font-weight="700" fill="#087EA4" font-family="'JetBrains Mono', Menlo, Consolas, monospace">image, name</text>
+<rect x="890" y="30" width="330" height="96" rx="18" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="3"/>
+<text x="1055" y="89" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF" font-family="'JetBrains Mono', Menlo, Consolas, monospace">App</text>
+<rect x="890" y="236" width="330" height="96" rx="18" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="3"/>
+<text x="1055" y="295" text-anchor="middle" font-size="31" font-weight="800" fill="#FFFFFF" font-family="'JetBrains Mono', Menlo, Consolas, monospace">ProductPage</text>
+<rect x="520" y="442" width="330" height="96" rx="18" fill="#E3F2F8" stroke="#087EA4" stroke-width="3"/>
+<text x="685" y="501" text-anchor="middle" font-size="31" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">ProductInfo</text>
+<rect x="150" y="648" width="330" height="96" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="315" y="707" text-anchor="middle" font-size="31" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">ProductDetails</text>
+<rect x="520" y="648" width="330" height="96" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="685" y="707" text-anchor="middle" font-size="31" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">SizeSelector</text>
+<rect x="890" y="648" width="330" height="96" rx="18" fill="#FFF1E8" stroke="#E0703A" stroke-width="3"/>
+<text x="1055" y="707" text-anchor="middle" font-size="31" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">AddToCartButton</text>
+<rect x="1260" y="442" width="330" height="96" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="1425" y="501" text-anchor="middle" font-size="31" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">ProductGallery</text>
+</svg>
