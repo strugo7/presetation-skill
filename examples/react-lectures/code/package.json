@@ -1,0 +1,22 @@
+{
+  "name": "react-lectures-code",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The lecturer's React code from lectures 7-8, one folder per stage. Source of every snippet and live demo in the decks.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "bundle": "node scripts/bundle.mjs",
+    "test": "node test/stages.test.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "vite": "^7.0.0"
+  }
+}

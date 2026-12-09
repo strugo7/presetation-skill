@@ -331,6 +331,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "summary": {
+            "type": "string",
+            "description": "one line under the section's tile on the hub/agenda slide"
+          },
+          "hub": {
+            "type": "boolean",
+            "description": "false: no tile for this section on the hub/agenda slide"
           }
         }
       }
@@ -416,7 +424,8 @@
                   "diagram",
                   "table",
                   "code",
-                  "playground"
+                  "playground",
+                  "react"
                 ]
               },
               "ref": {

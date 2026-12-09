@@ -1,0 +1,2688 @@
+{
+ "meta": {
+  "title": "הרצאה 7: מבוא ל-⁠React וחשיבה בקומפוננטות",
+  "subtitle": "ממסך לעץ קומפוננטות · סביבת עבודה · Component · Props",
+  "authors": [
+   "מבוסס על הרצאה 7 של ד\"ר אורלי ברזילי, תכנות WEB"
+  ],
+  "event": "תכנות WEB",
+  "date": "2026-12-09",
+  "language": "he",
+  "rtl": true,
+  "aspect": "16:9",
+  "durationMinutes": 90,
+  "audience": {
+   "who": "סטודנטים לתואר בקורס תכנות WEB",
+   "expertise": "informed",
+   "goal": "learn",
+   "profile": "סטודנטים שלמדו HTML, CSS ו-⁠JavaScript ופוגשים React בפעם הראשונה",
+   "priorKnowledge": "HTML, CSS, JavaScript (פונקציות, אובייקטים, מודולים), מבוא ל-⁠OOD",
+   "motivation": "לבנות ממשק אמיתי לפרויקט הקורס"
+  },
+  "deliveryMode": "live-talk",
+  "tone": "ברור, מעשי, צעד אחרי צעד",
+  "accessibility": {
+   "reducedMotion": false
+  }
+ },
+ "narrative": {
+  "scaffold": "workshop",
+  "throughline": "ממשק React מתכננים כעץ של קומפוננטות, כל אחת עם אחריות אחת, ומעבירים מידע מהאב לילד ב-⁠props.",
+  "ask": "להקים פרויקט Vite ולכתוב קומפוננטה שמקבלת props.",
+  "objectives": {
+   "know": [
+    "איך מפרקים מסך לעץ קומפוננטות לפי אחריות",
+    "איך props מעבירים מידע מהאב לילד, ואיפה נכון להגדיר מידע",
+    "קומפוננטה היא פונקציה שמחזירה JSX, ומחברים אותה ב-⁠import/export"
+   ],
+   "feel": {
+    "from": "React נראה כמו עוד שפה חדשה",
+    "to": "React הוא דרך מסודרת לחשוב על ממשק שאני כבר מכיר"
+   },
+   "do": {
+    "action": "להקים פרויקט Vite ולכתוב Welcome שמקבלת name",
+    "when": "עד השיעור הבא",
+    "firstStep": "להתקין Node LTS ולהריץ npm create vite@latest"
+   }
+  }
+ },
+ "design": {
+  "system": "classroom-workshop",
+  "palette": {
+   "bg": "F6F8FB",
+   "bgAlt": "EAF1F6",
+   "ink": "0F1E2C",
+   "mute": "4F6072",
+   "accent": "087EA4",
+   "accent2": "E0703A",
+   "hair": "D3DEE8",
+   "dark": "0D1B2A"
+  },
+  "fontPairing": "friendly",
+  "fonts": {
+   "mono": "JetBrains Mono"
+  },
+  "background": {
+   "light": "dots",
+   "dark": "mesh"
+  },
+  "variant": "React-blue accent on a calm classroom grid; dark photo slides open each section; code is the hero"
+ },
+ "sources": [
+  {
+   "id": "lec7",
+   "title": "הרצאה 7: מבוא לריאקט וחשיבה בקומפוננטות",
+   "shortTitle": "הרצאה 7",
+   "kind": "pdf",
+   "creator": "ד\"ר אורלי ברזילי",
+   "file": {
+    "name": "הרצאה_7-_מבוא_לריאקט_וחשיבה_בקומפוננטות.pdf"
+   },
+   "accessedAt": "2026-12-09",
+   "notes": "שקפים 37-39: דוגמה של ד\"ר נעמי אונקולוס-שפיגל, מכללת בראודה"
+  }
+ ],
+ "sections": [
+  {
+   "id": "s-start",
+   "title": "פתיחה",
+   "slideIds": [
+    "cover",
+    "hook",
+    "map"
+   ]
+  },
+  {
+   "id": "s-why",
+   "title": "למה React",
+   "slideIds": [
+    "div-why",
+    "react-is",
+    "history",
+    "spa",
+    "layers"
+   ],
+   "summary": "ספרייה · SPA · שלוש שכבות"
+  },
+  {
+   "id": "s-think",
+   "title": "חשיבה בקומפוננטות",
+   "slideIds": [
+    "div-think",
+    "screen-to-tree",
+    "component-is",
+    "ood",
+    "not-class",
+    "identify",
+    "quiz-identify",
+    "product-tree",
+    "parent-child"
+   ],
+   "summary": "ממסך לעץ רכיבים"
+  },
+  {
+   "id": "s-setup",
+   "title": "סביבת עבודה",
+   "slideIds": [
+    "div-setup",
+    "tools",
+    "node-lts",
+    "create-vite",
+    "vite-folder",
+    "structure",
+    "run-dev"
+   ],
+   "summary": "Node · Vite · npm"
+  },
+  {
+   "id": "s-code",
+   "title": "קוד ראשון",
+   "slideIds": [
+    "first-app",
+    "first-app-live",
+    "welcome",
+    "export",
+    "import",
+    "app-welcome",
+    "app-welcome-live",
+    "file-org"
+   ],
+   "summary": "App · Welcome · import/export"
+  },
+  {
+   "id": "s-props",
+   "title": "Props",
+   "slideIds": [
+    "div-props",
+    "props-child",
+    "props-father",
+    "props-object",
+    "props-live",
+    "quiz-props",
+    "shopco-flow",
+    "where-data",
+    "button-text",
+    "local-vs-props",
+    "quiz-where"
+   ],
+   "summary": "מידע יורד מהאב לילד"
+  },
+  {
+   "id": "s-wrap",
+   "title": "סיכום ותכנון",
+   "slideIds": [
+    "summary",
+    "principles",
+    "arch-example",
+    "close"
+   ],
+   "summary": "ארבע שאלות לפני קוד"
+  }
+ ],
+ "slides": [
+  {
+   "id": "cover",
+   "section": "s-start",
+   "role": "cover",
+   "actionTitle": "הרצאה 7: מבוא ל-⁠React וחשיבה בקומפוננטות",
+   "dark": true,
+   "kicker": "תכנות WEB",
+   "bullets": [
+    {
+     "text": "מתכננים ממשק כעץ של קומפוננטות, ואז כותבים אותו"
+    }
+   ],
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-l7-cover",
+    "scrim": true
+   },
+   "animation": {
+    "background": "kenburns"
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "vision"
+   },
+   "speakerNotes": "עד עכשיו כתבנו HTML, CSS ו-⁠JavaScript בנפרד. היום נלמד לחשוב על ממשק כמו על קוביות: כל חלק במסך הוא יחידה עם אחריות משלה. בסוף השיעור תכתבו את הקומפוננטה הראשונה שלכם ותעבירו לה מידע.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 1"
+    }
+   ]
+  },
+  {
+   "id": "hook",
+   "section": "s-start",
+   "role": "concept",
+   "actionTitle": "כמה קומפוננטות יש בדף מוצר אחד?",
+   "kicker": "שאלת פתיחה",
+   "engagement": {
+    "type": "quiz",
+    "prompt": "דף מוצר בחנות: תמונה, פרטים, בחירת מידה וכפתור \"הוסף לסל\". כמה קומפוננטות נבנה?",
+    "options": [
+     {
+      "id": "a",
+      "text": "אחת: זה דף אחד"
+     },
+     {
+      "id": "b",
+      "text": "ארבע: אחת לכל אזור"
+     },
+     {
+      "id": "c",
+      "text": "תלוי באחריות של כל חלק במסך"
+     },
+     {
+      "id": "d",
+      "text": "כמה שיותר, כל תגית בנפרד"
+     }
+    ],
+    "correctOptionId": "c",
+    "answerPlacement": "inline",
+    "feedback": {
+     "c": "המספר נובע מהאחריות: אזור עם תפקיד ברור, שם ברור או שימוש חוזר הוא מועמד לקומפוננטה. נראה את זה בשיטה מסודרת.",
+     "incorrect": "כדאי לחשוב: מה האחריות של כל חלק? זה מה שקובע, לא מספר התגיות."
+    },
+    "presenterCue": "לתת לכולם לבחור לפני החשיפה. לחזור לשאלה הזאת בשקף 'איך מזהים קומפוננטות'."
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "question"
+   },
+   "speakerNotes": "אין כאן תשובה של מספר. מי שבחר 'אחת' חושב בדפים, כמו ב-⁠HTML. מי שבחר 'כל תגית' מפרק יותר מדי. היום נלמד כלל אצבע שעוזר להחליט.",
+   "links": [
+    {
+     "to": "identify",
+     "label": "ישר לכלל האצבע",
+     "kind": "branch"
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 9"
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "section": "s-start",
+   "role": "agenda",
+   "actionTitle": "חמש תחנות. בחרו מאיפה להתחיל",
+   "kicker": "מפת השיעור",
+   "intent": {
+    "type": "do",
+    "energy": 3,
+    "device": "choice"
+   },
+   "speakerNotes": "זו המפה של השיעור. בכיתה נעבור לפי הסדר, אבל כשחוזרים על החומר אפשר לקפוץ לכל תחנה. מכל תחנה יש כפתור 'חזרה למפה', ומקש M מחזיר לכאן מכל מקום.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 2"
+    }
+   ]
+  },
+  {
+   "id": "div-why",
+   "section": "s-why",
+   "role": "divider",
+   "actionTitle": "React: ספרייה לבניית ממשקים מקומפוננטות",
+   "dark": true,
+   "kicker": "01 · למה React",
+   "bullets": [
+    {
+     "text": "במקום מסך אחד גדול: אוסף יחידות שמרכיבות אותו"
+    }
+   ],
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-l7-why",
+    "scrim": true
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "contrast"
+   },
+   "speakerNotes": "React היא ספריית JavaScript. היא לא מחליפה את HTML, CSS ו-⁠JS שלמדנו. היא מארגנת אותם אחרת: לפי חלקים במסך.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 3"
+    }
+   ]
+  },
+  {
+   "id": "react-is",
+   "section": "s-why",
+   "role": "concept",
+   "actionTitle": "שלושה מושגים מחזיקים את כל React",
+   "kicker": "מה זה React",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "cards",
+     "items": [
+      {
+       "title": "קומפוננטה",
+       "text": "יחידת UI בעלת אחריות ברורה"
+      },
+      {
+       "title": "עץ רכיבים",
+       "text": "מבנה היררכי של קומפוננטות"
+      },
+      {
+       "title": "JSX",
+       "text": "כתיבת HTML בתוך JavaScript"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "הערך המוסף: מתכננים את הממשק לפני שכותבים קוד"
+    }
+   ],
+   "animation": {
+    "build": "steps",
+    "transition": "fade"
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2,
+    "serves": [
+     "know:0"
+    ]
+   },
+   "speakerNotes": "שלושת המושגים יחזרו כל השיעור. קומפוננטה היא יחידה, עץ הוא איך היחידות מסודרות, ו-⁠JSX הוא איך כותבים אותן. השאר הוא פרטים.",
+   "links": [
+    {
+     "to": "history",
+     "label": "קצת היסטוריה",
+     "kind": "detail"
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 3"
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "section": "s-why",
+   "role": "evidence",
+   "actionTitle": "מ-⁠News Feed של פייסבוק ל-⁠React 19",
+   "kicker": "להעמקה · היסטוריה",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "timeline",
+     "events": [
+      {
+       "when": "2011",
+       "label": "שימוש פנימי בפייסבוק"
+      },
+      {
+       "when": "2013",
+       "label": "פרסום פומבי v0.3.0"
+      },
+      {
+       "when": "2015",
+       "label": "React Native"
+      },
+      {
+       "when": "2019",
+       "label": "Hooks בליבת React"
+      },
+      {
+       "when": "2024",
+       "label": "React 19"
+      },
+      {
+       "when": "2025",
+       "label": "Create React App הוצא משימוש"
+      },
+      {
+       "when": "2026",
+       "label": "ללמידה: Vite"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "פותח על ידי Jordan Walke · היום מתחילים פרויקט עם Vite"
+    }
+   ],
+   "animation": {
+    "place": {
+     "parent": "react-is",
+     "x": 0.62,
+     "y": 0.3,
+     "scale": 0.2,
+     "rotate": 3
+    },
+    "build": "steps"
+   },
+   "links": [
+    {
+     "to": "react-is",
+     "label": "חזרה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "לפי השקף של ד\"ר ברזילי, הגרסה היציבה בזמן כתיבת ההרצאה היא React 19.2.7. כדאי לבדוק את הגרסה העדכנית בפקודה npm view react version. מה שחשוב לנו: Create React App כבר לא בשימוש, ולכן נעבוד עם Vite.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 13"
+    }
+   ]
+  },
+  {
+   "id": "spa",
+   "section": "s-why",
+   "role": "concept",
+   "actionTitle": "ב-⁠SPA לחיצה מחליפה קומפוננטה, לא טוענת דף חדש",
+   "kicker": "Single Page Application",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "chevrons",
+     "items": [
+      {
+       "title": "דף הבית"
+      },
+      {
+       "title": "רשימה"
+      },
+      {
+       "title": "פרטים"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "lead": "ה-⁠HTML הבסיסי",
+     "text": "נשאר בדפדפן"
+    },
+    {
+     "lead": "React",
+     "text": "מחליף את הקומפוננטות לפי פעולת המשתמש"
+    },
+    {
+     "lead": "בפרויקט",
+     "text": "מעבר בין דפים = הצגת קומפוננטה אחרת במסך"
+    }
+   ],
+   "animation": {
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "bullet:0"
+      ]
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:1"
+      ]
+     },
+     {
+      "step": 3,
+      "show": [
+       "bullet:2"
+      ]
+     }
+    ]
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:0"
+    ]
+   },
+   "speakerNotes": "הרעיון: לא כל קליק מחייב טעינה מחדש מהשרת. הדפדפן טוען דף אחד, ו-⁠React מחליף את מה שמוצג בתוכו. זה מה שנותן תחושה של אפליקציה.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 4"
+    }
+   ]
+  },
+  {
+   "id": "layers",
+   "section": "s-why",
+   "role": "concept",
+   "actionTitle": "React חי בשכבת התצוגה ומדבר עם השרת דרך API",
+   "kicker": "מודל שלוש השכבות",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "layers",
+     "items": [
+      {
+       "title": "Presentation / View",
+       "text": "React Components · Custom Hooks · Services (fetch + JSON)"
+      },
+      {
+       "title": "Business Logic",
+       "text": "Server API: PHP / Node · חוקים עסקיים · ולידציה"
+      },
+      {
+       "title": "Data / Model",
+       "text": "Database · Entities · Persistence"
+      }
+     ],
+     "highlight": 0
+    }
+   },
+   "bullets": [
+    {
+     "text": "תצוגה ≠ לוגיקה עסקית ≠ שמירת נתונים"
+    },
+    {
+     "text": "React מציג, מנהל אינטראקציה ושולח בקשות, אבל לא מחליף את השרת או את המסד"
+    }
+   ],
+   "animation": {
+    "build": "steps"
+   },
+   "links": [
+    {
+     "to": "map",
+     "label": "חזרה למפה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "זה מתחבר לקורס תכנות השרתים: השרת שבניתם הוא שכבת הלוגיקה. React הוא הצד שמול המשתמש, והוא מדבר עם השרת בבקשות HTTP. לא מערבבים הכול בקומפוננטה אחת.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 12"
+    }
+   ]
+  },
+  {
+   "id": "div-think",
+   "section": "s-think",
+   "role": "divider",
+   "actionTitle": "חושבים כמו אדריכלים: קודם תוכנית, אחר כך קוד",
+   "dark": true,
+   "kicker": "02 · חשיבה בקומפוננטות",
+   "bullets": [
+    {
+     "text": "ממסך אחד גדול לעץ של רכיבים"
+    }
+   ],
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-l7-think",
+    "scrim": true
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "contrast"
+   },
+   "speakerNotes": "החלק הזה הוא בלי קוד בכלל. מי שמתכנן טוב את העץ, כותב אחר כך קוד פשוט.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 5"
+    }
+   ]
+  },
+  {
+   "id": "screen-to-tree",
+   "section": "s-think",
+   "role": "process",
+   "actionTitle": "ממסך לקומפוננטות בארבעה צעדים",
+   "kicker": "כך מתכננים ממשק React",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "numbered",
+     "items": [
+      {
+       "title": "מסתכלים על המסך",
+       "text": "ShopCo: תמונה, פרטים, מידה, כפתור"
+      },
+      {
+       "title": "מזהים אזורים ואחריות",
+       "text": "Header · ProductGallery · ProductInfo"
+      },
+      {
+       "title": "בונים עץ קומפוננטות",
+       "text": "מי מכיל את מי"
+      },
+      {
+       "title": "מגדירים ממשק בין רכיבים",
+       "text": "props יורדים, אירועים עולים"
+      }
+     ]
+    }
+   },
+   "animation": {
+    "build": "steps"
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:0"
+    ]
+   },
+   "speakerNotes": "העקרונות המנחים: מודולריות, אחריות ברורה, שימוש חוזר, גיבוש חזק וצימוד נמוך. נפרק את זה עכשיו צעד אחרי צעד.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 5"
+    }
+   ]
+  },
+  {
+   "id": "component-is",
+   "section": "s-think",
+   "role": "concept",
+   "actionTitle": "קומפוננטה מקבלת מידע, זוכרת מצב ומתארת חלק מהמסך",
+   "kicker": "מהי קומפוננטה",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "hub",
+     "center": "Component",
+     "items": [
+      {
+       "title": "קלט: props",
+       "text": "מידע מבחוץ"
+      },
+      {
+       "title": "מצב פנימי: state",
+       "text": "אם נדרש"
+      },
+      {
+       "title": "תצוגה: JSX / UI",
+       "text": "מה רואים במסך"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "פונקציית JavaScript עם אחריות מוגדרת"
+    },
+    {
+     "text": "לא רק קטע של HTML"
+    }
+   ],
+   "animation": {
+    "build": "steps"
+   },
+   "links": [
+    {
+     "to": "ood",
+     "label": "הקשר לעקרונות OOD",
+     "kind": "detail"
+    },
+    {
+     "to": "not-class",
+     "label": "קומפוננטה אינה מחלקה",
+     "kind": "detail"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:0"
+    ]
+   },
+   "speakerNotes": "זו ההגדרה שנחזור אליה. היום נעבוד עם props ועם JSX. את state נכיר בהרצאה הבאה, אבל כבר עכשיו כדאי לדעת שהוא קיים.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 6"
+    }
+   ]
+  },
+  {
+   "id": "ood",
+   "section": "s-think",
+   "role": "comparison",
+   "actionTitle": "אותם עקרונות OOD, יישום חדש ב-⁠React",
+   "kicker": "להעמקה · OOD",
+   "exhibit": {
+    "type": "table",
+    "data": {
+     "columns": [
+      "המושג ב-⁠OOD",
+      "המימוש ב-⁠React"
+     ],
+     "rows": [
+      [
+       "מודולריות",
+       "פירוק המסך לקומפוננטות בעלות אחריות ברורה"
+      ],
+      [
+       "הכמסה",
+       "הקומפוננטה מסתירה את ה-⁠state ואת המימוש הפנימי"
+      ],
+      [
+       "ממשק",
+       "props להעברת נתונים ו-⁠callback לדיווח אירועים"
+      ],
+      [
+       "גיבוש חזק",
+       "המידע וההתנהגות של אותה אחריות נמצאים יחד"
+      ],
+      [
+       "צימוד נמוך",
+       "קומפוננטה לא תלויה בפרטי המימוש של אחרות"
+      ],
+      [
+       "שימוש חוזר והרכבה",
+       "קומפוננטה בנויה מקומפוננטות אחרות ומשתמשים בה עם props שונים"
+      ]
+     ]
+    }
+   },
+   "animation": {
+    "place": {
+     "parent": "component-is",
+     "x": -0.62,
+     "y": 0.3,
+     "scale": 0.2,
+     "rotate": -3
+    }
+   },
+   "links": [
+    {
+     "to": "component-is",
+     "label": "חזרה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "מי שלמד תכנון מונחה עצמים יזהה הכול. ההבדל הוא שכאן היחידה היא חלק במסך, לא ישות עסקית.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 7"
+    }
+   ]
+  },
+  {
+   "id": "not-class",
+   "section": "s-think",
+   "role": "comparison",
+   "actionTitle": "המחלקה מייצגת נתונים; הקומפוננטות מייצגות חלקי ממשק",
+   "kicker": "להעמקה · קומפוננטה אינה בהכרח מחלקה",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "compare",
+     "vs": "מול",
+     "right": {
+      "title": "Product Class · ישות עסקית",
+      "items": [
+       "Product Name",
+       "Price",
+       "Category",
+       "Quantity"
+      ],
+      "tone": "good"
+     },
+     "left": {
+      "title": "UI Components · ממשק משתמש",
+      "items": [
+       "ProductCard",
+       "ProductDetails",
+       "ProductForm",
+       "ProductList"
+      ],
+      "tone": "good"
+     }
+    }
+   },
+   "animation": {
+    "place": {
+     "parent": "component-is",
+     "x": 0.62,
+     "y": 0.3,
+     "scale": 0.2,
+     "rotate": 3
+    }
+   },
+   "links": [
+    {
+     "to": "component-is",
+     "label": "חזרה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "contrast"
+   },
+   "speakerNotes": "ישות אחת, Product, יכולה להופיע בארבע קומפוננטות שונות: כרטיס, פרטים, טופס ורשימה. כל אחת מציגה חלק אחר ומתנהגת אחרת.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 8"
+    }
+   ]
+  },
+  {
+   "id": "identify",
+   "section": "s-think",
+   "role": "process",
+   "actionTitle": "אם לחלק במסך יש אחריות, שם או שימוש חוזר, הוא קומפוננטה",
+   "kicker": "כלל אצבע",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "path",
+     "items": [
+      "מסתכלים על המסך",
+      "מזהים אזורים ואחריות",
+      "נותנים שם ומגדירים אחריות",
+      "בונים עץ קומפוננטות",
+      "מגדירים props",
+      "מחליטים היכן נמצא ה-⁠state",
+      "כותבים קוד"
+     ],
+     "highlight": 6
+    }
+   },
+   "bullets": [
+    {
+     "text": "שבעה שלבים, וכתיבת הקוד היא האחרון שבהם"
+    }
+   ],
+   "animation": {
+    "build": "steps"
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:0"
+    ]
+   },
+   "speakerNotes": "שימו לב שכתיבת קוד היא השלב האחרון. כלל האצבע: אם לחלק במסך יש אחריות ברורה, שם ברור או שימוש חוזר, הוא מועמד לקומפוננטה.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 9"
+    }
+   ]
+  },
+  {
+   "id": "quiz-identify",
+   "section": "s-think",
+   "role": "concept",
+   "actionTitle": "איזה חלק הכי מתאים להיות קומפוננטה נפרדת?",
+   "kicker": "בדיקה קצרה",
+   "engagement": {
+    "type": "quiz",
+    "prompt": "לפי כלל האצבע, מה הכי מתאים להיות קומפוננטה נפרדת?",
+    "options": [
+     {
+      "id": "a",
+      "text": "כפתור \"הוסף לסל\" שמופיע בכמה מסכים"
+     },
+     {
+      "id": "b",
+      "text": "צבע הרקע של הדף"
+     },
+     {
+      "id": "c",
+      "text": "המספר 2500 שמופיע כמחיר"
+     },
+     {
+      "id": "d",
+      "text": "שם המשתנה product"
+     }
+    ],
+    "correctOptionId": "a",
+    "answerPlacement": "inline",
+    "feedback": {
+     "a": "נכון: יש לו אחריות ברורה (לדווח על הוספה), שם ברור ושימוש חוזר. שלושת התנאים מתקיימים.",
+     "incorrect": "צבע, ערך או שם משתנה הם פרטים בתוך קומפוננטה. קומפוננטה היא חלק במסך עם אחריות."
+    },
+    "presenterCue": "אחרי החשיפה: לחזור לשאלת הפתיחה ולשאול שוב כמה קומפוננטות יש בדף המוצר."
+   },
+   "intent": {
+    "type": "do",
+    "energy": 4,
+    "device": "choice"
+   },
+   "speakerNotes": "זה רגע לוודא שכלל האצבע נקלט. אם רבים טועים, לחזור לשקף הקודם.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 9"
+    }
+   ]
+  },
+  {
+   "id": "product-tree",
+   "section": "s-think",
+   "role": "evidence",
+   "actionTitle": "דף המוצר כעץ: לכל צומת תפקיד אחד",
+   "kicker": "דוגמה · פירוק דף מוצר",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "image",
+    "ref": "tree-product-page",
+    "caption": "עץ הקומפוננטות הוא כלי תכנון: מי מכיל את מי, מה האחריות, איזה מידע מקבלים ואילו אירועים מפעילים"
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:0"
+    ]
+   },
+   "speakerNotes": "ProductPage מחזיקה את הכול. ProductInfo מאגדת את פרטי המוצר והפעולות, ו-⁠ProductGallery אחראית על התמונות. מתחת ל-⁠ProductInfo: פרטים, בחירת מידה וכפתור. הכפתור מסומן בכתום כי הוא מדווח על אירוע, ועל זה נדבר בהרצאה הבאה.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 10"
+    }
+   ]
+  },
+  {
+   "id": "parent-child",
+   "section": "s-think",
+   "role": "concept",
+   "actionTitle": "מידע עובר מהאב אל הילד, לא להפך",
+   "kicker": "תרשים זרימה · כיצד קומפוננטה מקבלת מידע",
+   "exhibit": {
+    "type": "image",
+    "ref": "flow-parent-child",
+    "side": "left"
+   },
+   "bullets": [
+    {
+     "text": "הילד אינו \"מחפש\" מידע בעצמו: האב מעביר לו את מה שהוא צריך"
+    },
+    {
+     "text": "הילד לא מחזיר מידע ישירות; הוא מדווח על פעולה דרך callback שהאב העביר לו"
+    }
+   ],
+   "animation": {
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "bullet:0"
+      ]
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:1"
+      ]
+     }
+    ]
+   },
+   "links": [
+    {
+     "to": "map",
+     "label": "חזרה למפה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:1"
+    ]
+   },
+   "speakerNotes": "זה הכיוון היחיד שנלמד היום: מלמעלה למטה. את הדיווח למעלה, באמצעות callback, נלמד בהמשך. כבר עכשיו כדאי לזכור שהילד לא משנה את המידע של האב.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 11"
+    }
+   ]
+  },
+  {
+   "id": "div-setup",
+   "section": "s-setup",
+   "role": "divider",
+   "actionTitle": "ארבעה כלים, פקודה אחת, ויש לנו פרויקט",
+   "dark": true,
+   "kicker": "03 · סביבת עבודה",
+   "bullets": [
+    {
+     "text": "Node.js · npm · Vite · VS Code"
+    }
+   ],
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-l7-setup",
+    "scrim": true
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "first-step"
+   },
+   "speakerNotes": "מכאן עוברים מתכנון לקוד. החלק המעשי נבנה בהדרגה, רעיון אחד בכל פעם: סביבת עבודה, App ראשון, Component, Props.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 14"
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "section": "s-setup",
+   "role": "comparison",
+   "actionTitle": "Node מריץ את הכלים, Vite בונה את הפרויקט, npm מתקין ספריות",
+   "kicker": "מה צריך להתקין",
+   "exhibit": {
+    "type": "table",
+    "data": {
+     "columns": [
+      "כלי",
+      "תפקיד"
+     ],
+     "rows": [
+      [
+       "Node.js",
+       "סביבת העבודה שמריצה את כלי הפיתוח של React, כמו npm ו-⁠Vite"
+      ],
+      [
+       "Vite",
+       "יוצר את שלד הפרויקט ומגדיר אילו חבילות (ספריות) הפרויקט צריך"
+      ],
+      [
+       "npm",
+       "מנהל החבילות שמגיע עם Node.js; מתקין גם את react (אין צורך להתקין בנפרד)"
+      ],
+      [
+       "VS Code",
+       "העורך המומלץ"
+      ]
+     ]
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "מספיק להתקין Node.js ו-⁠VS Code. npm מגיע עם Node, ו-⁠Vite ו-⁠React מותקנים דרך npm בתוך הפרויקט.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 15"
+    }
+   ]
+  },
+  {
+   "id": "node-lts",
+   "section": "s-setup",
+   "role": "concept",
+   "actionTitle": "מורידים Node.js בגרסת LTS ובודקים שהיא מותקנת",
+   "kicker": "התקנת Node.js",
+   "bullets": [
+    {
+     "lead": "LTS",
+     "text": "Long-Term Support: גרסה עם תמיכה ועדכוני אבטחה לאורך זמן"
+    },
+    {
+     "lead": "Vite",
+     "text": "דורש Node 20.19 ומעלה, או 22.12 ומעלה"
+    },
+    {
+     "text": "node -v   ·   npm -v",
+     "mono": true
+    }
+   ],
+   "animation": {
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "bullet:0"
+      ]
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:1"
+      ]
+     },
+     {
+      "step": 3,
+      "show": [
+       "bullet:2"
+      ]
+     }
+    ]
+   },
+   "intent": {
+    "type": "do",
+    "energy": 3,
+    "device": "checklist"
+   },
+   "speakerNotes": "לא מורידים את הגרסה העדכנית ביותר אלא את ה-⁠LTS. ההתקנה כוללת גם npm. אחרי ההתקנה פותחים טרמינל ב-⁠VS Code ומריצים את שתי הפקודות. אם שתיהן מחזירות מספר גרסה, אפשר להמשיך.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 16"
+    }
+   ]
+  },
+  {
+   "id": "create-vite",
+   "section": "s-setup",
+   "role": "concept",
+   "actionTitle": "פקודה אחת יוצרת פרויקט React, שלוש מריצות אותו",
+   "kicker": "יצירת פרויקט עם Vite",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "code": "npm create vite@latest\n\ncd my-react-app\nnpm install\nnpm run dev",
+     "lang": "bash",
+     "title": "Terminal",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "יוצרים פרויקט. האשף שואל: Project name: my-react-app · Framework: React · Variant: JavaScript · Linter: ESLint."
+      },
+      {
+       "lines": "3",
+       "note": "נכנסים לתיקייה שנוצרה, לפי שם הפרויקט שבחרנו."
+      },
+      {
+       "lines": "4",
+       "note": "מתקינים את כל החבילות שהפרויקט צריך, כולל react. הן נשמרות בתיקייה node_modules."
+      },
+      {
+       "lines": "5",
+       "note": "מפעילים שרת פיתוח. הטרמינל יציג כתובת מקומית, בדרך כלל http://localhost:5173"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "ה-⁠Terminal יציג כתובת מקומית, בדרך כלל http://localhost:5173"
+    }
+   ],
+   "links": [
+    {
+     "to": "vite-folder",
+     "label": "מה נוצר בתיקייה?",
+     "kind": "detail"
+    }
+   ],
+   "intent": {
+    "type": "do",
+    "energy": 3,
+    "device": "demo-to-try"
+   },
+   "speakerNotes": "לעבור על הפקודות בקצב של הסטודנטים. השאלות של האשף מופיעות בהערה של השורה הראשונה. את שלוש הפקודות האחרונות מריצים רק אחרי שהאשף סיים.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 17"
+    }
+   ]
+  },
+  {
+   "id": "vite-folder",
+   "section": "s-setup",
+   "role": "concept",
+   "actionTitle": "הפקודה יוצרת תיקייה בשם הפרויקט, עם src ו-⁠node_modules",
+   "kicker": "להעמקה · מה עושה npm create vite@latest",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "code": "my-react-app/\n  node_modules/\n  public/\n  src/\n  .gitignore\n  eslint.config.js\n  index.html\n  package.json\n  package-lock.json\n  README.md\n  vite.config.js",
+     "lang": "text",
+     "title": "my-react-app",
+     "steps": [
+      {
+       "lines": "2",
+       "note": "node_modules: הספריות שהותקנו ב-⁠npm install. לא עורכים ולא מעלים ל-⁠git."
+      },
+      {
+       "lines": "4",
+       "note": "src: כאן נמצא כל הקוד שלנו."
+      },
+      {
+       "lines": "7",
+       "note": "index.html: הדף היחיד של ה-⁠SPA. React מצייר בתוכו."
+      },
+      {
+       "lines": "8",
+       "note": "package.json: התלויות והסקריפטים, למשל npm run dev."
+      }
+     ]
+    }
+   },
+   "animation": {
+    "place": {
+     "parent": "create-vite",
+     "x": 0.62,
+     "y": 0.3,
+     "scale": 0.2,
+     "rotate": 3
+    }
+   },
+   "links": [
+    {
+     "to": "create-vite",
+     "label": "חזרה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "זו רשימת הקבצים כפי שמופיעה בשקף 7-18. לא צריך להכיר את כולם. src ו-⁠package.json הם העיקר.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 18"
+    }
+   ]
+  },
+  {
+   "id": "structure",
+   "section": "s-setup",
+   "role": "concept",
+   "actionTitle": "ארבעה קבצים שכדאי להכיר מהיום הראשון",
+   "kicker": "מכירים את מבנה הפרויקט",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "code": "my-react-app/\n├─ src/\n│  ├─ main.jsx\n│  ├─ App.jsx\n│  ├─ App.css\n│  └─ index.css\n├─ public/\n└─ package.json",
+     "lang": "text",
+     "title": "my-react-app",
+     "steps": [
+      {
+       "lines": "3",
+       "note": "main.jsx: נקודת הכניסה. מחברת את React לדף."
+      },
+      {
+       "lines": "4",
+       "note": "App.jsx: הקומפוננטה הראשית שלנו. כאן נתחיל לכתוב."
+      },
+      {
+       "lines": "5",
+       "note": "App.css: עיצוב האפליקציה."
+      },
+      {
+       "lines": "8",
+       "note": "package.json: תלויות וסקריפטים של הפרויקט."
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "JSX הוא הרחבה של JavaScript שמאפשרת לתאר ממשק בתגיות דמויות HTML"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2,
+    "serves": [
+     "know:2"
+    ]
+   },
+   "speakerNotes": "הסיומת jsx אומרת: JavaScript עם תגיות. הדפדפן לא מבין JSX ישירות; Vite מתרגם אותו ל-⁠JavaScript רגיל.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 19"
+    }
+   ]
+  },
+  {
+   "id": "run-dev",
+   "section": "s-setup",
+   "role": "process",
+   "actionTitle": "npm run dev: כל שמירה בקוד מתעדכנת מיד בדפדפן",
+   "kicker": "מריצים",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "arrows",
+     "items": [
+      {
+       "title": "קבצי הפרויקט"
+      },
+      {
+       "title": "Vite Dev Server",
+       "text": "קורא ומעבד שינויים"
+      },
+      {
+       "title": "דפדפן",
+       "text": "מציג את האפליקציה"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "lead": "שגיאת אבטחה ב-⁠PowerShell?",
+     "text": "מריצים npm.cmd run dev"
+    }
+   ],
+   "animation": {
+    "build": "steps"
+   },
+   "links": [
+    {
+     "to": "map",
+     "label": "חזרה למפה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "do",
+    "energy": 3,
+    "device": "first-step"
+   },
+   "speakerNotes": "ב-⁠Windows חלק מהסטודנטים יקבלו שגיאה בגלל מדיניות האבטחה של PowerShell. הפתרון הפשוט: npm.cmd run dev. משאירים את הטרמינל פתוח; כל שמירה תתעדכן בדפדפן.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 21"
+    }
+   ]
+  },
+  {
+   "id": "first-app",
+   "section": "s-code",
+   "role": "concept",
+   "actionTitle": "קומפוננטה היא פונקציה שמחזירה JSX",
+   "kicker": "04 · App ראשון · src/App.jsx",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/stages/l7-1-first-app/src/App.jsx",
+     "title": "src/App.jsx",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "export default: הקובץ מייצא את הפונקציה, כדי ש-⁠main.jsx יוכל לייבא אותה. function App: השם מתחיל באות גדולה, כך React מזהה קומפוננטה."
+      },
+      {
+       "lines": "2",
+       "note": "הפונקציה מחזירה JSX. הסוגריים העגולים מאפשרים לפרוס את ה-⁠JSX על כמה שורות."
+      },
+      {
+       "lines": "3",
+       "note": "JSX מחזיר אלמנט עוטף אחד. כאן div שמכיל את כל השאר."
+      },
+      {
+       "lines": "4-5",
+       "note": "תגיות שנראות כמו HTML: כותרת ופסקה. זה מה שיופיע במסך."
+      },
+      {
+       "lines": "6-8",
+       "note": "סוגרים את ה-⁠div, את הסוגריים של return ואת הפונקציה."
+      }
+     ],
+     "explain": {
+      "export default": "ייצוא ברירת מחדל: מי שמייבא את הקובץ מקבל את הפונקציה הזאת.",
+      "App": "שם קומפוננטה מתחיל באות גדולה. נהוג ששם הקובץ יהיה כשם הקומפוננטה."
+     }
+    }
+   },
+   "bullets": [
+    {
+     "text": "מחליפים את הקוד שמגיע כברירת מחדל ב-⁠App.jsx בקוד פשוט יותר"
+    }
+   ],
+   "links": [
+    {
+     "to": "first-app-live",
+     "label": "להריץ",
+     "kind": "branch"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:2"
+    ]
+   },
+   "speakerNotes": "קומפוננטה פונקציונלית היא פונקציית JavaScript שמחזירה JSX. בעבר היה נהוג להגדיר קומפוננטה גם באמצעות מחלקה; היום עובדים עם פונקציות. לעבור שורה אחרי שורה עם החיצים.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 20"
+    }
+   ]
+  },
+  {
+   "id": "first-app-live",
+   "section": "s-code",
+   "role": "evidence",
+   "actionTitle": "בדפדפן: הכותרת והפסקה מה-⁠JSX",
+   "kicker": "הרצה · http://localhost:5173",
+   "layout": "split",
+   "exhibit": {
+    "type": "react",
+    "data": {
+     "bundle": "code/bundles/lecture7.js",
+     "mount": "l7-1",
+     "url": "http://localhost:5173/",
+     "hint": "זו הקומפוננטה App מהשקף הקודם, רצה כאן ב-⁠React אמיתי.",
+     "height": 380
+    },
+    "side": "left"
+   },
+   "bullets": [
+    {
+     "text": "הקוד מהשקף הקודם, בלי שינוי"
+    },
+    {
+     "text": "כל תגית ב-⁠JSX הפכה לאלמנט בדף"
+    }
+   ],
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "surprise"
+   },
+   "speakerNotes": "זה לא צילום מסך: זו הקומפוננטה עצמה, רצה בתוך המצגת. אצלכם זה ייראה אותו דבר ב-⁠localhost:5173.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 22"
+    }
+   ]
+  },
+  {
+   "id": "welcome",
+   "section": "s-code",
+   "role": "concept",
+   "actionTitle": "קומפוננטה חדשה = קובץ חדש בתיקיית components",
+   "kicker": "יצירת קומפוננטה · components/Welcome.jsx",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/stages/l7-2-component/src/components/Welcome.jsx",
+     "title": "src/components/Welcome.jsx",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "הערה: איפה הקובץ נמצא. נהוג לשים קומפוננטות בתיקייה components."
+      },
+      {
+       "lines": "2",
+       "note": "פונקציה בשם Welcome, עם export default כדי שאפשר יהיה לייבא אותה."
+      },
+      {
+       "lines": "4",
+       "note": "כשה-⁠JSX הוא שורה אחת, אפשר להחזיר אותו בלי סוגריים עגולים. הקומפוננטה מחזירה כותרת h2."
+      }
+     ]
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:2"
+    ]
+   },
+   "speakerNotes": "אותו מבנה כמו App: פונקציה, return, JSX. ההבדל: הקובץ נמצא בתיקייה נפרדת, ומישהו אחר ישתמש בה.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 23"
+    }
+   ]
+  },
+  {
+   "id": "export",
+   "section": "s-code",
+   "role": "concept",
+   "actionTitle": "export בקובץ של הקומפוננטה מאפשר להשתמש בה בקובץ אחר",
+   "kicker": "import/export · מייצאים",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/stages/l7-3-import-export/src/components/Welcome.jsx",
+     "title": "components/Welcome.jsx",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "export default: הקובץ \"מוציא החוצה\" את Welcome. בלי השורה הזאת אי אפשר לייבא אותה."
+      }
+     ],
+     "explain": {
+      "export default": "לכל קובץ יש לכל היותר ייצוא ברירת מחדל אחד."
+     }
+    }
+   },
+   "bullets": [
+    {
+     "text": "קומפוננטה יכולה להיות בקובץ נפרד, ואז מייבאים אותה לקובץ שבו משתמשים בה"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2,
+    "serves": [
+     "know:2"
+    ]
+   },
+   "speakerNotes": "שני השקפים האלה הם שני הצדדים של אותו חיבור: כאן מייצאים, בשקף הבא מייבאים.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 24"
+    }
+   ]
+  },
+  {
+   "id": "import",
+   "section": "s-code",
+   "role": "concept",
+   "actionTitle": "import בקובץ שמשתמש בקומפוננטה, ואז היא תגית",
+   "kicker": "import/export · מייבאים",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/stages/l7-3-import-export/src/App.jsx",
+     "title": "App.jsx",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "import: מביאים את Welcome מהקובץ. הנתיב יחסי לקובץ הנוכחי, ואפשר לוותר על הסיומת .jsx."
+      },
+      {
+       "lines": "3",
+       "note": "משתמשים בקומפוננטה כמו בתגית: <Welcome />."
+      }
+     ],
+     "explain": {
+      "./components/Welcome": "נתיב יחסי: מהתיקייה של App.jsx אל components/Welcome.jsx."
+     }
+    }
+   },
+   "links": [
+    {
+     "to": "app-welcome",
+     "label": "הדוגמה המלאה",
+     "kind": "branch"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2,
+    "serves": [
+     "know:2"
+    ]
+   },
+   "speakerNotes": "שם המשתנה ב-⁠import הוא השם שבו נשתמש בתגית. בגלל שזה ייצוא ברירת מחדל, אפשר היה לבחור שם אחר, אבל נהוג לשמור על אותו שם.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 24"
+    }
+   ]
+  },
+  {
+   "id": "app-welcome",
+   "section": "s-code",
+   "role": "concept",
+   "actionTitle": "App מייבא את Welcome ומציב אותו מתחת לכותרת",
+   "kicker": "שימוש בקומפוננטה · App.jsx",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/stages/l7-2-component/src/App.jsx",
+     "title": "src/App.jsx",
+     "steps": [
+      {
+       "lines": "2",
+       "note": "מייבאים את Welcome מתיקיית components."
+      },
+      {
+       "lines": "6",
+       "note": "הכותרת של App נשארת כמו קודם."
+      },
+      {
+       "lines": "7",
+       "note": "כאן React מריץ את Welcome ומציב את מה שהיא מחזירה: <h2>Welcome to React!</h2>."
+      }
+     ],
+     "explain": {
+      "<Welcome />": "<Welcome /> זהה ל-<Welcome></Welcome>: תגית שנסגרת בעצמה."
+     }
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:2"
+    ]
+   },
+   "speakerNotes": "זו הנקודה שבה עץ הקומפוננטות הופך לקוד: App הוא האב, Welcome הוא הילד.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 25"
+    }
+   ]
+  },
+  {
+   "id": "app-welcome-live",
+   "section": "s-code",
+   "role": "evidence",
+   "actionTitle": "App מציג את הכותרת שלו ואת מה ש-⁠Welcome מחזירה",
+   "kicker": "הרצה",
+   "layout": "split",
+   "exhibit": {
+    "type": "react",
+    "data": {
+     "bundle": "code/bundles/lecture7.js",
+     "mount": "l7-2",
+     "url": "http://localhost:5173/",
+     "hint": "הקוד של App.jsx ו-⁠Welcome.jsx מהשקפים הקודמים.",
+     "height": 380
+    },
+    "side": "left"
+   },
+   "bullets": [
+    {
+     "text": "<Welcome /> = <Welcome></Welcome>",
+     "mono": true
+    },
+    {
+     "text": "App הוא האב, Welcome הוא הילד"
+    }
+   ],
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "surprise"
+   },
+   "speakerNotes": "בשקף 7-26 בהרצאה מופיעה גם השורה Hello React!. בקוד של שקף 7-25 אין את השורה הזאת, ולכן כאן היא לא מופיעה: זה בדיוק מה שהקוד מייצר.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 26"
+    }
+   ]
+  },
+  {
+   "id": "file-org",
+   "section": "s-code",
+   "role": "concept",
+   "actionTitle": "מפרידים קומפוננטות, עיצוב ונקודת כניסה",
+   "kicker": "ארגון קבצים בפרויקט",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "code": "src/\n├── components/\n│   ├── ProductPage.jsx\n│   ├── ProductInfo.jsx\n│   └── ProductDetails.jsx\n├── styles/\n│   ├── App.css\n│   └── ProductPage.css\n├── App.jsx\n├── main.jsx\n└── index.css",
+     "lang": "text",
+     "title": "מבנה תיקיות מומלץ",
+     "steps": [
+      {
+       "lines": "2-5",
+       "note": "components: קובצי הקומפוננטות של הממשק."
+      },
+      {
+       "lines": "6-8",
+       "note": "styles: קובצי CSS לעיצוב הקומפוננטות."
+      },
+      {
+       "lines": "9",
+       "note": "App.jsx: הקומפוננטה הראשית, ישירות תחת src."
+      },
+      {
+       "lines": "10",
+       "note": "main.jsx: נקודת הכניסה לאפליקציה."
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "עץ התיקיות אינו עץ הקומפוננטות; React אינו מחייב מבנה תיקיות מסוים"
+    }
+   ],
+   "links": [
+    {
+     "to": "map",
+     "label": "חזרה למפה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "חשוב: התיקיות הן ארגון של קבצים. היחסים בין הקומפוננטות נקבעים לפי מי מייבא ומציב את מי, לא לפי התיקייה.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 27"
+    }
+   ]
+  },
+  {
+   "id": "div-props",
+   "section": "s-props",
+   "role": "divider",
+   "actionTitle": "Props: המידע זורם במורד העץ, מהאב לילד",
+   "dark": true,
+   "kicker": "05 · Props",
+   "bullets": [
+    {
+     "text": "אותה קומפוננטה, מידע אחר בכל פעם"
+    }
+   ],
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-l7-props",
+    "scrim": true
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "vision"
+   },
+   "speakerNotes": "עד עכשיו Welcome הציגה תמיד אותו טקסט. איך נגרום לה להגיד שלום לכל אחד בשמו?",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 28"
+    }
+   ]
+  },
+  {
+   "id": "props-child",
+   "section": "s-props",
+   "role": "concept",
+   "actionTitle": "הילד מקבל name ומציג אותו בתוך סוגריים מסולסלים",
+   "kicker": "props · הילד · components/Welcome.jsx",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/stages/l7-4-props/src/components/Welcome.jsx",
+     "title": "src/components/Welcome.jsx",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "Child: זו קומפוננטת הילד."
+      },
+      {
+       "lines": "2",
+       "note": "({name}): הקומפוננטה מקבלת את ה-⁠props, ושולפת מהם את name."
+      },
+      {
+       "lines": "4",
+       "note": "{name} בתוך JSX: כאן יופיע הערך שהאב העביר. סוגריים מסולסלים = ביטוי JavaScript."
+      }
+     ],
+     "explain": {
+      "{name}": "סוגריים מסולסלים בתוך JSX מכניסים ערך של JavaScript לתוך התגית."
+     }
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:1"
+    ]
+   },
+   "speakerNotes": "שימו לב לשני המקומות של {name}: בפרמטרים של הפונקציה זה שליפה מאובייקט ה-⁠props, ובתוך ה-⁠h2 זה הצגת הערך. בהרצאה הבאה נראה את זה בפירוט.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 28"
+    }
+   ]
+  },
+  {
+   "id": "props-father",
+   "section": "s-props",
+   "role": "concept",
+   "actionTitle": "האב מעביר name כמו מאפיין של תגית",
+   "kicker": "props · האב · App.jsx",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/stages/l7-4-props/src/App.jsx",
+     "title": "src/App.jsx",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "Father: זו קומפוננטת האב."
+      },
+      {
+       "lines": "8",
+       "note": "name=\"Dana\": מעבירים לילד prop בשם name עם הערך Dana."
+      },
+      {
+       "lines": "9-10",
+       "note": "אותה קומפוננטה, ערכים אחרים: Noa ו-⁠Yosi. זה השימוש החוזר."
+      }
+     ],
+     "explain": {
+      "name=\"Dana\"": "זה נראה כמו מאפיין של HTML, אבל זה prop: מידע שהאב מעביר לילד."
+     }
+    }
+   },
+   "bullets": [
+    {
+     "text": "שורות 8-10 הן הקוד מהשקף; השאר משלים את הקובץ"
+    }
+   ],
+   "links": [
+    {
+     "to": "props-object",
+     "label": "איך React מעביר כמה props?",
+     "kind": "detail"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:1"
+    ]
+   },
+   "speakerNotes": "בשקף המקורי מופיעות רק שלוש השורות של Welcome, עם שלוש נקודות במקום שאר הקובץ. כאן הקובץ המלא, כדי שאפשר יהיה להריץ אותו.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 28"
+    }
+   ]
+  },
+  {
+   "id": "props-object",
+   "section": "s-props",
+   "role": "concept",
+   "actionTitle": "כמה props מגיעים לילד כאובייקט אחד",
+   "kicker": "להעמקה · כיצד React מעביר מספר props",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "code": "<ProductGallery image={product.image} name={product.name} />",
+     "lang": "jsx",
+     "title": "קומפוננטת האב: העברת שתי תכונות",
+     "steps": [
+      {
+       "lines": "1",
+       "note": "React מאגד את שתי התכונות לאובייקט props אחד: { image: \"/shirt.svg\", name: \"Classic T-Shirt\" }. שם כל prop הופך למפתח באובייקט."
+      },
+      {
+       "lines": "1",
+       "note": "בילד: function ProductGallery(props), ואז props.image ו-⁠props.name. הילד מקבל פרמטר אחד מסוג אובייקט, ולא שני פרמטרים נפרדים."
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "{ image: \"/shirt.svg\", name: \"Classic T-Shirt\" }",
+     "mono": true
+    }
+   ],
+   "animation": {
+    "place": {
+     "parent": "props-father",
+     "x": 0.62,
+     "y": 0.3,
+     "scale": 0.2,
+     "rotate": 3
+    }
+   },
+   "links": [
+    {
+     "to": "props-father",
+     "label": "חזרה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "זה מסביר למה בילד כתבנו ({name}) עם סוגריים מסולסלים: שולפים מפתח מתוך אובייקט ה-⁠props.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 32"
+    }
+   ]
+  },
+  {
+   "id": "props-live",
+   "section": "s-props",
+   "role": "evidence",
+   "actionTitle": "קומפוננטה אחת, שלושה שמות, שלוש כותרות",
+   "kicker": "הרצה",
+   "layout": "split",
+   "exhibit": {
+    "type": "react",
+    "data": {
+     "bundle": "code/bundles/lecture7.js",
+     "mount": "l7-4",
+     "url": "http://localhost:5173/",
+     "hint": "App מעביר name שונה לכל Welcome.",
+     "height": 520
+    },
+    "side": "left"
+   },
+   "bullets": [
+    {
+     "text": "Welcome נכתבה פעם אחת"
+    },
+    {
+     "text": "האב קובע מה היא מציגה"
+    }
+   ],
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "surprise"
+   },
+   "speakerNotes": "בשקף 7-29 כתוב Welcome Dana!, אבל הקוד בשקף 7-28 מחזיר Welcome to {name}!. מה שרואים כאן הוא הפלט האמיתי של הקוד. זו הזדמנות לשאול את הכיתה: מה צריך לשנות כדי לקבל Welcome Dana!?",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 29"
+    }
+   ]
+  },
+  {
+   "id": "quiz-props",
+   "section": "s-props",
+   "role": "concept",
+   "actionTitle": "מה יוצג במסך?",
+   "kicker": "בדיקה קצרה",
+   "engagement": {
+    "type": "quiz",
+    "prompt": "עם Welcome מהשקף הקודם, מה יציג <Welcome name=\"Noa\"/>?",
+    "options": [
+     {
+      "id": "a",
+      "text": "Welcome to Noa!"
+     },
+     {
+      "id": "b",
+      "text": "Welcome to {name}!"
+     },
+     {
+      "id": "c",
+      "text": "Welcome to name!"
+     },
+     {
+      "id": "d",
+      "text": "שגיאה: name לא הוגדר"
+     }
+    ],
+    "correctOptionId": "a",
+    "answerPlacement": "inline",
+    "feedback": {
+     "a": "נכון: {name} מוחלף בערך שהאב העביר, Noa.",
+     "incorrect": "בתוך JSX, הסוגריים המסולסלים מחשבים ביטוי. name הוא prop שהאב העביר, והערך שלו הוא Noa."
+    },
+    "presenterCue": "לשאול גם: מה יקרה אם נשכח את הסוגריים המסולסלים? (יוצג המילה name)"
+   },
+   "intent": {
+    "type": "do",
+    "energy": 4,
+    "device": "choice"
+   },
+   "speakerNotes": "אם יש בלבול בין {name} לבין name, לחזור לשקף של הילד.",
+   "links": [
+    {
+     "to": "props-child",
+     "label": "חזרה לקוד הילד",
+     "kind": "back"
+    }
+   ],
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 28"
+    }
+   ]
+  },
+  {
+   "id": "shopco-flow",
+   "section": "s-props",
+   "role": "evidence",
+   "actionTitle": "בעץ של ShopCo רואים בדיוק מה כל ילד מקבל",
+   "kicker": "דוגמת קוד למסך מוצר בחנות · זרימת מידע",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "image",
+    "ref": "tree-shopco-props",
+    "caption": "נתוני המוצר מוגדרים ב-⁠ProductPage · הטקסט של הכפתור מוגדר ב-⁠ProductInfo"
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:1"
+    ]
+   },
+   "speakerNotes": "החצים מראים קשר אב-ילד, והטקסט על כל חץ הוא ה-⁠props שעוברים. App לא מעביר כלום. ProductGallery מקבלת רק תמונה ושם. SizeSelector לא מקבלת props בכלל.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 31"
+    }
+   ]
+  },
+  {
+   "id": "where-data",
+   "section": "s-props",
+   "role": "concept",
+   "actionTitle": "מגדירים מידע במקום הקרוב ביותר לכל מי שצריך אותו",
+   "kicker": "איפה נכון להגדיר את נתוני המוצר?",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "hub",
+     "center": "ProductPage",
+     "items": [
+      {
+       "title": "ProductInfo",
+       "text": "מקבלת את אובייקט המוצר"
+      },
+      {
+       "title": "ProductGallery",
+       "text": "רק שם ותמונה"
+      },
+      {
+       "title": "App",
+       "text": "לא צריכה את נתוני המוצר"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "ProductPage מחזיקה: שם · מחיר · קטגוריה · מלאי · תיאור · תמונה"
+    },
+    {
+     "text": "מקור נתונים אחד, בלי שכפול; אין צורך להעלות את נתוני המוצר ל-⁠App"
+    }
+   ],
+   "animation": {
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "bullet:0"
+      ]
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:1"
+      ]
+     }
+    ]
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:1"
+    ]
+   },
+   "speakerNotes": "השאלה היא: מי האב הקרוב ביותר לכל מי שצריך את המידע? ProductInfo ו-⁠ProductGallery צריכות את המוצר, והאב המשותף שלהן הוא ProductPage.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 33"
+    }
+   ]
+  },
+  {
+   "id": "button-text",
+   "section": "s-props",
+   "role": "concept",
+   "actionTitle": "טקסט הכפתור מוגדר למטה, ב-⁠ProductInfo",
+   "kicker": "לא כל מידע צריך להיות בראש העץ",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "cards",
+     "items": [
+      {
+       "title": "אחריות מקומית",
+       "text": "ProductInfo מרכיבה את אזור הפעולות וקובעת איזה טקסט להציג בכפתור"
+      },
+      {
+       "title": "צימוד נמוך",
+       "text": "App ו-⁠ProductPage אינן צריכות להכיר את הטקסט או להעביר אותו הלאה"
+      },
+      {
+       "title": "שימוש חוזר",
+       "text": "הכפתור מקבל טקסט מבחוץ, ולכן אפשר להציג אותו עם כיתוב אחר"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "אפשר היה להגדיר טקסט קבוע בכפתור עצמו, אם אין צורך בגמישות או בשימוש חוזר"
+    }
+   ],
+   "animation": {
+    "build": "steps"
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "serves": [
+     "know:1"
+    ]
+   },
+   "speakerNotes": "text: Add to cart עובר מ-⁠ProductInfo ל-⁠AddToCartButton. זו החלטת תכנון, לא חוק: אם הכפתור תמיד אומר אותו דבר, אפשר לקבע את הטקסט בתוכו.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 34"
+    }
+   ]
+  },
+  {
+   "id": "local-vs-props",
+   "section": "s-props",
+   "role": "comparison",
+   "actionTitle": "ההחלטה מה מקומי ומה עובר ב-⁠props תלויה באחריות",
+   "kicker": "מה נשאר מקומי ומה מועבר כ-⁠props?",
+   "exhibit": {
+    "type": "table",
+    "data": {
+     "columns": [
+      "מידע",
+      "מיקום / יעד",
+      "היגיון"
+     ],
+     "rows": [
+      [
+       "נתוני מוצר",
+       "ProductPage",
+       "משמשים יותר מקומפוננטה אחת"
+      ],
+      [
+       "שם ותמונה",
+       "ProductGallery מקבלת",
+       "רק המידע הנדרש לתצוגה"
+      ],
+      [
+       "טקסט הכפתור",
+       "ProductInfo מגדירה",
+       "האב הישיר קובע את הכיתוב"
+      ],
+      [
+       "מידות S, M, L, XL",
+       "SizeSelector מגדירה",
+       "בדוגמה הן קבועות ומקומיות"
+      ]
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "אם המידות יהיו שונות לכל מוצר, נכון יהיה לשלב אותן בנתוני המוצר ולהעביר אותן לילד"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2,
+    "serves": [
+     "know:1"
+    ]
+   },
+   "speakerNotes": "השורה האחרונה מעניינת: היום המידות קבועות, ולכן הן מקומיות. ברגע שהן תלויות במוצר, הן עוברות להיות חלק מנתוני המוצר ויורדות כ-⁠props.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 35"
+    }
+   ]
+  },
+  {
+   "id": "quiz-where",
+   "section": "s-props",
+   "role": "concept",
+   "actionTitle": "המידות משתנות ממוצר למוצר. איפה מגדירים אותן?",
+   "kicker": "בדיקה קצרה",
+   "engagement": {
+    "type": "quiz",
+    "prompt": "נניח שלכל מוצר יש מידות אחרות. איפה נכון להגדיר את רשימת המידות?",
+    "options": [
+     {
+      "id": "a",
+      "text": "ב-⁠SizeSelector, כרשימה קבועה"
+     },
+     {
+      "id": "b",
+      "text": "בנתוני המוצר ב-⁠ProductPage, ולהעביר כ-⁠props"
+     },
+     {
+      "id": "c",
+      "text": "ב-⁠App, כדי שכולם יוכלו לגשת"
+     },
+     {
+      "id": "d",
+      "text": "בקובץ CSS"
+     }
+    ],
+    "correctOptionId": "b",
+    "answerPlacement": "inline",
+    "feedback": {
+     "b": "נכון: המידות הפכו לחלק מהמוצר. הן נשמרות עם שאר נתוני המוצר ויורדות במורד העץ.",
+     "incorrect": "כדאי לשאול: מי האב הקרוב ביותר שמחזיק את המידע שתלוי במוצר?"
+    }
+   },
+   "links": [
+    {
+     "to": "map",
+     "label": "חזרה למפה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "do",
+    "energy": 4,
+    "device": "choice"
+   },
+   "speakerNotes": "זו בדיוק ההערה מתחתית השקף הקודם, כשאלה.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 35"
+    }
+   ]
+  },
+  {
+   "id": "summary",
+   "section": "s-wrap",
+   "role": "concept",
+   "actionTitle": "מתכננים ממשק כעץ של קומפוננטות, לא כמסך אחד גדול",
+   "kicker": "סיכום השיעור",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "cards",
+     "items": [
+      {
+       "title": "Component",
+       "text": "יחידת ממשק עם אחריות ברורה"
+      },
+      {
+       "title": "Props",
+       "text": "מידע שמתקבל מהקומפוננטה האב"
+      },
+      {
+       "title": "Event · בהמשך",
+       "text": "פעולה של המשתמש שמפעילה פונקציה"
+      },
+      {
+       "title": "State · בהמשך",
+       "text": "מידע שהקומפוננטה זוכרת"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "רעיון מרכזי לקראת ההמשך: שינוי במצב גורם לחישוב תצוגה מחדש ולעדכון המסך"
+    }
+   ],
+   "animation": {
+    "build": "steps"
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "vision",
+    "serves": [
+     "know:0",
+     "know:1",
+     "know:2",
+     "feel"
+    ]
+   },
+   "speakerNotes": "שני הראשונים למדנו היום. שני האחרונים הם ההרצאה הבאה. הערך המוסף: להבין איך מפרקים, מתכננים ומחברים ממשק לפני כתיבת הקוד.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 30"
+    }
+   ]
+  },
+  {
+   "id": "principles",
+   "section": "s-wrap",
+   "role": "process",
+   "actionTitle": "ארבע שאלות לפני כל קומפוננטה",
+   "kicker": "עקרונות תכנון לפני כתיבת קוד",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "steps",
+     "style": "numbered",
+     "items": [
+      {
+       "title": "אחריות",
+       "text": "מה תפקיד הקומפוננטה?"
+      },
+      {
+       "title": "צריכת מידע",
+       "text": "איזה מידע היא באמת צריכה?"
+      },
+      {
+       "title": "מיקום המידע",
+       "text": "מי האב הקרוב ביותר לכל מי שזקוק למידע?"
+      },
+      {
+       "title": "ממשק",
+       "text": "מה מועבר ב-⁠props ומה נשאר מקומי?"
+      }
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "בפרויקט הנוכחי מידע יורד מהאב לילד בלבד; State ואירועים יילמדו בהמשך"
+    }
+   ],
+   "animation": {
+    "build": "steps"
+   },
+   "links": [
+    {
+     "to": "arch-example",
+     "label": "דוגמת ארכיטקטורה מלאה",
+     "kind": "detail"
+    }
+   ],
+   "intent": {
+    "type": "do",
+    "energy": 3,
+    "device": "checklist"
+   },
+   "speakerNotes": "אלה השאלות לשאול בכל פעם שמוסיפים קומפוננטה לפרויקט. אפשר להדפיס אותן ולהשאיר ליד המחשב.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 36"
+    }
+   ]
+  },
+  {
+   "id": "arch-example",
+   "section": "s-wrap",
+   "role": "evidence",
+   "actionTitle": "מפונקציות המערכת לארכיטקטורת צד הלקוח",
+   "kicker": "להעמקה · Architecture Design Steps",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "image",
+    "ref": "tree-client-architecture",
+    "caption": "Use cases (Login, Register, View Catalog, Checkout…) → פונקציות בצד הלקוח → עץ קומפוננטות. תודה לד\"ר נעמי אונקולוס-שפיגל, מכללת בראודה"
+   },
+   "animation": {
+    "place": {
+     "parent": "principles",
+     "x": 0.62,
+     "y": 0.3,
+     "scale": 0.2,
+     "rotate": 3
+    }
+   },
+   "links": [
+    {
+     "to": "principles",
+     "label": "חזרה",
+     "kind": "back"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "בדוגמה מתחילים ממקרי השימוש: Login, Logout, Register, Manage Profile, View Catalog, Checkout. לכל אחד מפרטים פונקציות בצד הלקוח ובצד השרת, ומהן גוזרים את העץ: ניהול ממשק, ניהול רכישה וניהול משתמשים.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 37-39"
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "section": "s-wrap",
+   "role": "close",
+   "actionTitle": "עד השיעור הבא: פרויקט Vite ו-⁠Welcome שמקבלת name",
+   "dark": true,
+   "kicker": "מה עושים עכשיו",
+   "bullets": [
+    {
+     "text": "npm create vite@latest → npm install → npm run dev"
+    },
+    {
+     "text": "יוצרים components/Welcome.jsx ומעבירים לה שלושה שמות מ-⁠App"
+    },
+    {
+     "text": "מציירים עץ קומפוננטות לדף אחד באתר שאתם אוהבים"
+    }
+   ],
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-l7-close",
+    "scrim": true
+   },
+   "animation": {
+    "reveals": [
+     {
+      "step": 1,
+      "show": [
+       "bullet:0"
+      ]
+     },
+     {
+      "step": 2,
+      "show": [
+       "bullet:1"
+      ]
+     },
+     {
+      "step": 3,
+      "show": [
+       "bullet:2"
+      ]
+     }
+    ]
+   },
+   "intent": {
+    "type": "do",
+    "energy": 4,
+    "device": "first-step",
+    "serves": [
+     "do"
+    ]
+   },
+   "speakerNotes": "הצעד הראשון אפשר לעשות כבר היום: להתקין Node LTS ולהריץ npm create vite@latest. בהרצאה הבאה נוסיף לקומפוננטות אירועים ומצב.",
+   "citations": [
+    {
+     "sourceId": "lec7",
+     "locator": "שקף 30"
+    }
+   ]
+  }
+ ],
+ "navigation": {
+  "mode": "canvas",
+  "hubSlideId": "map",
+  "startSlideId": "cover",
+  "canvas": {
+   "layout": "auto",
+   "depth": false,
+   "spacing": 0.35
+  }
+ },
+ "assets": [
+  {
+   "id": "bg-l7-cover",
+   "path": "assets/bg-l7-cover.jpg",
+   "kind": "photo",
+   "provider": "unsplash",
+   "sourceUrl": "https://unsplash.com/photos/green-blue-and-yellow-lego-blocks-NBfHoiEgTa4",
+   "creator": "FORTYTWO",
+   "license": "Unsplash License",
+   "licenseUrl": "https://unsplash.com/license",
+   "credit": "Photo: FORTYTWO / Unsplash",
+   "alt": "ערימה של קוביות לגו צבעוניות",
+   "usedIn": [
+    "cover"
+   ]
+  },
+  {
+   "id": "bg-l7-why",
+   "path": "assets/bg-l7-why.jpg",
+   "kind": "photo",
+   "provider": "unsplash",
+   "sourceUrl": "https://unsplash.com/photos/gray-and-black-laptop-computer-on-surface-Im7lZjxeLhg",
+   "creator": "Ales Nesetril",
+   "license": "Unsplash License",
+   "licenseUrl": "https://unsplash.com/license",
+   "credit": "Photo: Ales Nesetril / Unsplash",
+   "alt": "מחשב נייד פתוח בחדר חשוך, אור צבעוני מהמסך",
+   "usedIn": [
+    "div-why"
+   ]
+  },
+  {
+   "id": "bg-l7-think",
+   "path": "assets/bg-l7-think.jpg",
+   "kind": "photo",
+   "provider": "unsplash",
+   "sourceUrl": "https://unsplash.com/photos/person-drafting-on-blueprint--FPFq_trr2Y",
+   "creator": "Daniel McCullough",
+   "license": "Unsplash License",
+   "licenseUrl": "https://unsplash.com/license",
+   "credit": "Photo: Daniel McCullough / Unsplash",
+   "alt": "ידיים משרטטות תוכנית על שולחן שרטוט",
+   "usedIn": [
+    "div-think"
+   ]
+  },
+  {
+   "id": "bg-l7-setup",
+   "path": "assets/bg-l7-setup.jpg",
+   "kind": "photo",
+   "provider": "unsplash",
+   "sourceUrl": "https://unsplash.com/photos/laptop-with-code-on-dark-desk-3JTi3cg1s0Y",
+   "creator": "Nat",
+   "license": "Unsplash License",
+   "licenseUrl": "https://unsplash.com/license",
+   "credit": "Photo: Nat / Unsplash",
+   "alt": "מחשב נייד עם קוד על שולחן כהה, אורות ברקע",
+   "usedIn": [
+    "div-setup"
+   ]
+  },
+  {
+   "id": "bg-l7-props",
+   "path": "assets/bg-l7-props.jpg",
+   "kind": "photo",
+   "provider": "pexels",
+   "sourceUrl": "https://www.pexels.com/photo/winter-birch-tree-canopy-against-blue-sky-30340587/",
+   "creator": "Aurelijus U.",
+   "license": "Pexels License",
+   "licenseUrl": "https://www.pexels.com/license/",
+   "credit": "Photo: Aurelijus U. / Pexels",
+   "alt": "צמרות עצי ליבנה במבט מלמטה",
+   "usedIn": [
+    "div-props"
+   ]
+  },
+  {
+   "id": "bg-l7-close",
+   "path": "assets/bg-l7-close.jpg",
+   "kind": "photo",
+   "provider": "unsplash",
+   "sourceUrl": "https://unsplash.com/photos/yellow-red-blue-and-green-lego-blocks-kn-UmDZQDjM",
+   "creator": "Xavi Cabrera",
+   "license": "Unsplash License",
+   "licenseUrl": "https://unsplash.com/license",
+   "credit": "Photo: Xavi Cabrera / Unsplash",
+   "alt": "קוביות לגו צבעוניות מפוזרות",
+   "usedIn": [
+    "close"
+   ]
+  },
+  {
+   "id": "tree-product-page",
+   "path": "assets/tree-product-page.svg",
+   "kind": "diagram",
+   "provider": "original",
+   "credit": "",
+   "alt": "עץ קומפוננטות: ProductPage מכילה את ProductInfo ואת ProductGallery; ProductInfo מכילה את ProductDetails, SizeSelector ו-⁠AddToCartButton",
+   "usedIn": [
+    "product-tree"
+   ]
+  },
+  {
+   "id": "tree-shopco-props",
+   "path": "assets/tree-shopco-props.svg",
+   "kind": "diagram",
+   "provider": "original",
+   "credit": "",
+   "alt": "App מעל ProductPage; ProductPage מעבירה product ל-⁠ProductInfo ו-⁠image, name ל-⁠ProductGallery; ProductInfo מעבירה product ל-⁠ProductDetails ו-⁠text ל-⁠AddToCartButton",
+   "usedIn": [
+    "shopco-flow"
+   ]
+  },
+  {
+   "id": "flow-parent-child",
+   "path": "assets/flow-parent-child.svg",
+   "kind": "diagram",
+   "provider": "original",
+   "credit": "",
+   "alt": "ProductPage מחזיקה את נתוני המוצר ומעבירה props: product אל ProductInfo",
+   "usedIn": [
+    "parent-child"
+   ]
+  },
+  {
+   "id": "tree-client-architecture",
+   "path": "assets/tree-client-architecture.svg",
+   "kind": "diagram",
+   "provider": "original",
+   "credit": "",
+   "alt": "APP מתפצל ל-⁠GUI management, Purchase management ו-⁠User management, ולכל אחד קומפוננטות משלו",
+   "usedIn": [
+    "arch-example"
+   ]
+  }
+ ]
+}

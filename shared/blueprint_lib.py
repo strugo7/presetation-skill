@@ -553,7 +553,8 @@ def code_errors(data, base_dir, where):
     except (OSError, ValueError) as e:
         return ["%s: code exhibit: %s" % (where, e)]
     out = []
-    ok, msg = cb.check(code, lang, data.get("check", "auto"))
+    near = os.path.join(base_dir, data["src"]) if data.get("src") else base_dir
+    ok, msg = cb.check(code, lang, data.get("check", "auto"), near=near)
     if not ok:
         out.append("%s: code exhibit (%s) does not parse: %s" % (where, data.get("src") or "inline", msg))
     last = first + code.count("\n")
@@ -565,6 +566,20 @@ def code_errors(data, base_dir, where):
         if needle not in code:
             out.append("%s: code explain token %r does not occur in the code" % (where, needle))
     return out
+
+
+def react_errors(data, base_dir, where):
+    """A live React exhibit needs its bundle (built from the project) and a stage id the bundle registers."""
+    b, m = data.get("bundle"), data.get("mount")
+    if not b or not m:
+        return ["%s: react exhibit needs data.bundle (the built demo script) and data.mount (a stage id)" % where]
+    p = os.path.join(base_dir, b)
+    if not os.path.exists(p):
+        return ["%s: react bundle %s not found (build it from the project, e.g. npm run bundle)" % (where, b)]
+    txt = open(p, encoding="utf-8").read()
+    if ('"%s"' % m) not in txt and ("'%s'" % m) not in txt:
+        return ["%s: react bundle %s does not register stage %r" % (where, b, m)]
+    return []
 
 
 def validate(bp, assets_dir=None):
@@ -638,6 +653,8 @@ def validate(bp, assets_dir=None):
             warnings.append("%s: more than 3 devices in one exhibit; only the first 3 are drawn" % w)
         if ex.get("type") == "code" and isinstance(ex.get("data"), dict):
             errors.extend(code_errors(ex["data"], assets_dir or ".", w))
+        if ex.get("type") == "react":
+            errors.extend(react_errors(ex.get("data") or {}, assets_dir or ".", w))
         if ex.get("type") == "playground":
             import playground as _pg   # noqa: E402 - optional engine, only for decks that use it
             errors.extend("%s: %s" % (w, e) for e in _pg.check(ex.get("data") or {}, assets_dir or "."))

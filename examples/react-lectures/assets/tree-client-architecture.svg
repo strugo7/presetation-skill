@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2642 610" width="2642" height="610" font-family="Assistant, 'Segoe UI', Arial, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4F6072"/></marker></defs>
+<path d="M1240,140 V195 H343 V246" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M343,360 V415 H180 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M343,360 V415 H506 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M1240,140 V195 H1158 V246" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M1158,360 V415 H832 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M1158,360 V415 H1158 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M1158,360 V415 H1484 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M1240,140 V195 H2136 V246" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M2136,360 V415 H1810 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M2136,360 V415 H2136 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<path d="M2136,360 V415 H2462 V466" fill="none" stroke="#4F6072" stroke-width="3" marker-end="url(#ar)"/>
+<rect x="1090" y="30" width="300" height="110" rx="18" fill="#0D1B2A" stroke="#0D1B2A" stroke-width="3"/>
+<text x="1240" y="96" text-anchor="middle" font-size="26" font-weight="800" fill="#FFFFFF" font-family="'JetBrains Mono', Menlo, Consolas, monospace">APP</text>
+<rect x="193" y="250" width="300" height="110" rx="18" fill="#E3F2F8" stroke="#087EA4" stroke-width="3"/>
+<text x="343" y="316" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">GUI management</text>
+<rect x="30" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="180" y="536" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">LabeledInput</text>
+<rect x="356" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="506" y="524" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Header</text>
+<text x="506" y="559" text-anchor="middle" font-size="24" fill="#4F6072" font-family="'JetBrains Mono', Menlo, Consolas, monospace">nav + Logout</text>
+<rect x="1008" y="250" width="300" height="110" rx="18" fill="#E3F2F8" stroke="#087EA4" stroke-width="3"/>
+<text x="1158" y="316" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Purchase management</text>
+<rect x="682" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="832" y="524" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">ViewCatalog</text>
+<text x="832" y="559" text-anchor="middle" font-size="24" fill="#4F6072" font-family="'JetBrains Mono', Menlo, Consolas, monospace">search + addToCart</text>
+<rect x="1008" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="1158" y="524" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">viewCart</text>
+<text x="1158" y="559" text-anchor="middle" font-size="24" fill="#4F6072" font-family="'JetBrains Mono', Menlo, Consolas, monospace">edit</text>
+<rect x="1334" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="1484" y="524" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Checkout</text>
+<text x="1484" y="559" text-anchor="middle" font-size="24" fill="#4F6072" font-family="'JetBrains Mono', Menlo, Consolas, monospace">pay</text>
+<rect x="1986" y="250" width="300" height="110" rx="18" fill="#E3F2F8" stroke="#087EA4" stroke-width="3"/>
+<text x="2136" y="316" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">User management</text>
+<rect x="1660" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="1810" y="524" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Register</text>
+<text x="1810" y="559" text-anchor="middle" font-size="24" fill="#4F6072" font-family="'JetBrains Mono', Menlo, Consolas, monospace">forgotPassword</text>
+<rect x="1986" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="2136" y="536" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">Login</text>
+<rect x="2312" y="470" width="300" height="110" rx="18" fill="#FFFFFF" stroke="#087EA4" stroke-width="3"/>
+<text x="2462" y="524" text-anchor="middle" font-size="26" font-weight="800" fill="#0F1E2C" font-family="'JetBrains Mono', Menlo, Consolas, monospace">viewProfile</text>
+<text x="2462" y="559" text-anchor="middle" font-size="24" fill="#4F6072" font-family="'JetBrains Mono', Menlo, Consolas, monospace">edit</text>
+</svg>

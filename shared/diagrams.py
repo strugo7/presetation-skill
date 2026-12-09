@@ -265,13 +265,16 @@ def _hub(data, C):
     o = L(W, H)
     for i, s in enumerate(it):
         a = -math.pi / 2 + 2 * math.pi * i / n; x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
-        o.line([(cx, cy), (x, y)], "line", 3, g=i + 1)
+        d = math.hypot(x - cx, y - cy) or 1   # spokes start at the circle's rim: they are painted after it (build groups)
+        o.line([(cx + (x - cx) * 152 / d, cy + (y - cy) * 152 / d), (x, y)], "line", 3, g=i + 1)
         hl = _hl(data, i); bw, bh = 330, 120 if any(t["text"] for t in it) else 84
         o.rect(x - bw / 2, y - bh / 2, bw, bh, "dark" if hl else "card", None if hl else "hair", r=16, g=i + 1)
         o.text(x - bw / 2 + 16, y - bh / 2 + 8, bw - 32, 46 if bh > 90 else bh - 16, s["title"], 26, "white" if hl else "cardInk", True, font="disp", g=i + 1)
         o.text(x - bw / 2 + 16, y - bh / 2 + 56, bw - 32, bh - 62, s["text"], 19, "C9D2DB" if hl else "cardMute", g=i + 1)
     o.ell(cx, cy, 150, 150, "accent")
-    o.text(cx - 120, cy - 70, 240, 140, data.get("center", ""), 32, "white", True, font="disp")
+    lab = data.get("center", ""); longest = max([len(w) for w in lab.split()] or [1])
+    fs = max(16, min(32, int(240 / (0.85 * longest * 1.45))))   # one long word ("ProductPage") must fit the circle after layout()'s text boost (<=1.45)
+    o.text(cx - 120, cy - 70, 240, 140, lab, fs, "white", True, font="disp")
     return o
 
 

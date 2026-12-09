@@ -85,7 +85,9 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
   ],
 
   "sections": [
-    { "id": "s_intro", "title": "פתיח", "slideIds": ["cover","stakes","method"] }
+    { "id": "s_intro", "title": "פתיח", "slideIds": ["cover","stakes","method"],
+      "summary": "one line under the agenda tile",   // optional
+      "hub": true }                                  // false: no tile on the agenda/hub slide
   ],
 
   "slides": [ /* see below */ ],
@@ -125,7 +127,7 @@ It checks: every `citations[].sourceId` resolves to one `sources[]` entry; every
   ],
 
   "exhibit": {                            // at most ONE per slide
-    "type": "screenshot|image|chart|diagram|table|code",
+    "type": "screenshot|image|chart|diagram|table|code|playground|react",
     "ref": "scan1",                       // assets[].id, or inline data for chart/table
     "caption": "nmap -p 5900 · VNC protocol 3.3",
     "annotate": "highlight the 'protocol 3.3' line",   // where to draw the eye
@@ -225,15 +227,16 @@ Legacy: a string `zoom` (e.g. `"annotate"`) is accepted and ignored.
 // with animation.build:"steps" every item is one click (the first arrives with the diagram), same count in HTML and PPTX
 ```
 
-### Code and live API exhibits (`exhibit.type` "code" / "playground")
+### Code, live API and live React exhibits (`exhibit.type` "code" / "playground" / "react")
 Code on a slide is **loaded from a real project file**, never retyped, so it can't drift from code that
 runs and is tested. The validator checks that every snippet parses (JS with `node --check`, wrapping a
-fragment as module / statements / class body / expression; SQL structure; JSON; HTTP request + JSON body)
+fragment as module / statements / class body / expression; JSX with the project's esbuild; SQL structure;
+JSON; HTTP request + JSON body)
 and that steps and explain tokens point inside the shown lines: a broken or RTL-flipped snippet is a
 build **error**.
 ```jsonc
 // code (shared/codeblock.py): data as an object; a plain string still renders as before
-{ "src": "code/controllers/products.js", "lines": "40-53",   // or "code": "...", "lang": "js|sql|json|http|bash"
+{ "src": "code/controllers/products.js", "lines": "40-53",   // or "code": "...", "lang": "js|jsx|sql|json|http|bash|html|text"
   "check": "auto",                 // module | statements | class-body | expression | none
   "title": "controllers/products.js",
   "steps": [ { "lines": "41", "note": "…", "show": ["bullet:0"] } ],   // one click each: focus + note (after the slide's reveals)
@@ -246,7 +249,16 @@ build **error**.
   "hint": "…",
   "presets":  [ { "label": "…", "method": "PUT", "path": "/api/products/5", "body": {…}, "note": "…" } ],
   "variants": [ { "id": "unsafe", "label": "…", "files": { "models/product.js": "variants/product-unsafe.js" }, "danger": true, "note": "…" } ] }
+// react: a component from a real React project runs in a browser frame on the slide
+{ "bundle": "code/bundles/lecture8.js",   // IIFE built from the project (esbuild); defines window.ReactDeck.mount(el)
+  "mount": "l8-3",                         // which component: <div data-rx-mount="l8-3">
+  "url": "http://localhost:5173/", "hint": "…", "height": 520 }   // ↻ remounts it (fresh state)
 ```
+JSX: a `.jsx`/`.tsx` file or `"lang": "jsx"` is highlighted (tags, components, attributes, `{expressions}`)
+and checked with esbuild (`$ESBUILD`, the nearest `node_modules/.bin`, or PATH; without it the snippet is
+reported "not checked", never an error). React exhibits: the validator checks that the bundle exists and
+exposes `mount`; the HTML embeds it once per deck. See `examples/react-lectures` for a project whose stages
+are tested with `renderToStaticMarkup` and bundled for the deck.
 HTML: code is always LTR (also in RTL decks), highlighted, with line numbers from the file, a copy button,
 and one click per step; notes and tips stay in the deck's direction. The playground runs the real files
 with a small Express 4 shim and an in-memory SQL database (AlaSQL, vendored, embedded only when used)
@@ -254,7 +266,8 @@ behind mysql2's `db.execute` contract (`[rows, fields]` / `{insertId, affectedRo
 and shows the trace route → controller → model call → SQL + params → status, plus the table after each
 request. `tests/playground_parity.js` proves it answers exactly like the real server (also against MySQL).
 PPTX / PDF: highlighted native text (step notes go to the speaker notes); the playground becomes a table
-of its presets with the real responses, computed at build time by the same engine.
+of its presets with the real responses, computed at build time by the same engine; a react exhibit becomes
+a placeholder naming the demo (open the HTML deck to run it).
 
 ### Layouts (`slide.layout`, optional; implemented in HTML and PPTX)
 - `statement` — one sentence carries the slide (light or dark); bullets become supporting lines.

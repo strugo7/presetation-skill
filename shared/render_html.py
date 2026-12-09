@@ -184,6 +184,7 @@ def table_html(data):
 CUR_DARK = [False]
 CODE_CTX = {"base": 0, "steps": []}   # code walkthrough steps of the slide being rendered
 PG_USED = [False]
+RX_BUNDLES = []   # react exhibits: each built bundle is embedded once
 def diagram_html(data):
     kind = data.get("kind", "chain")
     if DG.handles(data): return DG.svg(data, pal, RTL, CUR_DARK[0], data.get("title") or kind)[0]
@@ -284,6 +285,19 @@ def exhibit_html(ex, bleed=False):
             CODE_CTX["steps"] += st_
             return f'<figure class="shot code-x">{h_}{f"<figcaption>{E(cap)}</figcaption>" if cap else ""}</figure>'
         inner = '<pre class="frame code">' + E(str(dat)) + '</pre>'
+    elif t == "react":   # the lecture's own components, bundled with React, running inside the slide
+        dat = ex.get("data") or {}
+        b = dat.get("bundle", "")
+        if b and b not in RX_BUNDLES: RX_BUNDLES.append(b)
+        url = dat.get("url", "http://localhost:5173/")
+        hint = dat.get("hint", "")
+        h = int(dat.get("height", 0) or 0)
+        sty = f' style="min-height:{h}px"' if h else ""
+        capdiv = f'<figcaption>{E(cap)}</figcaption>' if cap else ""
+        hintdiv = f'<div class="rx-hint">{E(hint)}</div>' if hint else ""
+        return (f'<figure class="shot rx"><div class="rx-bar" dir="ltr"><span class="cx-dots" aria-hidden="true"><b></b><b></b><b></b></span>'
+                f'<span class="rx-url">{E(url)}</span><button type="button" class="rx-reset" title="reload (resets state)" aria-label="reload">↻</button></div>'
+                f'<div class="rx-page" dir="ltr"{sty}><div data-rx-mount="{E(dat.get("mount", ""))}"></div></div>{hintdiv}{capdiv}</figure>')
     elif t == "playground":   # the real project, running in the page (shared/playground.js)
         cfg = PG.config(ex.get("data") or {}, BPDIR, LANG)
         if PDF:
@@ -448,11 +462,15 @@ def slide_section(sl):
                 + (f'<div class="strip" data-rk="bullet:0">{strip}</div>' if strip else "") + f'{eng}</div></div>')
     elif role == "agenda":
         tiles = []
-        for i, sec in enumerate(sections):
+        # the hub's own section is "you are here", not a destination; sections can opt out with "hub": false
+        secs = [sec for sec in sections if sl["id"] not in (sec.get("slideIds") or []) and sec.get("hub", True)]
+        for i, sec in enumerate(secs):
             first = (sec.get("slideIds") or [None])[0]
             goto = (next((j for j, s in enumerate(slides) if s["id"] == first), 0)) if first else 0
-            tiles.append(f'<button type="button" class="tile" data-goto="{goto}"><span class="tn">{i+1:02d}</span><span class="ts">{E(sec.get("title",""))}</span></button>')
-        body = head(sl, kicker, title) + f'<div class="bd"><div class="tiles">{"".join(tiles)}</div></div>'
+            sm = f'<span class="tsum">{E(sec["summary"])}</span>' if sec.get("summary") else ""
+            tiles.append(f'<button type="button" class="tile" data-goto="{goto}"><span class="tn">{i+1:02d}</span><span class="ts">{E(sec.get("title",""))}</span>{sm}</button>')
+        many = " many" if len(tiles) > 4 else ""
+        body = head(sl, kicker, title) + f'<div class="bd"><div class="tiles{many}">{"".join(tiles)}</div></div>'
     else:
         bl_ = bullets_html(sl.get("bullets", []))
         exh = exhibit_html(ex)
@@ -495,6 +513,7 @@ def slide_section(sl):
     if zs: extra_attrs += f" data-zooms='{E(json.dumps(zs))}'"
     if ns: extra_attrs += f" data-snotes='{E(json.dumps(ns, ensure_ascii=False))}'"
     lk = links_html(sl)
+    if '<nav class="links">' in lk: cls += " has-lk"   # reserve a row at the bottom so link chips never sit on content
     deco = ""
     si = sec_index(sl)
     if not dark and TOK["motif"] == "rule" and role not in ("cover",):
@@ -582,6 +601,13 @@ RUNTIME = open(os.path.join(HERE, "deck_runtime.js"), encoding="utf-8").read().r
     "/*CFG*/{}", json.dumps(CFG, ensure_ascii=False).replace("</", "<\\/")) + CB.RUNTIME
 
 PG_SCRIPTS = ""
+for _b in RX_BUNDLES:   # live React demos: the bundle mounts every [data-rx-mount]; ↻ remounts (fresh state)
+    _js = open(os.path.join(BPDIR, _b), encoding="utf-8").read().replace("</script", "<\\/script")
+    PG_SCRIPTS += f'<script>{_js}</script>'
+if RX_BUNDLES:
+    PG_SCRIPTS += ('<script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".rx-reset");'
+                   'if(!b||!window.ReactDeck)return;e.stopPropagation();var m=b.closest(".rx").querySelector("[data-rx-mount]");'
+                   'var f=document.createElement("div");f.setAttribute("data-rx-mount",m.getAttribute("data-rx-mount"));m.replaceWith(f);window.ReactDeck.mount(f);});</script>')
 if PG_USED[0]:   # only decks with a playground carry the SQL engine (~0.5 MB)
     _al, _pg = PG.vendor_js()
     PG_SCRIPTS = (f'<script>{_al}</script><script>{_pg}\ndocument.querySelectorAll(".pg[data-pg]").forEach(function (e) {{ Playground.mount(e); }});</script>')
@@ -599,6 +625,17 @@ HTML = r'''<!DOCTYPE html><html lang="''' + E(LANG) + '"' + (' dir="rtl"' if RTL
 .slide{position:absolute;width:1920px;height:1080px;overflow:hidden;''' + ('direction:rtl;text-align:right' if RTL else 'text-align:left') + r''';box-shadow:0 40px 120px rgba(0,0,0,.45)}
 .slide.light{background-color:var(--light);color:var(--ink)}
 ''' + DG.CSS + CB.CSS + PG.CSS + r'''
+.rx{display:flex;flex-direction:column;padding:0!important;overflow:hidden;background:#fff}
+.rx-bar{display:flex;align-items:center;gap:16px;padding:12px 18px;background:#eef1f5;border-bottom:1px solid #d9dee6;font:600 20px var(--mono);color:#56607a}
+.rx-url{flex:1;background:#fff;border:1px solid #d9dee6;border-radius:999px;padding:6px 18px;color:#2c3550;text-align:left}
+.rx-reset{background:none;border:1px solid #c5ccd8;border-radius:8px;font-size:22px;padding:0 12px;cursor:pointer;color:#3d4766}.rx-reset:hover,.rx-reset:focus-visible{border-color:var(--accent);color:var(--accent)}
+.rx-page{flex:1;min-height:300px;padding:30px 44px;background:#fff;color:#111;text-align:left;font:400 30px/1.35 system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow:auto}
+.rx-page h1{font-size:2.1em;font-weight:700;margin:.2em 0 .35em;line-height:1.1}.rx-page h2{font-size:1.5em;font-weight:700;margin:.35em 0}.rx-page p{margin:.5em 0}
+.rx-page button{font:inherit;font-size:.9em;padding:.2em .9em;margin:.2em .3em .2em 0;border:1px solid #8f96a3;border-radius:6px;background:#f1f2f4;color:#111;cursor:pointer}
+.rx-page button:hover{background:#e4e7ec}.rx-page button:active{transform:translateY(1px)}
+.rx-hint{padding:12px 22px;background:var(--bgAlt);border-top:1px solid var(--hair);font-size:24px;color:var(--mute)}
+.rx figcaption{padding:10px 22px}
+
 .slide{isolation:isolate}.bgx{position:absolute;inset:0;z-index:-1;pointer-events:none}.bgx .gen{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.bgx .gen.on{opacity:1}
 .slide.dark{background:var(--dark);color:#fff}
 .photo{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:saturate(.8)}
@@ -664,7 +701,9 @@ pre.code{color:#cfe;font-family:var(--mono);font-size:22px;padding:24px;text-ali
 .full .fx>*{width:100%}.full .chart-svg,.full .seq-svg{width:100%!important;height:560px!important}
 .full .shot img{max-height:560px;margin:0 auto}.strip{font-size:28px;color:var(--mute);margin-top:14px}
 .tiles{display:flex;gap:40px;height:100%;align-items:center}.tile{flex:1;height:460px;border-radius:24px;padding:40px;cursor:pointer;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);transition:transform .4s,border-color .3s;font:inherit;text-align:inherit;display:block}
-.slide.light .tile{background:#fff;border-color:var(--hair)}.tile:hover,.tile:focus-visible{transform:translateY(-10px);border-color:var(--accent2)}.tile .tn{display:block;font-size:90px;font-weight:800;color:var(--accent2)}.tile .ts{display:block;font-size:48px;font-weight:800;color:#fff;margin-top:14px}.slide.light .tile .ts{color:var(--ink)}
+.slide.light .tile{background:#fff;border-color:var(--hair)}
+.tiles.many{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-content:center}.tiles.many .tile{height:auto;min-height:250px;padding:30px 34px}
+.tiles.many .tile .tn{font-size:60px}.tiles.many .tile .ts{font-size:40px;margin-top:6px}.tile .tsum{display:block;font-size:25px;line-height:1.35;color:#b9c4cf;margin-top:12px}.slide.light .tile .tsum{color:var(--mute)}.tile:hover,.tile:focus-visible{transform:translateY(-10px);border-color:var(--accent2)}.tile .tn{display:block;font-size:90px;font-weight:800;color:var(--accent2)}.tile .ts{display:block;font-size:48px;font-weight:800;color:#fff;margin-top:14px}.slide.light .tile .ts{color:var(--ink)}
 .runhead{position:absolute;top:30px;right:var(--m);left:var(--m);display:flex;justify-content:space-between;font-size:20px;letter-spacing:.06em;color:var(--mute);padding-bottom:12px;border-bottom:1px solid var(--hair);z-index:2}
 .motif-rule .hd{top:96px}.motif-numbers .slide.light .hd{padding-inline-end:250px}
 .secnum{position:absolute;top:10px;''' + END + r''':50px;font-size:230px;font-weight:800;line-height:1;color:var(--hair);opacity:.7;z-index:0;font-variant-numeric:tabular-nums}
@@ -692,6 +731,7 @@ body.d3 .stage{perspective:2600px;perspective-origin:50% 50%}body.d3 .world{tran
 body.rm .photo.kb{animation:none}
 .hot{position:absolute;z-index:8;border:3px dashed transparent;border-radius:14px;background:transparent;cursor:pointer;transition:border-color .3s,background .3s}
 .hot:hover,.hot:focus-visible{border-color:var(--accent2);background:rgba(255,255,255,.08)}body.ui .slide.in .hot{border-color:rgba(127,140,155,.45)}
+.has-lk .bd,.has-lk .stack{bottom:170px}.has-lk .sp-txt{padding-bottom:180px}
 .links{position:absolute;bottom:96px;''' + START + r''':var(--m);display:flex;gap:14px;flex-wrap:wrap;z-index:6}
 .lk{font:inherit;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;padding:10px 20px 10px 12px;border-radius:999px;border:1.5px solid var(--hair);background:rgba(255,255,255,.9);color:var(--ink);cursor:pointer}
 .slide.dark .lk{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff}.lk:hover,.lk:focus-visible{border-color:var(--accent2)}
