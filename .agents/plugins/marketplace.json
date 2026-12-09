@@ -1,0 +1,11 @@
+{
+  "name": "presentation-studio",
+  "interface": { "displayName": "Presentation Studio" },
+  "plugins": [
+    {
+      "name": "presentation-studio",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

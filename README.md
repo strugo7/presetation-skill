@@ -51,6 +51,35 @@ From a terminal instead: `claude plugin marketplace add strugo7/presentation-stu
   settings. There, copy `skills/`, `agents/`, `commands/` and `shared/` into the repo you're working on, or
   have an organization Owner enable the plugin in managed settings.
 
+## Install (Codex, Gemini CLI, ChatGPT)
+You need `python3` and `git`. Pick **one** line for your tool.
+
+**Gemini CLI** — installs the extension (commands `/new-deck`, `/grill-me`), then restart the CLI:
+```
+gemini extensions install https://github.com/strugo7/presetation-skill
+```
+Update later with `gemini extensions update presentation-studio`.
+
+**Codex (CLI, IDE extension, or the Codex app signed in with ChatGPT)** — the reliable way, one script that
+copies the skills to `~/.agents/skills` and fills in the paths:
+```
+git clone https://github.com/strugo7/presetation-skill && python3 presetation-skill/install.py
+```
+Restart Codex, then write `$presentation-studio build me a 10-slide deck about …` (or `$grill-me <topic>`).
+Update: `git pull` in the clone and run `install.py` again. Remove: `python3 install.py --uninstall`.
+
+**Codex plugin marketplace** (alternative, not yet tested end to end; don't combine with `install.py`):
+```
+codex plugin marketplace add strugo7/presetation-skill
+codex plugin add presentation-studio@presentation-studio
+```
+
+**ChatGPT (chat in the browser/app)** has no way to install from GitHub, so it cannot run this toolkit. Use Codex,
+which comes with your ChatGPT plan and runs the same skills.
+
+Codex and Gemini have no named sub-agents, so they run the planning stages one after another themselves. The
+output is the same files. Details for the agent are in [AGENTS.md](AGENTS.md).
+
 ## Use
 - `/new-deck <what you want + point me at the source files>` — runs the whole pipeline.
 - `/grill-me <your rough topic>` — just sharpen the idea first.

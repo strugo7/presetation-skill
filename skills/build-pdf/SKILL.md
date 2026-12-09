@@ -6,8 +6,11 @@ description: "Render a blueprint.json into a static PDF (one 16:9 page per slide
 # build-pdf
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
-> `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> `${CLAUDE_PLUGIN_ROOT}/`, the plugin root: the folder that contains `skills/`, `shared/` and `agents/`
+> (in a plain checkout of the repo, the repo root). Claude Code sets that variable. **In Codex, Gemini CLI or
+> any other host it is not set: substitute the folder yourself** — two levels above this `SKILL.md`
+> (follow symlinks), or the absolute path the install step already wrote in. `references/…` is this skill's
+> own folder. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/shared/render_pdf.py" blueprint.json out.pdf [assets_dir] --from=html --font=path.ttf   # clean, matches HTML deck

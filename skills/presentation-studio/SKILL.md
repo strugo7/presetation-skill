@@ -6,8 +6,11 @@ description: "Orchestrates a full presentation build from source material to fin
 # presentation-studio — the conductor
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
-> `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> `${CLAUDE_PLUGIN_ROOT}/`, the plugin root: the folder that contains `skills/`, `shared/` and `agents/`
+> (in a plain checkout of the repo, the repo root). Claude Code sets that variable. **In Codex, Gemini CLI or
+> any other host it is not set: substitute the folder yourself** — two levels above this `SKILL.md`
+> (follow symlinks), or the absolute path the install step already wrote in. `references/…` is this skill's
+> own folder. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 You coordinate specialists; you don't do their jobs. Everything flows through one **`blueprint.json`**
 (contract: `${CLAUDE_PLUGIN_ROOT}/shared/blueprint-spec.md`, schema: `${CLAUDE_PLUGIN_ROOT}/shared/blueprint.schema.json`). Each stage reads the
@@ -124,6 +127,9 @@ the bare names). Give each: the path to `blueprint.json`, the paths to
 `${CLAUDE_PLUGIN_ROOT}/shared/` and its own skill, the fact sheet and the sources. Agents run in subagents so their file reads
 stay out of your context. If subagents aren't available, run each stage inline by reading that agent's
 `.md` and following it — the pipeline is identical.
+Codex and Gemini CLI have no named plugin agents: run every stage inline this way (read
+`${CLAUDE_PLUGIN_ROOT}/agents/<name>.md`, follow it, write only that stage's fields), unless the host offers
+its own subagents. Ignore the `tools:` line in an agent file; it is a Claude Code setting.
 
 ## Scale discipline
 - Don't build before the outline is agreed (step 2). A wrong structure is the expensive mistake.
