@@ -128,5 +128,14 @@ class RealProject(unittest.TestCase):
         self.assertEqual(len(unsafe["body"]), 4)
 
 
+class NoteDirection(unittest.TestCase):
+    def test_note_keeps_the_dir_attribute_instead_of_inheriting_the_code_blocks_ltr(self):
+        # the code block is ltr; a `direction:inherit` on the note beat dir="rtl" and scrambled Hebrew + English (Model, await)
+        rule = re.search(r"\.cx-note\{[^}]*\}", CB.CSS).group(0)
+        self.assertNotRegex(rule, r"direction\s*:\s*inherit")
+        html, _ = CB.html({"src": "code/models/products.js", "lines": "19-22"}, DECK_DIR, rtl=True)
+        self.assertRegex(html, r'class="cx-note[^"]*"[^>]*dir="rtl"')
+
+
 if __name__ == "__main__":
     unittest.main()
