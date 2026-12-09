@@ -56,7 +56,8 @@ From a terminal instead: `claude plugin marketplace add strugo7/presentation-stu
 - `/grill-me <your rough topic>` — just sharpen the idea first.
 - `/studio [blueprint.json]` — open **Presentation Studio**, a local web app: start from a topic and your
   files, plan in a chat with Claude (grill-me), build, then edit each slide's text and speaker notes and
-  pick a theme / fonts / colours while the real HTML build updates live. Claude runs through your own
+  pick a theme / fonts / colours while the real HTML build updates live; ask Claude to rewrite a slide or invent a
+  theme from a description; export PowerPoint / PDF / HTML. Claude runs through your own
   Claude Code login (`claude` CLI, headless) with this plugin's skills — no API key
   (`python3 shared/studio/server.py`, standard library only; see `skills/presentation-studio/references/studio.md`).
 - Or say it in words. The **presentation-studio** skill orchestrates; it calls the agents and builders.

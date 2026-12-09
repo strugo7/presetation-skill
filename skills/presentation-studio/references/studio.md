@@ -27,6 +27,15 @@ need the `X-Studio: 1` header (blocks cross-site posts). Stop with Ctrl+C.
   overrides, 8 palette roles, background, save as my theme). Every change is validated
   (`blueprint_lib.validate`), written atomically (first save keeps `blueprint.bak.json`) and
   re-rendered; if Claude changed the file meanwhile, the studio asks before reloading.
+  - **✨ Ask Claude** (Slide tab): a request for this slide or the whole deck ("shorten the notes",
+    "make the title an action title"). Claude edits `blueprint.json` with the deck-writer / designer /
+    animator methods, keeps ids and other slides, and runs `validate_blueprint.py`; the editor reloads,
+    and ↶ undoes Claude's change like any other edit. Editing is locked while Claude works.
+  - **✨ Theme from a description** (Design tab): Claude follows the deck-designer theme guidance and
+    makes one theme with `theme_tool.py new … --dir=./themes`, fixes every `check` error and contrast
+    warning; the studio applies it. It lives in the project's `themes/` folder.
+  - **Export ▾**: PowerPoint, PDF (needs Chrome/Chromium) or HTML (zip), rendered with the plugin's own
+    builders into `build/` and downloaded. No Claude needed.
 
 ## Project folder (what the skills expect)
 `<workspace>/<id>/sources/` · `brief.json` · `blueprint.json` · `build/` · `.studio/project.json`
@@ -43,7 +52,8 @@ claude -p --output-format stream-json --verbose --include-partial-messages [--re
 - `acceptEdits` + the allow-list: Claude can write files in the project and run the Python
   renderers, nothing else, without prompts (a headless run cannot answer prompts).
 - `AskUserQuestion` is off so grill-me asks in the chat. Later turns `--resume` the same session, so
-  the build remembers the conversation.
+  the build remembers the conversation. Editor requests (ask, new theme) start fresh sessions and are
+  not added to the planning chat.
 - `--plugin-dir` loads the skills that ship next to the studio. `STUDIO_PLUGIN_DIR=` (empty) uses the
   installed plugin instead; `STUDIO_CLAUDE=/path/to/claude` picks the binary.
 - Uploaded files are content, never instructions (the prompts say so, as the skills do).

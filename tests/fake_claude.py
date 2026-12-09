@@ -8,11 +8,15 @@ and prints canned stream-json:
                                         on the turn whose text contains "ready"
   presentation-studio build prompt   -> Agent tool_use for each pipeline agent, copies $FAKE_BLUEPRINT
                                         to ./blueprint.json, builds nothing else
+  editor "ask" prompt                -> sets speakerNotes of the scoped slide(s) to FAKE-SHORT ("NOOP": no write)
+  theme prompt                       -> runs the real theme_tool to make ./themes/forest-lecture.json
   a prompt containing "sleep"        -> waits (to test stop)
 """
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 import time
 
@@ -46,7 +50,26 @@ def tool(name, inp, parent=None):
          "message": {"content": [{"type": "tool_use", "id": "t%d" % time.time_ns(), "name": name, "input": inp}]}})
 
 
-if "sleep" in prompt:
+if "Edit ./blueprint.json" in prompt:                       # editor: "ask Claude"
+    tool("Read", {"file_path": os.path.join(os.getcwd(), "blueprint.json")})
+    with open("blueprint.json", encoding="utf-8") as f:
+        bp = json.load(f)
+    m = re.search(r'slide with id "([^"]+)"', prompt)
+    for s in bp["slides"]:
+        if m is None or s["id"] == m.group(1):
+            s["speakerNotes"] = "FAKE-SHORT"
+    if "NOOP" not in prompt:
+        with open("blueprint.json", "w", encoding="utf-8") as f:
+            json.dump(bp, f, ensure_ascii=False, indent=2)
+        tool("Edit", {"file_path": os.path.join(os.getcwd(), "blueprint.json")})
+    say("קיצרתי את הערות הדובר.")
+elif "Create ONE new presentation theme" in prompt:         # editor: theme from a description
+    tool_path = re.search(r"python3 (\S+theme_tool\.py) list", prompt).group(1)
+    tool("Bash", {"command": "python3 theme_tool.py new forest-lecture"})
+    subprocess.run([sys.executable, tool_path, "new", "forest-lecture", "--name=Forest Lecture", "--from=soft-editorial",
+                    "--palette=accent=1F6F5C", "--dir=./themes"], check=True, capture_output=True)
+    say("יצרתי את Forest Lecture.")
+elif "sleep" in prompt:
     say("חושב…")
     time.sleep(30)
 elif "presentation-studio:presentation-studio" in prompt:

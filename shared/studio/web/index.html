@@ -21,7 +21,15 @@
   <div class="status" id="status" aria-live="polite">טוען…</div>
   <button class="icon" id="undo" title="בטל (Ctrl+Z)" disabled>↶</button>
   <button class="icon" id="redo" title="בצע שוב (Ctrl+Shift+Z)" disabled>↷</button>
-  <a class="btn ghost" id="openPreview" href="/preview/latest/" target="_blank" rel="noopener">פתח מצגת ↗</a>
+  <a class="btn ghost" id="openPreview" href="#" target="_blank" rel="noopener">פתח מצגת ↗</a>
+  <div class="menuWrap">
+    <button class="btn" id="exportBtn" aria-haspopup="true" aria-expanded="false">ייצוא ▾</button>
+    <div class="menu" id="exportMenu" role="menu" hidden>
+      <button role="menuitem" data-f="pptx">PowerPoint (.pptx)</button>
+      <button role="menuitem" data-f="pdf">PDF</button>
+      <button role="menuitem" data-f="html">HTML (zip)</button>
+    </div>
+  </div>
 </header>
 
 <div class="banner" id="banner" hidden></div>
@@ -61,6 +69,13 @@
     <label id="captionWrap" hidden>כיתוב לתרשים<input id="fCaption" type="text" dir="auto"></label>
     <label>הערות דובר<textarea id="fNotes" rows="7" dir="auto"></textarea>
       <span class="hint" id="notesHint"></span></label>
+    <div class="askBox" id="askBox">
+      <div class="fieldHead">✨ בקש מ־Claude
+        <select id="askScope" aria-label="היקף"><option value="slide">השקף הזה</option><option value="deck">כל המצגת</option></select></div>
+      <textarea id="askText" rows="2" dir="auto" placeholder="למשל: קצר את הערות הדובר לחצי, בטון שיחתי"></textarea>
+      <div class="askBtns"><button class="btn" id="askGo">שלח</button><button class="btn ghost" id="askStop" hidden>עצור</button></div>
+      <div class="askLog" id="askLog" hidden></div>
+    </div>
     <div class="slideActions">
       <button class="mini" id="moveUp" title="הזז למעלה">↑</button>
       <button class="mini" id="moveDown" title="הזז למטה">↓</button>
@@ -101,9 +116,16 @@
       <label>רקע<select id="dBackground"><option value="">לפי הערכה / המערכת</option></select></label>
     </details>
 
+    <details class="sect" id="aiThemeSect">
+      <summary>✨ ערכה חדשה מתיאור (Claude)</summary>
+      <textarea id="aiThemeText" rows="3" dir="auto" placeholder="למשל: חם ואקדמי — נייר שמנת, ירוק יער, כותרות סריף, מתאים להרצאה באוניברסיטה"></textarea>
+      <div class="askBtns"><button class="btn" id="aiThemeGo">צור ערכה</button><button class="btn ghost" id="aiThemeStop" hidden>עצור</button></div>
+      <div class="askLog" id="aiThemeLog" hidden></div>
+    </details>
+
     <details class="sect">
       <summary>+ שמור כערכה שלי</summary>
-      <p class="muted small">שומר את הצבעים, הפונטים והרקע הנוכחיים כערכה חדשה שתופיע בגלריה ובכל מצגת. ליצירת ערכה מתיאור מילולי — בקשו מ־Claude (skill: deck-designer).</p>
+      <p class="muted small">שומר את הצבעים, הפונטים והרקע הנוכחיים כערכה חדשה שתופיע בגלריה ובכל מצגת. ליצירת ערכה מתיאור מילולי — השתמשו ב"ערכה חדשה מתיאור" למעלה.</p>
       <div class="row2">
         <label>שם<input id="tName" type="text" placeholder="למשל: קמפוס ירוק"></label>
         <label>מזהה (באנגלית)<input id="tId" type="text" placeholder="campus-green" dir="ltr"></label>

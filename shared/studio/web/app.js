@@ -352,6 +352,88 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 }));
 
 function renderAll() { renderList(); renderInspector(); renderNotes(); if (S.tab === 'design') renderDesign(); syncUndo(); }
+
+/* ---------------- Claude in the editor (ask / new theme) + export ---------------- */
+const A = { es: null, running: false };
+function lockEditing(on) {
+  A.running = on;
+  document.querySelectorAll('#panelSlide input, #panelSlide textarea, #panelSlide select, #panelSlide .mini, #panelDesign input, #panelDesign select, #panelDesign textarea, #panelDesign .theme, #panelDesign .btn')
+    .forEach(x => { x.disabled = on; });
+  for (const id of ['askStop', 'aiThemeStop']) $(id).disabled = false;
+  $('layout').classList.toggle('claudeBusy', on);
+  if (on) status('Claude עובד…'); else if (!S.saving && !S.timer) status('נשמר ✓', 'ok');
+}
+function logLine(box, cls, text) { box.hidden = false; const n = el('div', { class: cls, dir: 'auto' }, text); box.append(n); box.scrollTop = box.scrollHeight; return n; }
+async function runClaude(action, body, ui, onFinish) {
+  if (A.running) return;
+  if (S.timer) { clearTimeout(S.timer); await save(); }
+  const proj = await api('GET', S.base);
+  if (proj.status !== 200) return;
+  let since = proj.data.agent.lastSeq, reply = null;
+  ui.log.textContent = ''; ui.log.hidden = false;
+  lockEditing(true); ui.go.hidden = true; ui.stop.hidden = false;
+  const finish = ok => {
+    if (A.es) { A.es.close(); A.es = null; }
+    lockEditing(false); ui.go.hidden = false; ui.stop.hidden = true;
+  };
+  A.es = new EventSource(S.base + '/events?since=' + since);
+  A.es.onmessage = async e => {
+    const ev = JSON.parse(e.data); if (ev.seq <= since) return; since = ev.seq;
+    if (ev.type === 'delta') { if (!reply) reply = logLine(ui.log, 'reply', ''); reply.textContent += ev.text; }
+    else if (ev.type === 'text') { if (!reply) reply = logLine(ui.log, 'reply', ''); reply.textContent = ev.text; reply = null; }
+    else if (ev.type === 'tool') { reply = null; logLine(ui.log, 'tool', '⚙ ' + ev.label); }
+    else if (ev.type === 'error') logLine(ui.log, 'err', ev.message);
+    else if (ev.type === 'done') {
+      if (ev.stopped) logLine(ui.log, 'tool', 'נעצר.');
+      else if (!ev.ok && ev.error) logLine(ui.log, 'err', ev.error);
+    }
+    else if (ev.type === 'changed' || ev.type === 'theme') { finish(); await onFinish(ev); }
+  };
+  const r = await api('POST', S.base + '/' + action, body);
+  if (r.status !== 202) { logLine(ui.log, 'err', r.data.error || 'שגיאה'); finish(); }
+}
+async function reloadFromDisk(note) {
+  const d = await api('GET', S.base + '/deck');
+  if (d.status !== 200) return;
+  pushUndo(); S.bp = d.data.blueprint; S.version = d.data.version; S.lastKey = null;
+  S.cur = Math.min(S.cur, S.bp.slides.length - 1); renderAll(); waitPreview();
+  status(note, 'ok');
+}
+$('askGo').onclick = () => {
+  const text = $('askText').value.trim(); if (!text) { $('askText').focus(); return; }
+  const body = { text, slideId: $('askScope').value === 'slide' && slide() ? slide().id : null };
+  runClaude('ask', body, { log: $('askLog'), go: $('askGo'), stop: $('askStop') }, async ev => {
+    if (ev.changed) { $('askText').value = ''; await reloadFromDisk('Claude עדכן ✓ — אפשר לבטל עם ↶'); }
+    else logLine($('askLog'), 'tool', 'לא בוצע שינוי בקובץ.');
+  });
+};
+$('askText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('askGo').click(); });
+$('askStop').onclick = () => api('POST', S.base + '/stop', {});
+$('aiThemeGo').onclick = () => {
+  const text = $('aiThemeText').value.trim(); if (!text) { $('aiThemeText').focus(); return; }
+  runClaude('new-theme', { text }, { log: $('aiThemeLog'), go: $('aiThemeGo'), stop: $('aiThemeStop') }, async ev => {
+    if (!ev.ids || !ev.ids.length) { logLine($('aiThemeLog'), 'err', 'לא נוצרה ערכה.'); return; }
+    S.opt = (await api('GET', S.base + '/options')).data;
+    logLine($('aiThemeLog'), 'tool ok', 'נוצרה ערכה: ' + ev.ids.join(', ') + ' — והוחלה על המצגת.');
+    S.filter = 'all'; pickTheme(ev.ids[0]);
+  });
+};
+$('aiThemeStop').onclick = () => api('POST', S.base + '/stop', {});
+
+$('exportBtn').onclick = e => { e.stopPropagation(); const m = $('exportMenu'); m.hidden = !m.hidden; $('exportBtn').setAttribute('aria-expanded', String(!m.hidden)); };
+document.addEventListener('click', () => { $('exportMenu').hidden = true; $('exportBtn').setAttribute('aria-expanded', 'false'); });
+$('exportMenu').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-f]'); if (!b) return;
+  const f = b.dataset.f, label = b.textContent;
+  if (S.timer) { clearTimeout(S.timer); await save(); }
+  $('exportBtn').disabled = true; status('מייצא ' + label + '…');
+  const r = await api('POST', S.base + '/export', { format: f });
+  $('exportBtn').disabled = false;
+  if (r.status !== 200) { status('הייצוא נכשל', 'err'); banner(label + ': ' + (r.data.error || 'שגיאה')); return; }
+  status('יוצא ✓ ' + r.data.name, 'ok'); banner('');
+  const a = el('a', { href: r.data.url, download: r.data.name }); document.body.append(a); a.click(); a.remove();
+});
+
 window.Editor = { open: pid => boot(pid).catch(e => { status('שגיאה', 'err'); banner('לא הצלחתי להתחבר לשרת הסטודיו: ' + e.message); }),
   flush: () => S.timer ? (clearTimeout(S.timer), save()) : Promise.resolve() };
 })();

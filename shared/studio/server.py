@@ -18,7 +18,10 @@ API (JSON; mutating requests need the header X-Studio: 1):
   POST /api/projects/<id>/sources          raw file body, X-Filename header | DELETE .../sources/<name>
   POST /api/projects/<id>/chat {text}      one grill-me turn (202; 409 while busy; 503 without claude)
   POST /api/projects/<id>/build {formats}  run the pipeline | POST .../stop
-  GET  /api/projects/<id>/events?since=N   Server-Sent Events: start user delta text tool done error ready
+  POST /api/projects/<id>/ask {text, slideId?}   Claude edits the blueprint (deck-writer/designer methods)
+  POST /api/projects/<id>/new-theme {text}       Claude makes a theme with theme_tool into <project>/themes
+  POST /api/projects/<id>/export {format}  html|pptx|pdf with the builders -> build/; GET .../download/<name>
+  GET  /api/projects/<id>/events?since=N   Server-Sent Events: start user delta text tool done error ready theme changed
   GET  /api/projects/<id>/chat             transcript
   GET|PUT /api/projects/<id>/deck          blueprint {blueprint, baseVersion} -> 200 / 409 / 422, re-render
   GET  /api/projects/<id>/preview[?wait=1] | /options | POST .../themes
@@ -260,6 +263,55 @@ class Studio:
             shutil.rmtree(d, ignore_errors=True)
 
 
+EXPORTS = {"html": "HTML (zip)", "pptx": "PowerPoint", "pdf": "PDF"}
+_export_locks = {}
+
+
+def export(proj, fmt):
+    """Render the saved blueprint with the plugin's own builders into <project>/build/. -> (status, payload)."""
+    if fmt not in EXPORTS:
+        return 400, {"error": "unknown format"}
+    if not os.path.isfile(proj.blueprint):
+        return 404, {"error": "this project has no blueprint.json yet"}
+    lock = _export_locks.setdefault(proj.id, threading.Lock())
+    if not lock.acquire(blocking=False):
+        return 409, {"error": "an export is already running"}
+    try:
+        build = os.path.join(proj.dir, "build")
+        os.makedirs(build, exist_ok=True)
+        base = projects.slugify(proj.meta().get("title") or "") or proj.id
+        py = sys.executable
+        if fmt == "pptx":
+            out = os.path.join(build, base + ".pptx")
+            cmd = [py, os.path.join(SHARED, "render_pptx.py"), proj.blueprint, out, proj.assets]
+        elif fmt == "pdf":
+            out = os.path.join(build, base + ".pdf")
+            cmd = [py, os.path.join(SHARED, "render_pdf.py"), proj.blueprint, out, proj.assets, "--from=html"]
+        else:
+            out = os.path.join(build, "html")
+            cmd = [py, RENDER, proj.blueprint, out, proj.assets]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+        except subprocess.TimeoutExpired:
+            return 504, {"error": "export timed out"}
+        if r.returncode != 0:
+            msg = (r.stderr or r.stdout).strip().splitlines()[-1:] or ["export failed"]
+            msg = msg[0]
+            if "pptx" in msg and "No module" in msg:
+                msg = "PowerPoint needs: python3 -m pip install python-pptx Pillow"
+            elif fmt == "pdf" and "hrome" in msg:
+                msg = "PDF needs Google Chrome or Chromium (or set CHROME_PATH)"
+            return 500, {"error": msg}
+        if fmt == "html":
+            zpath = shutil.make_archive(os.path.join(build, base + "-html"), "zip", out)
+            out = zpath
+        name = os.path.basename(out)
+        return 200, {"name": name, "size": os.path.getsize(out), "path": out,
+                     "url": "/api/projects/%s/download/%s" % (proj.id, urllib.parse.quote(name))}
+    finally:
+        lock.release()
+
+
 def project_payload(studio, proj):
     r = studio.runner(proj)
     return dict(proj.meta(), id=proj.id, dir=proj.dir, external=proj.external, status=proj.status(),
@@ -291,7 +343,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_file(self, path, cache=False):
+    def send_file(self, path, cache=False, attachment=None):
         if not path or not os.path.isfile(path):
             return self.send_json(404, {"error": "not found"})
         ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
@@ -303,6 +355,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "max-age=86400" if cache else "no-store")
+        if attachment:
+            self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + urllib.parse.quote(attachment))
         self.end_headers()
         self.wfile.write(body)
 
@@ -379,6 +433,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.stream_events(proj, q)
         if sub == ["options"]:
             return self.send_json(200, options(proj.dir))
+        if len(sub) == 2 and sub[0] == "download":
+            path = safe_join(os.path.join(proj.dir, "build"), sub[1])
+            if not path or not os.path.isfile(path) or os.path.dirname(path) != os.path.realpath(os.path.join(proj.dir, "build")):
+                return self.send_json(404, {"error": "not found"})
+            return self.send_file(path, attachment=sub[1])
         d = self.studio.deck(proj)
         if sub in (["deck"], ["preview"]) and not d:
             return self.send_json(404, {"error": "this project has no blueprint.json yet"})
@@ -500,10 +559,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": str(e)})
         if action == "themes":
             return self.post_theme(proj, body)
+        if action == "export":
+            return self.send_json(*export(proj, body.get("format")))
         r = self.studio.runner(proj)
         if action == "stop":
             return self.send_json(200, {"stopped": r.stop()})
-        if action not in ("chat", "build"):
+        if action not in ("chat", "build", "ask", "new-theme"):
             return self.send_json(404, {"error": "not found"})
         try:
             if action == "chat":
@@ -511,12 +572,24 @@ class Handler(BaseHTTPRequestHandler):
                 if not text and proj.meta().get("sessionId"):
                     return self.send_json(400, {"error": "empty message"})
                 ev = r.chat(text[:20000])
+            elif action in ("ask", "new-theme"):
+                text = str(body.get("text") or "").strip()[:5000]
+                if not text:
+                    return self.send_json(400, {"error": "empty request"})
+                if action == "ask":
+                    if not os.path.isfile(proj.blueprint):
+                        return self.send_json(404, {"error": "this project has no blueprint.json yet"})
+                    ev = r.ask(text, body.get("slideId") or None)
+                else:
+                    ev = r.new_theme(text)
             else:
                 if body.get("formats"):
                     proj.update(formats=[f for f in body["formats"] if f in ("html", "pptx", "pdf")])
                 ev = r.build()
         except agent.Busy as e:
             return self.send_json(409, {"error": str(e)})
+        except KeyError as e:
+            return self.send_json(404, {"error": str(e)})
         except FileNotFoundError as e:
             return self.send_json(503, {"error": str(e), "hint": agent.INSTALL_HINT})
         return self.send_json(202, {"started": ev, "agent": r.state()})

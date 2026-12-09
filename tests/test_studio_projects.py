@@ -6,6 +6,7 @@ stdin, cwd = project), that events stream over SSE, the session resumes, runs ar
 stoppable, and a build hands the new blueprint to the editor."""
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -16,7 +17,8 @@ import urllib.error
 import urllib.request
 from unittest import mock
 
-from tests.helpers import ROOT, SAMPLE, SHARED, TmpDirMixin, load_json, node_playwright_available
+from tests.helpers import (ROOT, SAMPLE, SHARED, TmpDirMixin, chrome_available, load_json,
+                           node_playwright_available)
 
 sys.path.insert(0, os.path.join(SHARED, "studio"))
 import agent  # noqa: E402
@@ -241,6 +243,85 @@ class StudioProjects(TmpDirMixin, unittest.TestCase):
         with mock.patch.dict(os.environ, {"STUDIO_PLUGIN_DIR": ""}):
             self.assertIsNone(agent.plugin_dir())
         self.assertEqual(agent.plugin_dir(), ROOT)
+
+    # ---- phase 3: Claude in the editor, exports ---------------------------------------------
+    def deck_project(self):
+        pid = self.create()["id"]
+        shutil.copy(SAMPLE, os.path.join(self.ws.root, pid, "blueprint.json"))
+        self.ws.get(pid).update(sessionId="planning-session")
+        return pid
+
+    def test_ask_claude_edits_one_slide(self):
+        pid = self.deck_project()
+        code, r = self.call("POST", "/api/projects/%s/ask" % pid, {"text": "shorten the notes", "slideId": "problem"})
+        self.assertEqual(code, 202, r)
+        evs = self.events_until(pid, stop_type="changed")
+        self.assertTrue(evs[-1]["changed"])
+        bp = load_json(os.path.join(self.ws.root, pid, "blueprint.json"))
+        notes = {s["id"]: s.get("speakerNotes") for s in bp["slides"]}
+        self.assertEqual(notes["problem"], "FAKE-SHORT")
+        self.assertEqual(sum(n == "FAKE-SHORT" for n in notes.values()), 1)
+        c = self.calls()[-1]
+        self.assertNotIn("--resume", c["argv"])                        # editor runs don't touch the planning chat
+        self.assertIn('slide with id "problem"', c["prompt"])
+        self.assertIn("presentation-studio:deck-writer", c["prompt"])
+        self.assertIn("validate_blueprint.py", c["prompt"])
+        self.assertEqual(self.ws.get(pid).meta()["sessionId"], "planning-session")
+        self.assertEqual(self.call("GET", "/api/projects/%s/chat" % pid)[1]["messages"], [])
+        code, d = self.call("GET", "/api/projects/%s/deck" % pid)              # the editor sees the change
+        self.assertEqual(d["blueprint"]["slides"][1]["speakerNotes"], "FAKE-SHORT")
+        last = evs[-1]["seq"]
+        self.call("POST", "/api/projects/%s/ask" % pid, {"text": "NOOP"})
+        self.assertFalse(self.events_until(pid, since=last, stop_type="changed")[-1]["changed"])
+        self.assertEqual(self.call("POST", "/api/projects/%s/ask" % pid, {"text": "x", "slideId": "nope"})[0], 404)
+        self.assertEqual(self.call("POST", "/api/projects/%s/ask" % pid, {"text": " "})[0], 400)
+        self.assertEqual(self.call("POST", "/api/projects/%s/ask" % self.create()["id"], {"text": "x"})[0], 404)
+
+    def test_new_theme_from_description(self):
+        pid = self.deck_project()
+        code, r = self.call("POST", "/api/projects/%s/new-theme" % pid, {"text": "warm academic, forest green"})
+        self.assertEqual(code, 202, r)
+        evs = self.events_until(pid, stop_type="theme")
+        self.assertEqual(evs[-1]["ids"], ["forest-lecture"])
+        self.assertIn("theme_tool.py", self.calls()[-1]["prompt"])
+        self.assertTrue(os.path.isfile(os.path.join(self.ws.root, pid, "themes", "forest-lecture.json")))
+        _, o = self.call("GET", "/api/projects/%s/options" % pid)
+        self.assertTrue(any(t["id"] == "forest-lecture" for t in o["themes"]))
+
+    def test_export(self):
+        pid = self.deck_project()
+        self.assertEqual(self.call("POST", "/api/projects/%s/export" % pid, {"format": "exe"})[0], 400)
+        self.assertEqual(self.call("POST", "/api/projects/%s/export" % self.create()["id"], {"format": "pptx"})[0], 404)
+        fmts = ["html"]
+        try:
+            import pptx  # noqa: F401
+            fmts.append("pptx")
+        except ImportError:
+            pass
+        if chrome_available():
+            fmts.append("pdf")
+        for fmt in fmts:
+            code, r = self.call("POST", "/api/projects/%s/export" % pid, {"format": fmt})
+            self.assertEqual(code, 200, (fmt, r))
+            self.assertTrue(os.path.isfile(os.path.join(self.ws.root, pid, "build", r["name"])), fmt)
+            with urllib.request.urlopen(self.base + r["url"], timeout=30) as resp:
+                self.assertIn("attachment", resp.headers["Content-Disposition"])
+                self.assertEqual(len(resp.read()), r["size"])
+        self.assertEqual(self.call("GET", "/api/projects/%s/download/..%%2fblueprint.json" % pid)[0], 404)
+
+    @unittest.skipUnless(node_playwright_available(), "node + playwright not installed")
+    def test_editor_claude_and_export_in_browser(self):
+        pid = self.deck_project()
+        p = subprocess.run(["node", os.path.join(ROOT, "tests", "js", "studio_editor_ai_check.js"),
+                            self.base + "/#/p/%s/edit" % pid], capture_output=True, text=True, timeout=240)
+        r = json.loads(p.stdout.strip().splitlines()[-1])
+        self.assertEqual(r["errors"], [])
+        self.assertEqual(r["notesAfterAsk"], "FAKE-SHORT")
+        self.assertTrue(r["previewHasChange"])
+        self.assertNotEqual(r["notesAfterUndo"], "FAKE-SHORT")
+        self.assertTrue(r["pickedTheme"].startswith("Forest Lecture"))
+        self.assertTrue(r["download"].endswith("-html.zip"))
+        self.assertEqual(load_json(os.path.join(self.ws.root, pid, "blueprint.json"))["design"].get("theme"), "forest-lecture")
 
     @unittest.skipUnless(node_playwright_available(), "node + playwright not installed")
     def test_start_screen_in_browser(self):

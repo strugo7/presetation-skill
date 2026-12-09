@@ -195,3 +195,21 @@ a.brand{color:inherit;text-decoration:none}
   .chatCol{min-height:70vh}
   .msg{max-width:92%}
 }
+
+/* ---------- phase 3: ask Claude, AI theme, export ---------- */
+.menuWrap{position:relative}
+.menu{position:absolute;inset-inline-end:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--hair);border-radius:10px;
+  box-shadow:0 8px 24px #0002;padding:4px;z-index:20;min-width:180px;display:flex;flex-direction:column}
+.menu button{border:0;background:none;text-align:start;padding:8px 12px;border-radius:7px;cursor:pointer;font-size:14px}
+.menu button:hover{background:var(--accentSoft);color:var(--accent)}
+.askBox{border:1px solid #D9DDFB;background:#F7F8FF;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.askBox .fieldHead{margin:0;color:var(--accent)}
+.askBox select{width:auto;margin-inline-start:auto;padding:3px 6px;font-size:12.5px}
+.askBtns{display:flex;gap:6px}
+.askBtns .btn{padding:6px 14px}
+.askLog{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:4px;font-size:13px;border-top:1px solid var(--hair);padding-top:6px}
+.askLog .reply{white-space:pre-wrap;line-height:1.5}
+.askLog .tool{color:var(--mute);font-size:12px}
+.askLog .tool.ok{color:var(--ok);font-weight:600}
+.askLog .err{color:var(--danger)}
+.layout.claudeBusy .stage .frame{outline:2px solid #B9C0F5;outline-offset:3px}
