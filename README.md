@@ -28,17 +28,28 @@ Everything flows through **one contract**, `shared/blueprint-spec.md` + `bluepri
 blueprint renders to every format and any stage can be re-run without redoing the others.
 
 ## Install (Claude Code)
-**For you, in every project on your computer (user scope):**
+![Install in three steps: add the marketplace, install the plugin, start a deck](docs/img/install.svg)
+
+**For you, in every project on your computer (user scope).** Inside Claude Code type:
 ```
-/plugin install presentation-studio --marketplace strugo7/presentation-studio
+/plugin marketplace add strugo7/presetation-skill
 ```
-On Claude Code older than 2.1.275, use two steps:
 ```
-/plugin marketplace add strugo7/presentation-studio
-/plugin install presentation-studio@presentation-studio      # choose "Install for you (user scope)"
+/plugin install presentation-studio@presentation-studio
 ```
-From a terminal instead: `claude plugin marketplace add strugo7/presentation-studio` then
-`claude plugin install presentation-studio@presentation-studio --scope user`.
+Choose **Install for you (user scope)**, then restart Claude Code or run `/reload-plugins`.
+(The repository is `presetation-skill`; the marketplace and the plugin inside it are both named
+`presentation-studio`, hence `presentation-studio@presentation-studio`.)
+
+From a terminal instead:
+```bash
+claude plugin marketplace add strugo7/presetation-skill
+```
+```bash
+claude plugin install presentation-studio@presentation-studio --scope user
+```
+
+![What you type in Claude Code](docs/img/terminal.svg)
 
 - **Updates:** `/plugin marketplace update presentation-studio`, then update the plugin from `/plugin` →
   Installed (or turn on auto-update in `/plugin` → Marketplaces). Run `/reload-plugins` or start a new
@@ -50,6 +61,43 @@ From a terminal instead: `claude plugin marketplace add strugo7/presentation-stu
 - **Claude Code on the web (cloud sessions)** doesn't load plugins installed on your computer or in user
   settings. There, copy `skills/`, `agents/`, `commands/` and `shared/` into the repo you're working on, or
   have an organization Owner enable the plugin in managed settings.
+
+## How you work with it
+![Ask, answer a few questions, approve the outline, get the deck, refine](docs/img/workflow.svg)
+
+1. **Ask.** Open the folder that holds your material (PDF, notes, code, data) and describe the deck in one
+   sentence: `/presentation-studio:new-deck 45-minute Hebrew lecture from lecture9.pdf, keep my code exactly`.
+2. **Answer.** If the message, audience or goal is unclear, it asks a few short questions (grill-me).
+3. **Approve.** For longer decks you see the outline (one action title per slide) before anything is built.
+4. **Get the deck.** HTML (opens in any browser, works offline), PPTX or PDF, with sources and credits.
+5. **Refine** in plain words: "make slide 6 a quiz", "cut it to 20 minutes", "try a darker look". Only the
+   affected stage runs again.
+
+What a finished deck looks like (`examples/react-lectures`):
+
+| Map of the lesson: jump to any station | Code walkthrough: one click per step |
+|---|---|
+| ![Lesson map with five stations](docs/img/deck-map.jpg) | ![Code slide with highlighted line and explanation](docs/img/deck-code-step.jpg) |
+| **Live demo: the lecturer's React code runs on the slide** | **Quiz with answer reveal** |
+| ![Browser frame running a React counter](docs/img/deck-live-react.jpg) | ![Quiz slide](docs/img/deck-quiz.jpg) |
+
+In the browser: arrows / space to move, `M` back to the map, `O` overview of all slides, `P` presenter
+window with speaker notes.
+
+### התחלה מהירה (עברית)
+<div dir="rtl">
+
+1. **התקנה** (פעם אחת במחשב): בתוך Claude Code מקלידים `/plugin marketplace add strugo7/presetation-skill`
+   ואחר כך `/plugin install presentation-studio@presentation-studio`, ובוחרים *Install for you (user scope)*.
+   אחרי ההתקנה מפעילים מחדש את Claude Code (או `/reload-plugins`).
+2. **מה צריך במחשב:** ‏Claude Code ו-python3 (בשביל HTML). בשביל PowerPoint: ‏`pip install python-pptx Pillow`.
+   בשביל PDF: גם Chrome.
+3. **עבודה:** פותחים את התיקייה עם החומרים (PDF של ההרצאה, קוד, הערות) וכותבים, למשל:
+   `/presentation-studio:new-deck מצגת HTML בעברית להרצאה 9 מתוך lecture9.pdf, לשמור על הקוד בדיוק, הסבר שורה אחרי שורה וחידון בכל פרק`.
+4. עונים על כמה שאלות קצרות, מאשרים את רשימת השקפים, ומקבלים מצגת שנפתחת בכל דפדפן.
+5. **תיקונים** כותבים במילים רגילות: "תהפוך את שקף 6 לחידון", "תקצר ל-20 דקות", "עיצוב כהה יותר".
+
+</div>
 
 ## Use
 - `/new-deck <what you want + point me at the source files>` — runs the whole pipeline.
@@ -96,6 +144,14 @@ walk through each controller line by line, and add a live playground with an SQL
 ```
 `examples/server-crud/` does exactly this: every snippet is checked at build time (`node --check`,
 SQL / JSON / HTTP), and the in-slide playground answers exactly like the real server.
+
+**React lectures, code that runs on the slide** — the lecturer's components in a tested Vite project:
+```
+Build two Hebrew HTML decks from lecture7.pdf and lecture8.pdf. Keep her code exactly, explain it line by
+line, run the components live on the slides, and make the lessons non-linear with a map.
+```
+`examples/react-lectures/` does this: JSX is highlighted and checked with esbuild, each stage is rendered in
+tests, and `exhibit.type: "react"` mounts the real component in a browser frame on the slide.
 
 **Export to two formats**:
 ```
