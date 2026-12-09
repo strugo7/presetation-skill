@@ -6,8 +6,11 @@ description: "Produce a Google Slides version of a deck. Google Slides has no of
 # build-google-slides
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
-> `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> `${CLAUDE_PLUGIN_ROOT}/`, the plugin root: the folder that contains `skills/`, `shared/` and `agents/`
+> (in a plain checkout of the repo, the repo root). Claude Code sets that variable. **In Codex, Gemini CLI or
+> any other host it is not set: substitute the folder yourself** — two levels above this `SKILL.md`
+> (follow symlinks), or the absolute path the install step already wrote in. `references/…` is this skill's
+> own folder. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 **Honest constraint:** a Google Slides deck lives in the user's Google account, not as a local file.
 Two real routes; both start from the PPTX this studio builds (Google Slides imports `.pptx`).

@@ -6,8 +6,11 @@ description: "Method for planning presentation motion and interaction — staged
 # deck-animator — motion that serves the argument
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
-> `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> `${CLAUDE_PLUGIN_ROOT}/`, the plugin root: the folder that contains `skills/`, `shared/` and `agents/`
+> (in a plain checkout of the repo, the repo root). Claude Code sets that variable. **In Codex, Gemini CLI or
+> any other host it is not set: substitute the folder yourself** — two levels above this `SKILL.md`
+> (follow symlinks), or the absolute path the install step already wrote in. `references/…` is this skill's
+> own folder. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 Motion has two legitimate jobs: **segmenting** (reveal one idea at a time so the room isn't reading
 ahead) and **continuity** (carry the eye between related moments). Anything else is distraction. You

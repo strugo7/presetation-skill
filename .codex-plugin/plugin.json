@@ -1,0 +1,10 @@
+{
+  "name": "presentation-studio",
+  "version": "0.5.0",
+  "description": "Plan, design and build presentations (HTML, PPTX, PDF, Keynote, Google Slides) from your material, with Hebrew/RTL support. A pedagogy-first planning pipeline plus a Socratic skill (grill-me) for sharpening the topic first.",
+  "author": { "name": "Ofek, Uri, Noam" },
+  "license": "MIT",
+  "homepage": "https://github.com/strugo7/presetation-skill",
+  "keywords": ["presentation", "slides", "pptx", "html", "keynote", "google-slides", "pedagogy", "rtl"],
+  "skills": "./skills/"
+}

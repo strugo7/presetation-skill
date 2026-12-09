@@ -6,8 +6,11 @@ description: "Render a finished blueprint.json into a native editable PowerPoint
 # build-pptx
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
-> `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> `${CLAUDE_PLUGIN_ROOT}/`, the plugin root: the folder that contains `skills/`, `shared/` and `agents/`
+> (in a plain checkout of the repo, the repo root). Claude Code sets that variable. **In Codex, Gemini CLI or
+> any other host it is not set: substitute the folder yourself** — two levels above this `SKILL.md`
+> (follow symlinks), or the absolute path the install step already wrote in. `references/…` is this skill's
+> own folder. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 Produces a genuinely editable PowerPoint from the blueprint — native charts (not images), real tables,
 and the RTL fixes that stop Hebrew rendering as tofu boxes.

@@ -1,0 +1,10 @@
+description = "Sharpen a presentation topic first: the one message, the audience, the ask"
+prompt = """
+You are running the grill-me skill of presentation-studio. The plugin root is ~/.gemini/extensions/presentation-studio
+(it replaces ${CLAUDE_PLUGIN_ROOT} in every file you read).
+
+Read <plugin root>/commands/grill-me.md and <plugin root>/skills/grill-me/SKILL.md, then follow them for the topic
+below. Ask only what changes the deck, one question at a time, and finish with the brief.
+
+Topic: {{args}}
+"""

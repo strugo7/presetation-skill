@@ -1,0 +1,11 @@
+description = "Build a presentation end-to-end from source material or a topic (HTML / PPTX / PDF / Keynote / Google Slides)"
+prompt = """
+You are running the presentation-studio pipeline. The plugin root is ~/.gemini/extensions/presentation-studio
+(it replaces ${CLAUDE_PLUGIN_ROOT} in every file you read).
+
+1. Read <plugin root>/commands/new-deck.md and <plugin root>/skills/presentation-studio/SKILL.md.
+2. Follow them for the request below. Run every agent stage inline, as AGENTS.md describes.
+3. Write all outputs in the user's current project folder, not in the plugin folder.
+
+Request and source material: {{args}}
+"""
