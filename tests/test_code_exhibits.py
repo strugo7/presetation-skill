@@ -31,18 +31,19 @@ class Highlight(unittest.TestCase):
         self.assertEqual(kinds["?"], "ph")          # SQL inside a JS string is highlighted too
 
     def test_load_by_line_range_keeps_file_numbers(self):
-        code, lang, title, first = CB.load({"src": "code/models/product.js", "lines": "23-28"}, DECK_DIR)
-        self.assertEqual((lang, first), ("js", 23))
+        code, lang, title, first = CB.load({"src": "code/models/products.js", "lines": "19-22"}, DECK_DIR)
+        self.assertEqual((lang, first), ("js", 19))
         self.assertTrue(code.startswith("static async getById"))
         with self.assertRaises(ValueError):
-            CB.load({"src": "code/models/product.js", "lines": "50-99"}, DECK_DIR)
+            CB.load({"src": "code/models/products.js", "lines": "50-99"}, DECK_DIR)
 
 
 @unittest.skipUnless(HAS_NODE, "node not installed")
 class SyntaxCheck(unittest.TestCase):
     def test_fragments_parse_in_the_right_wrapper(self):
-        for data in ({"src": "code/models/product.js", "lines": "23-28"},       # class body
-                     {"src": "code/controllers/products.js", "lines": "40-53"},  # module statement
+        for data in ({"src": "code/models/products.js", "lines": "19-22"},       # class body
+                     {"src": "code/controllers/products.js", "lines": "15-27"},  # module statement
+                     {"src": "rooms/controllers/rooms.js", "lines": "3-19"},
                      {"code": "const id = Number(req.params.id);", "lang": "js"}):
             code, lang, _, _ = CB.load(data, DECK_DIR)
             ok, msg = CB.check(code, lang)
@@ -59,7 +60,7 @@ class SyntaxCheck(unittest.TestCase):
             self.assertFalse(ok, code)
 
     def test_a_line_range_that_cuts_a_function_is_an_error(self):
-        errs = bl.code_errors({"src": "code/models/product.js", "lines": "22-27"}, DECK_DIR, "s1")
+        errs = bl.code_errors({"src": "code/models/products.js", "lines": "18-21"}, DECK_DIR, "s1")
         self.assertTrue(any("does not parse" in e for e in errs), errs)
 
     def test_steps_and_explain_must_point_inside_the_code(self):
@@ -98,7 +99,7 @@ class Deck(TmpDirMixin, unittest.TestCase):
         self.assertTrue(code_xml)
         self.assertIn('rtl="0"', code_xml[0])
         notes = " ".join(z.read(n).decode() for n in z.namelist() if n.startswith("ppt/notesSlides/"))
-        self.assertIn("[42-43]", notes)
+        self.assertIn("[17-18]", notes)
 
 
 @unittest.skipUnless(HAS_NODE and HAS_MODULES, "node + project node_modules needed (npm install in examples/server-crud/code)")
@@ -108,13 +109,19 @@ class RealProject(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout[-2000:])
 
     def test_playground_answers_like_express(self):
-        r = subprocess.run(["node", os.path.join(ROOT, "tests", "playground_parity.js"), PROJECT],
-                           capture_output=True, text=True, timeout=180)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-2000:])
-        self.assertIn("parity ok", r.stdout)
+        for proj, spec in (("code", "products"), ("rooms", "rooms")):   # the lecturer's two projects
+            r = subprocess.run(["node", os.path.join(ROOT, "tests", "playground_parity.js"), os.path.join(DECK_DIR, proj),
+                                os.path.join(ROOT, "tests", "parity", spec + ".json")], capture_output=True, text=True, timeout=180)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-2000:])
+            self.assertIn("parity ok", r.stdout)
+
+    def test_no_credentials_in_the_projects(self):
+        for proj in ("code", "rooms"):
+            src = open(os.path.join(DECK_DIR, proj, "util", "database.js"), encoding="utf-8").read()
+            self.assertRegex(src, r"password:\s*process\.env\.DB_PASSWORD")
 
     def test_injection_variant_leaks_and_safe_model_does_not(self):
-        cfg = PG.config({"project": "code", "variants": [{"id": "u", "files": {"models/product.js": "variants/product-unsafe.js"}}]}, DECK_DIR)
+        cfg = PG.config({"project": "code", "variants": [{"id": "u", "files": {"models/products.js": "variants/product-unsafe.js"}}]}, DECK_DIR)
         path = "/api/products?category=" + "x'%20OR%20'1'%3D'1"
         safe, unsafe = PG.run(cfg, [{"method": "GET", "path": path}, {"method": "GET", "path": path, "variant": "u"}])
         self.assertEqual(safe["body"], [])

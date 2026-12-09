@@ -1,16 +1,15 @@
 {
-  "name": "shop-api",
+  "name": "products-lecture7",
   "version": "1.0.0",
   "private": true,
-  "description": "Lecture 7: full CRUD over MySQL (Express + mysql2). The slides quote these files by line range.",
-  "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "test": "node --test test/api.test.js"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "mysql2": "^3.11.0"
+    "dotenv": "^16.4.7",
+    "express": "^4.22.3",
+    "mysql2": "^3.11.5"
   },
   "devDependencies": {
     "alasql": "^4.6.0"

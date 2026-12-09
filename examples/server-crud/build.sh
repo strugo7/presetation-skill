@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 S=../../shared
-if [ -d code/node_modules ]; then (cd code && npm test >/dev/null && echo "project tests: ok"); fi
+if [ -d code/node_modules ]; then (cd code && npm test >/dev/null && echo "project tests: ok"); node ../../tests/playground_parity.js code >/dev/null 2>&1 && node ../../tests/playground_parity.js rooms ../../tests/parity/rooms.json >/dev/null 2>&1 && echo "lab = real server: ok"; fi
 mkdir -p build
 python3 $S/validate_blueprint.py server-crud-he.blueprint.json
 python3 $S/render_html.py server-crud-he.blueprint.json build/html .

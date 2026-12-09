@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "rooms_lecture7",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "id",
+      "value": "REPLACE_WITH_INSERTED_ID"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - GET all",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/rooms",
+        "description": "200 OK",
+        "header": []
+      }
+    },
+    {
+      "name": "2 - POST create",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/rooms",
+        "description": "201 Created. Copy insertedId to the collection variable id.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Room demo\",\n  \"capacity\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3 - GET by id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/rooms/{{id}}",
+        "description": "200 OK",
+        "header": []
+      }
+    },
+    {
+      "name": "4 - GET filter",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/rooms?capacity=30",
+        "description": "200 OK, array",
+        "header": []
+      }
+    },
+    {
+      "name": "5 - PUT update",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/rooms/{{id}}",
+        "description": "200 OK",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Room demo\",\n  \"capacity\": 40\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6 - GET verify update",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/rooms/{{id}}",
+        "description": "200 OK, updated values",
+        "header": []
+      }
+    },
+    {
+      "name": "7 - DELETE test record",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/rooms/{{id}}",
+        "description": "204 No Content. Only use ID from step 2.",
+        "header": []
+      }
+    },
+    {
+      "name": "8 - GET deleted",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/rooms/{{id}}",
+        "description": "404 Not Found",
+        "header": []
+      }
+    },
+    {
+      "name": "9 - GET invalid ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/rooms/abc",
+        "description": "400 Bad Request",
+        "header": []
+      }
+    },
+    {
+      "name": "10 - POST invalid data",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/rooms",
+        "description": "400 Bad Request",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

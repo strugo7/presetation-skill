@@ -69,7 +69,7 @@ test('the placeholder keeps "5 OR 1=1" a value, not SQL', async () => {
 test('full lifecycle: POST -> GET -> PUT -> GET -> DELETE -> GET', async () => {
   const created = await call('POST', BASE, { name: 'Mouse', price: 95, category: 'office' });
   assert.equal(created.status, 201);
-  const { id } = await created.json();
+  const { insertedId: id } = await created.json();
   assert.ok(Number.isInteger(id));
 
   assert.equal((await (await call('GET', `${BASE}/${id}`)).json()).name, 'Mouse');

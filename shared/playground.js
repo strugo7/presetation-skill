@@ -29,10 +29,21 @@
     String(schema).replace(/(\w+)\s+DECIMAL\s*\(\s*\d+\s*,\s*(\d+)\s*\)/gi, (_, c, s) => { cols[c] = +s; return _; });
     return cols;
   }
+  // Run a MySQL schema/seed script on alasql: skips CREATE DATABASE / USE (one in-memory database), maps
+  // AUTO_INCREMENT, and turns "INSERT INTO t (cols) SELECT v1, v2 WHERE NOT EXISTS (q)" into a guarded VALUES insert.
+  function runScript(db, sql) {
+    String(sql || '').replace(/--[^\n]*/g, '').split(';').map(s => s.trim()).filter(Boolean).forEach(st => {
+      if (/^(CREATE\s+DATABASE|USE)\b/i.test(st)) return;
+      st = st.replace(/AUTO_INCREMENT/gi, 'AUTOINCREMENT').replace(/CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS/i, 'CREATE TABLE IF NOT EXISTS');
+      const m = /^INSERT\s+INTO\s+(\w+)\s*\(([^)]*)\)\s*SELECT\s+([\s\S]+?)\s+WHERE\s+NOT\s+EXISTS\s*\(([\s\S]+)\)$/i.exec(st);
+      if (m) { if (!db.exec(m[4]).length) db.exec('INSERT INTO ' + m[1] + ' (' + m[2] + ') VALUES (' + m[3] + ')'); return; }
+      db.exec(st);
+    });
+  }
   function createDb(alasql, schema, seed, trace) {
     const db = new alasql.Database();
-    db.exec(String(schema).replace(/AUTO_INCREMENT/gi, 'AUTOINCREMENT'));
-    if (seed) String(seed).split(';').map(s => s.trim()).filter(Boolean).forEach(s => db.exec(s));
+    runScript(db, schema);
+    runScript(db, seed);
     const dec = decimalColumns(schema);
     const fmt = rows => rows.map(r => {
       const o = Object.assign({}, r);
@@ -356,7 +367,7 @@
         else if (t.kind === 'controller') li = step('ctl', 'Controller', t.name + '(req, res)', t.file);
         else if (t.kind === 'model') li = step('model', 'Model', t.name + '(' + fmtArgs(t.args) + ')', t.file);
         else if (t.kind === 'sql') li = step('sql', 'MySQL', t.sql, 'params ' + JSON.stringify(t.params) + '  →  ' + (t.error ? 'ERROR ' + t.error : typeof t.result === 'string' ? t.result : JSON.stringify(t.result)));
-        else if (t.kind === 'log') li = step('err', t.level === 'error' ? 'console.error' : 'console.log', t.text);
+        else if (t.kind === 'log') li = step(t.level === 'error' ? 'err' : 'log', t.level === 'error' ? 'console.error' : 'console.log', t.text);
         else if (t.kind === 'error' || t.kind === 'warn' || t.kind === 'nomatch') li = step('err', '!', t.text);
         else if (t.kind === 'response') li = step(t.status >= 400 ? 'bad' : 'ok', 'Response', t.status + ' ' + (STATUS[t.status] || ''));
         if (li) { li.style.animationDelay = (i++ * 0.11) + 's'; trace.appendChild(li); }

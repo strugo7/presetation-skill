@@ -1,40 +1,48 @@
-# Server programming, lecture 7: completing CRUD against a database
+# Server programming, lecture 7: fetching data by parameter, and CRUD
 
-A Hebrew lecture deck based on lecture 7 by Dr. Orly Barzilai ("השלמת כל הפעולות מול בסיס נתונים"),
-rebuilt so that **the code on the slides is the code that runs**.
+A Hebrew lecture deck based on lecture 7 by Dr. Orly Barzilai, rebuilt so that **the code on the slides is
+the lecturer's own code, and it runs**.
 
 ```
-code/                      a working Express + mysql2 project: the single source of truth for every snippet
-  app.js, routes/, controllers/, models/, util/database.js, schema.sql, seed.sql
-  variants/product-unsafe.js   a deliberately unsafe Model (string concatenation) for the injection demo
-  test/api.test.js             node:test: the full CRUD lifecycle, status codes, validation, injection
-  test/fake-db.js              mysql2's db.execute contract on an in-memory SQL database (AlaSQL)
-server-crud-he.blueprint.json  21 slides: code walkthroughs, two live labs, quizzes, KFD arc
-build.sh                       tests → validate → HTML, PPTX, PDF into build/
+code/      products_lecture7: the lecturer's project (Express + mysql2 + dotenv), the source of every snippet
+           + test/api.test.js, test/fake-db.js, seed.sql   tests and demo rows (added; not the lecturer's)
+           + variants/product-unsafe.js                     a deliberately unsafe Model for the injection demo
+rooms/     rooms_lecture7: the lecturer's rooms exercise (lecture 4 → MySQL), used by the rooms lab slide
+server-crud-he.blueprint.json   22 slides: code walkthroughs, three live labs, quizzes, KFD arc
+build.sh                        tests → validate → HTML, PPTX, PDF into build/
 ```
+
+Both projects run exactly as the lecturer ships them: copy `.env.example` to `.env`, run `schema.sql`, then
+`npm install` and `node app.js`. Her `Postman.collection.json` files are included. The only change to her
+code: `code/util/database.js` had a database password written into the file. It now reads the `.env`
+values (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`), as her `.env.example` and her rooms project already do.
 
 ## How the code stays correct
-1. `cd code && npm install && npm test` runs the API tests on the in-memory database;
-   `TEST_DB=mysql DB_PASSWORD=… npm test` runs the same tests against a real MySQL/MariaDB.
-2. Slides point at the files (`"src": "code/controllers/products.js", "lines": "40-53"`); the validator
-   re-reads them and checks that every snippet parses, so a wrong line range or a broken edit fails the build.
-3. The playground slides run these same files in the browser. `node tests/playground_parity.js
-   examples/server-crud/code` sends 20 requests to the playground and to the real server and requires
-   identical status codes and bodies.
+1. `cd code && npm install && npm test` drives the whole product lifecycle over HTTP against her `app.js`
+   on an in-memory database. `TEST_DB=mysql DB_PASSWORD=… npm test` does the same on a real MySQL/MariaDB.
+2. Slides point at her files (`"src": "code/controllers/products.js", "lines": "15-27"`). The validator
+   re-reads them and checks that every snippet parses, so an edit in her code that moves lines fails the
+   build instead of showing the wrong lines.
+3. The lab slides run these same files in the browser. `node tests/playground_parity.js examples/server-crud/code`
+   (and `… examples/server-crud/rooms tests/parity/rooms.json`) send the same requests to the lab and to the
+   real server and require identical status codes and bodies. Both projects pass, on the in-memory database
+   and on MySQL.
 
-## Issues found in the original slides, and what the deck does instead
-| Slide | Original | Here |
+To update after the lecturer changes her code: replace the files in `code/` or `rooms/`, run `bash build.sh`.
+If a line range no longer fits, the validator names the slide.
+
+## Issues in the original PDF slides (the lecturer's code examples are correct)
+| Slide | In the PDF | In the deck |
 |---|---|---|
-| 4 | `name VARCHAR(,LLUN TON (100` (RTL-flipped) | `name VARCHAR(100) NOT NULL` from `schema.sql` |
-| 10 | `getById(id)}`: braces flipped | loaded from `models/product.js` |
+| 4 | `name VARCHAR(,LLUN TON (100` (text flipped right-to-left) | `schema.sql`, loaded from the project |
+| 10, 16 | `getById(id)}`, `()Product.getAll`, `('/')router.get`: flipped | loaded from her files |
 | 11 | injection example `', + id` (does not parse) | a parsing before/after pair, demonstrated live with `category` |
-| 16 | `()Product.getAll`, `('/')router.get` | loaded from the project files |
-| 23 | `localhost:2/stcudorp/ipa/3000` and a flipped JSON body | presets in the playground (`PUT /api/products/5` + valid JSON) |
+| 23 | `localhost:2/stcudorp/ipa/3000` and a flipped JSON body | lab presets taken from her Postman collection |
 | 25, 28, 30 | `router. delete:/')id'`, `2api/products//`, `express;()` | loaded from `routes/products.js` / `app.js` |
 | 26 | "undefind" | — |
-| 33 | `insertedId` | `insertId` (the real mysql2 field), called out on the slide |
-| PUT validation | checks only for `undefined` (so `price: "1"` passes) | type and range checks, tested (`400`) |
-| `req.query.category` | not checked (`?category=a&category=b` gives an array) | `400` for a non-string, tested |
-| prices | not mentioned | mysql2 returns `DECIMAL` as a string (`"12.50"`); the fake database does the same |
+| 33 | `insertedId` next to the mysql2 result | explained: mysql2 returns `insertId`; her API sends it as `insertedId` |
+
+Also on a slide: mysql2 returns `DECIMAL` as a string (`"12.50"`), as her README notes. The in-memory
+database does the same, so the lab shows what the real server sends.
 
 The lecturer's contact details are intentionally not on the slides; the deck credits the lecture as its source.
