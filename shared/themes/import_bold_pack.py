@@ -54,7 +54,7 @@ OVERRIDES = {
     "neo-grid-bold": {"accent": "0A0A0A", "accent2": "E6FF3D"},
     "studio": {"accent": "F5D200", "accent2": "F5D200"},
     "editorial-forest": {"dark": "2E4A2A", "accent": "2E4A2A", "accent2": "E89CB1"},
-    "emerald-editorial": {"bg": "F4EFE3", "dark": "0F1A5C", "accent": "0F1A5C", "accent2": "3CD896"},
+    "emerald-editorial": {"bg": "F4EFE3", "bgAlt": "E9E2D0", "dark": "0F1A5C", "accent": "0F1A5C", "accent2": "3CD896"},
     "grove": {"bg": "E8E4D6", "bgAlt": "DEDAD0", "ink": "192B1B", "dark": "192B1B"},
     "mat": {"bg": "EDE6D0", "bgAlt": "E4DAC4", "ink": "1E2820", "dark": "232E26"},
     "signal": {"bg": "F0ECE3", "bgAlt": "E6E0D4", "ink": "1C2644", "dark": "1C2644"},
