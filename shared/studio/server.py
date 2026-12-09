@@ -653,8 +653,17 @@ def make_server(studio, port=8765):
 
 
 def main(argv):
-    args = [a for a in argv if not a.startswith("--")]
-    flags = {a[2:].split("=", 1)[0]: (a.split("=", 1)[1] if "=" in a else True) for a in argv if a.startswith("--")}
+    args, flags, it = [], {}, iter(argv)
+    for a in it:
+        if not a.startswith("--"):
+            args.append(a)
+        elif "=" in a:
+            k, v = a[2:].split("=", 1)
+            flags[k] = v
+        elif a[2:] in ("workspace", "port"):   # also accept "--workspace DIR" / "--port 8765"
+            flags[a[2:]] = next(it, True)
+        else:
+            flags[a[2:]] = True
     if flags.get("help"):
         print(__doc__)
         return 0
