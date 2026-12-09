@@ -8,8 +8,10 @@
 <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
+<div id="viewEditor" class="view" hidden>
 <header class="top">
-  <div class="brand"><span class="logo">◆</span> Presentation Studio</div>
+  <a class="brand" href="#/"><span class="logo">◆</span> Presentation Studio</a>
+  <a class="back" id="backToProject" href="#/">→ לפרויקט</a>
   <div class="deckname" id="deckname">…</div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="slide" aria-selected="true">שקף</button>
@@ -112,7 +114,72 @@
     </details>
   </aside>
 </main>
+</div>
+
+<!-- ============ home ============ -->
+<div id="viewHome" class="view" hidden>
+  <header class="top">
+    <a class="brand" href="#/"><span class="logo">◆</span> Presentation Studio</a>
+    <div class="spacer"></div>
+    <span class="agentBadge" id="agentBadge"></span>
+  </header>
+  <main class="home">
+    <h1>המצגות שלי</h1>
+    <p class="muted" id="wsPath"></p>
+    <div class="cards" id="projectCards">
+      <a class="card new" href="#/new"><span class="plus">+</span><b>מצגת חדשה</b><span class="muted">נושא, קבצים ושיחת תכנון עם Claude</span></a>
+    </div>
+  </main>
+</div>
+
+<!-- ============ start ============ -->
+<div id="viewStart" class="view" hidden>
+  <header class="top">
+    <a class="brand" href="#/"><span class="logo">◆</span> Presentation Studio</a>
+    <div class="deckname" id="startTitle">מצגת חדשה</div>
+    <div class="spacer"></div>
+    <span class="agentBadge" id="agentBadge2"></span>
+    <a class="btn ghost" id="toEditor" hidden>פתח בעורך ←</a>
+  </header>
+  <ol class="pipeline" id="pipeline" aria-label="שלבי הבנייה"></ol>
+  <main class="start">
+    <section class="brief">
+      <label>שם המצגת<input id="sTitle" type="text" dir="auto" placeholder="למשל: למידה מרווחת בהדרכה"></label>
+      <label>על מה המצגת?<textarea id="sTopic" rows="4" dir="auto" placeholder="מה הנושא, מה המסר, ולמה עכשיו? אפשר בכמה מילים — Claude ישאל את השאר."></textarea></label>
+      <div class="chipRow"><span class="lbl">קהל</span><div class="chips" data-field="audience" data-single></div></div>
+      <div class="chipRow"><span class="lbl">משך</span><div class="chips" data-field="duration" data-single></div></div>
+      <div class="chipRow"><span class="lbl">פורמטים</span><div class="chips" data-field="formats"></div></div>
+      <div class="chipRow"><span class="lbl">שפה</span><div class="chips" data-field="language" data-single></div></div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="העלאת קבצים">
+        <input type="file" id="fileInput" multiple hidden>
+        <b>גררו לכאן קבצים</b> או <u>בחרו מהמחשב</u>
+        <span class="muted small">PDF, Word, PowerPoint, Excel/CSV, תמונות, טקסט — עד 50MB לקובץ</span>
+      </div>
+      <ul class="files" id="files"></ul>
+      <button class="btn big" id="startPlan">התחל לתכנן עם Claude</button>
+    </section>
+    <section class="chatCol">
+      <div class="noAgent" id="noAgent" hidden></div>
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="empty" id="chatEmpty">כאן תתנהל שיחת התכנון: Claude ישאל שאלה אחת בכל פעם עד שהמסר, הקהל והבקשה חדים — ואז יכתוב תקציר (brief).</div>
+      </div>
+      <div class="briefCard" id="briefCard" hidden></div>
+      <form class="composer" id="composer">
+        <textarea id="chatInput" rows="2" dir="auto" placeholder="כתבו תשובה ל־Claude…"></textarea>
+        <div class="composerBtns">
+          <button class="btn" id="send" type="submit">שלח</button>
+          <button class="btn ghost" id="stop" type="button" hidden>עצור</button>
+        </div>
+      </form>
+      <div class="buildBar">
+        <button class="btn big" id="build">בנה את המצגת</button>
+        <span class="muted small" id="buildHint">בונה מה־brief והקבצים: מבנה → עיצוב וטקסט → תנועה → קבצים</span>
+      </div>
+    </section>
+  </main>
+</div>
 
 <script src="/static/app.js"></script>
+<script src="/static/start.js"></script>
 </body>
 </html>

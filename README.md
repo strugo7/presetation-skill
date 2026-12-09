@@ -54,10 +54,11 @@ From a terminal instead: `claude plugin marketplace add strugo7/presentation-stu
 ## Use
 - `/new-deck <what you want + point me at the source files>` — runs the whole pipeline.
 - `/grill-me <your rough topic>` — just sharpen the idea first.
-- `/studio [blueprint.json]` — open **Presentation Studio**, a local web editor: edit each slide's text and
-  speaker notes, pick a theme / fonts / colours, and watch the real HTML build update live
-  (`python3 shared/studio/server.py blueprint.json`, standard library only; see
-  `skills/presentation-studio/references/studio.md`).
+- `/studio [blueprint.json]` — open **Presentation Studio**, a local web app: start from a topic and your
+  files, plan in a chat with Claude (grill-me), build, then edit each slide's text and speaker notes and
+  pick a theme / fonts / colours while the real HTML build updates live. Claude runs through your own
+  Claude Code login (`claude` CLI, headless) with this plugin's skills — no API key
+  (`python3 shared/studio/server.py`, standard library only; see `skills/presentation-studio/references/studio.md`).
 - Or say it in words. The **presentation-studio** skill orchestrates; it calls the agents and builders.
 
 ### Examples
@@ -154,8 +155,8 @@ order, and lay out right-to-left.
 ## The pieces
 - `skills/presentation-studio` — the conductor (`references/source-intake.md`,
   `references/format-capabilities.md`).
-- `shared/studio/` — Presentation Studio: `server.py` (local server over the blueprint + live preview) and
-  `web/` (the editor UI).
+- `shared/studio/` — Presentation Studio: `server.py` (local server, editor + live preview), `projects.py`
+  (workspace, uploads), `agent.py` (runs the skills via the `claude` CLI, streams events) and `web/` (the UI).
 - `skills/grill-me` — Socratic topic sharpening → `brief.json` (`references/brief-and-audience.md`).
 - `agents/presentation-engineer` + `skills/presentation-engineer` — structure, pedagogy, evidence
   (`know-feel-do.md`, `structure-frameworks.md`, `deck-playbooks.md`, `pedagogy.md`, `charts-and-diagrams.md`,

@@ -189,7 +189,7 @@ class StudioServer(TmpDirMixin, unittest.TestCase):
 
     @unittest.skipUnless(node_playwright_available(), "node + playwright not installed")
     def test_editor_in_browser(self):
-        p = subprocess.run(["node", os.path.join(ROOT, "tests", "js", "studio_check.js"), self.base + "/"],
+        p = subprocess.run(["node", os.path.join(ROOT, "tests", "js", "studio_check.js"), self.base + "/#/p/deck/edit"],
                            capture_output=True, text=True, timeout=180)
         r = json.loads(p.stdout.strip().splitlines()[-1])
         self.assertEqual(r["errors"], [])

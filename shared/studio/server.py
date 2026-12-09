@@ -1,20 +1,29 @@
 # -*- coding: utf-8 -*-
-"""Presentation Studio — a local web editor over a deck's blueprint.json.
+"""Presentation Studio — a local web shell over the plugin's skills.
 
-The studio is a shell: it edits blueprint.json and previews it with the same renderer the skills use
-(render_html.py). It never re-implements a skill. Standard library only; binds 127.0.0.1.
+Start screen (topic, uploads, a planning chat with Claude, build) and an editor (slide text, notes,
+design) over each project's blueprint.json. Planning and building run the plugin's own skills through
+the `claude` CLI (agent.py); editing is deterministic (blueprint_lib + render_html.py). Standard
+library only; binds 127.0.0.1.
 
-    python3 shared/studio/server.py path/to/blueprint.json [assets_dir] [--port=8765] [--no-browser]
+    python3 shared/studio/server.py [blueprint.json [assets_dir]] [--workspace=DIR] [--port=8765] [--no-browser]
 
-API (JSON):
-  GET  /api/deck              blueprint (as written on disk), version, validation, preview state
-  PUT  /api/deck              {blueprint, baseVersion} -> validate, write atomically, re-render
-  GET  /api/preview           {version, previewVersion, previewUrl, rendering, error}
-  GET  /api/options           design systems, pairings, fonts, backgrounds, layouts, themes
-  POST /api/themes            {theme, scope: "user"|"deck"} -> save a user theme (checked first)
-  GET  /preview/<n>/...       the rendered deck n;  /preview/latest/ redirects to the newest
-  GET  /fonts.css             @font-face rules for every shipped family (font pickers)
-Mutating requests must carry the header X-Studio: 1 (blocks cross-site form posts).
+With a blueprint, it opens straight into the editor for that file (project id "deck"); without, the
+home screen of the workspace (~/PresentationStudio or $PRESENTATION_STUDIO_HOME).
+
+API (JSON; mutating requests need the header X-Studio: 1):
+  GET  /api/agent                          is Claude Code installed
+  GET  /api/projects | POST /api/projects  list / create (title, topic, audience, duration, formats, language)
+  GET|PATCH /api/projects/<id>             meta + status (sources, brief, blueprint, build) + agent state
+  POST /api/projects/<id>/sources          raw file body, X-Filename header | DELETE .../sources/<name>
+  POST /api/projects/<id>/chat {text}      one grill-me turn (202; 409 while busy; 503 without claude)
+  POST /api/projects/<id>/build {formats}  run the pipeline | POST .../stop
+  GET  /api/projects/<id>/events?since=N   Server-Sent Events: start user delta text tool done error ready
+  GET  /api/projects/<id>/chat             transcript
+  GET|PUT /api/projects/<id>/deck          blueprint {blueprint, baseVersion} -> 200 / 409 / 422, re-render
+  GET  /api/projects/<id>/preview[?wait=1] | /options | POST .../themes
+  /preview/<id>/<n>/index.html  rendered deck;  /fonts.css  font pickers
+  /api/deck, /api/preview, /api/options, /api/themes = the same for project "deck".
 """
 import hashlib
 import json
@@ -28,7 +37,6 @@ import threading
 import time
 import urllib.parse
 import webbrowser
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +44,9 @@ SHARED = os.path.dirname(HERE)
 WEB = os.path.join(HERE, "web")
 sys.path.insert(0, SHARED)
 import blueprint_lib as bl  # noqa: E402
+sys.path.insert(0, HERE)
+import agent  # noqa: E402
+import projects  # noqa: E402
 import backgrounds  # noqa: E402
 
 RENDER = os.path.join(SHARED, "render_html.py")
@@ -54,11 +65,12 @@ def file_version(path):
 class Deck:
     """One blueprint on disk + a background renderer that keeps the newest preview."""
 
-    def __init__(self, path, assets_dir=None, preview_root=None):
+    def __init__(self, path, assets_dir=None, preview_root=None, url_prefix="/preview/deck/"):
         self.path = os.path.abspath(path)
         self.dir = os.path.dirname(self.path)
         self.assets = os.path.abspath(assets_dir) if assets_dir else self.dir
         self.preview_root = preview_root or tempfile.mkdtemp(prefix="studio-preview-")
+        self.url_prefix = url_prefix
         self.lock = threading.Lock()
         self.cond = threading.Condition()
         self.seq = 0               # render requests
@@ -142,8 +154,15 @@ class Deck:
         with self.cond:
             n = self.done if self.done_version else 0
             return {"version": file_version(self.path), "previewVersion": self.done_version,
-                    "previewUrl": "/preview/%d/index.html" % n if n else None,
+                    "previewUrl": "%s%d/index.html" % (self.url_prefix, n) if n else None,
                     "rendering": self.rendering or self.seq != self.done, "error": self.error}
+
+    def refresh(self):
+        """Re-render if the file changed outside the studio (e.g. Claude rewrote it)."""
+        with self.cond:
+            stale = not self.rendering and self.seq == self.done and file_version(self.path) != self.done_version
+        if stale and os.path.isfile(self.path):
+            self.request_render()
 
     def wait_rendered(self, timeout=30):
         end = time.time() + timeout
@@ -158,7 +177,7 @@ class Deck:
             self.cond.notify_all()
 
 
-def options(deck):
+def options(base_dir):
     cat = bl.font_catalog()
     systems = []
     for sid in list(bl.SYSTEM_TOKENS) + list(bl.SYSTEM_ALIASES):
@@ -166,7 +185,7 @@ def options(deck):
         systems.append({"id": sid, "base": base, "alias": sid in bl.SYSTEM_ALIASES,
                         "palette": bl.palette({"system": sid}), "pairing": bl.SYSTEM_FONT_PAIRING.get(sid, "clear"),
                         "tokens": {k: v for k, v in tok.items() if k != "palette"}})
-    themes = sorted(bl.list_themes(deck.dir).values(), key=lambda t: (t.get("origin") != "user", t["name"].lower()))
+    themes = sorted(bl.list_themes(base_dir).values(), key=lambda t: (t.get("origin") != "user", t["name"].lower()))
     return {
         "systems": systems,
         "pairings": [dict(v, id=k) for k, v in cat["pairings"].items()],
@@ -200,9 +219,59 @@ def safe_join(root, rel):
     return p if p == root or p.startswith(root + os.sep) else None
 
 
+class Studio:
+    """Workspace + one lazily-created Deck (editor/preview) and Runner (Claude) per project."""
+
+    def __init__(self, workspace, preview_root=None):
+        self.ws = workspace
+        self.preview_root = preview_root or tempfile.mkdtemp(prefix="studio-preview-")
+        self.decks = {}
+        self.runners = {}
+        self.lock = threading.Lock()
+        self.closing = False
+        self.temp_dirs = []
+
+    def project(self, pid):
+        return self.ws.get(pid)
+
+    def deck(self, proj, create=True):
+        with self.lock:
+            d = self.decks.get(proj.id)
+            if d is None and create and os.path.isfile(proj.blueprint):
+                d = self.decks[proj.id] = Deck(proj.blueprint, proj.assets, os.path.join(self.preview_root, proj.id),
+                                               url_prefix="/preview/%s/" % proj.id)
+        if d:
+            d.refresh()
+        return d
+
+    def runner(self, proj):
+        with self.lock:
+            if proj.id not in self.runners:
+                self.runners[proj.id] = agent.Runner(proj)
+            return self.runners[proj.id]
+
+    def close(self):
+        self.closing = True
+        for r in list(self.runners.values()):
+            r.stop()
+        for d in list(self.decks.values()):
+            d.stop()
+        for d in [self.preview_root] + self.temp_dirs:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def project_payload(studio, proj):
+    r = studio.runner(proj)
+    return dict(proj.meta(), id=proj.id, dir=proj.dir, external=proj.external, status=proj.status(),
+                agent=r.state())
+
+
+EDITOR_ALIASES = ("deck", "preview", "options", "themes")   # phase-1 URLs -> the external "deck" project
+
+
 class Handler(BaseHTTPRequestHandler):
-    deck = None
-    server_version = "PresentationStudio/1"
+    studio = None
+    server_version = "PresentationStudio/2"
 
     def log_message(self, fmt, *args):
         if os.environ.get("STUDIO_LOG"):
@@ -241,7 +310,10 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         if n > MAX_BODY:
             raise ValueError("request too large")
-        return json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        data = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
+        if not isinstance(data, dict):
+            raise ValueError("expected a JSON object")
+        return data
 
     def guard(self, mutating=False):
         if not self._host_ok():
@@ -252,29 +324,32 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    # ---- routes -------------------------------------------------------------------------------
+    def route(self):
+        """-> (url, path parts, project or None). /api/projects/<id>/x... and phase-1 aliases /api/x."""
+        url = urllib.parse.urlparse(self.path)
+        parts = [urllib.parse.unquote(x) for x in url.path.split("/") if x]
+        proj = None
+        if parts[:2] == ["api", "projects"] and len(parts) >= 3:
+            proj = self.studio.project(parts[2])
+            parts = ["api", "projects", parts[2]] + parts[3:]
+        elif len(parts) == 2 and parts[0] == "api" and parts[1] in EDITOR_ALIASES:
+            proj = self.studio.project("deck")
+            parts = ["api", "projects", "deck", parts[1]]
+        return url, parts, proj
+
+    def no_project(self):
+        return self.send_json(404, {"error": "no such project"})
+
+    # ---- GET ----------------------------------------------------------------------------------
     def do_GET(self):
         if not self.guard():
             return
-        url = urllib.parse.urlparse(self.path)
+        url, parts, proj = self.route()
         p = urllib.parse.unquote(url.path)
-        d = self.deck
         if p in ("/", "/index.html"):
             return self.send_file(os.path.join(WEB, "index.html"))
         if p.startswith("/static/"):
             return self.send_file(safe_join(WEB, p[len("/static/"):]))
-        if p == "/api/deck":
-            bp, version = d.read()
-            errors, warnings = d.check(bp)
-            return self.send_json(200, {"path": d.path, "name": os.path.basename(d.path), "blueprint": bp,
-                                        "version": version, "errors": errors, "warnings": warnings,
-                                        "preview": d.preview_state()})
-        if p == "/api/preview":
-            q = urllib.parse.parse_qs(url.query)
-            st = d.wait_rendered(10) if q.get("wait") else d.preview_state()
-            return self.send_json(200, st)
-        if p == "/api/options":
-            return self.send_json(200, options(d))
         if p == "/fonts.css":
             body = fonts_css().encode("utf-8")
             self.send_response(200)
@@ -285,44 +360,192 @@ class Handler(BaseHTTPRequestHandler):
         if p.startswith("/fontfiles/"):
             return self.send_file(safe_join(os.path.join(SHARED, "fonts"), p[len("/fontfiles/"):]), cache=True)
         if p.startswith("/preview/"):
-            rest = p[len("/preview/"):]
-            if rest.split("/")[0] == "latest":
-                st = d.preview_state()
-                self.send_response(302)
-                self.send_header("Location", st["previewUrl"] or "/")
-                self.end_headers()
-                return
-            return self.send_file(safe_join(d.preview_root, rest))
+            return self.get_preview(parts[1:])
+        if p == "/api/agent":
+            return self.send_json(200, agent.claude_status(refresh="refresh" in url.query))
+        if p == "/api/projects":
+            return self.send_json(200, {"projects": self.studio.ws.list(), "workspace": self.studio.ws.root})
+        if parts[:2] != ["api", "projects"]:
+            return self.send_json(404, {"error": "not found"})
+        if not proj:
+            return self.no_project()
+        sub = parts[3:]
+        q = urllib.parse.parse_qs(url.query)
+        if not sub:
+            return self.send_json(200, project_payload(self.studio, proj))
+        if sub == ["chat"]:
+            return self.send_json(200, {"messages": proj.chat()})
+        if sub == ["events"]:
+            return self.stream_events(proj, q)
+        if sub == ["options"]:
+            return self.send_json(200, options(proj.dir))
+        d = self.studio.deck(proj)
+        if sub in (["deck"], ["preview"]) and not d:
+            return self.send_json(404, {"error": "this project has no blueprint.json yet"})
+        if sub == ["deck"]:
+            bp, version = d.read()
+            errors, warnings = d.check(bp)
+            return self.send_json(200, {"path": d.path, "name": os.path.basename(d.path), "blueprint": bp,
+                                        "version": version, "errors": errors, "warnings": warnings,
+                                        "preview": d.preview_state(), "project": proj.id})
+        if sub == ["preview"]:
+            return self.send_json(200, d.wait_rendered(10) if q.get("wait") else d.preview_state())
         return self.send_json(404, {"error": "not found"})
 
+    def get_preview(self, rest):
+        proj = self.studio.project(rest[0]) if rest else None
+        d = self.studio.deck(proj) if proj else None
+        if not d:
+            return self.send_json(404, {"error": "not found"})
+        if rest[1:2] == ["latest"]:
+            st = d.preview_state()
+            self.send_response(302)
+            self.send_header("Location", st["previewUrl"] or "/")
+            self.end_headers()
+            return
+        return self.send_file(safe_join(d.preview_root, "/".join(rest[1:])))
+
+    def stream_events(self, proj, q):
+        r = self.studio.runner(proj)
+        try:
+            since = int(self.headers.get("Last-Event-ID") or (q.get("since") or ["0"])[0])
+        except ValueError:
+            since = 0
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        try:
+            self.wfile.write(b"retry: 1500\n\n")
+            self.wfile.flush()
+            while not self.studio.closing:
+                evs = r.since(since, timeout=15)
+                if not evs:
+                    self.wfile.write(b": keep-alive\n\n")
+                for ev in evs:
+                    since = ev["seq"]
+                    self.wfile.write(("id: %d\ndata: %s\n\n" % (ev["seq"], json.dumps(ev, ensure_ascii=False))).encode("utf-8"))
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    # ---- PUT / PATCH / DELETE -----------------------------------------------------------------
     def do_PUT(self):
         if not self.guard(mutating=True):
             return
-        if urllib.parse.urlparse(self.path).path != "/api/deck":
+        _, parts, proj = self.route()
+        if parts[3:] != ["deck"]:
             return self.send_json(404, {"error": "not found"})
+        if not proj:
+            return self.no_project()
+        d = self.studio.deck(proj)
+        if not d:
+            return self.send_json(404, {"error": "this project has no blueprint.json yet"})
         try:
             body = self.read_json()
         except ValueError as e:
             return self.send_json(400, {"error": str(e)})
-        status, payload = self.deck.save(body.get("blueprint"), body.get("baseVersion"))
+        status, payload = d.save(body.get("blueprint"), body.get("baseVersion"))
         return self.send_json(status, payload)
 
+    def do_PATCH(self):
+        if not self.guard(mutating=True):
+            return
+        _, parts, proj = self.route()
+        if len(parts) != 3 or parts[:2] != ["api", "projects"]:
+            return self.send_json(404, {"error": "not found"})
+        if not proj:
+            return self.no_project()
+        try:
+            body = self.read_json()
+        except ValueError as e:
+            return self.send_json(400, {"error": str(e)})
+        proj.update(**{k: body[k] for k in projects.META_FIELDS if k in body})
+        return self.send_json(200, project_payload(self.studio, proj))
+
+    def do_DELETE(self):
+        if not self.guard(mutating=True):
+            return
+        _, parts, proj = self.route()
+        if len(parts) != 5 or parts[3] != "sources":
+            return self.send_json(404, {"error": "not found"})
+        if not proj:
+            return self.no_project()
+        if not proj.delete_source(parts[4]):
+            return self.send_json(404, {"error": "no such file"})
+        return self.send_json(200, {"sources": proj.sources()})
+
+    # ---- POST ---------------------------------------------------------------------------------
     def do_POST(self):
         if not self.guard(mutating=True):
             return
-        if urllib.parse.urlparse(self.path).path != "/api/themes":
+        _, parts, proj = self.route()
+        if parts == ["api", "projects"]:
+            try:
+                body = self.read_json()
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
+            proj = self.studio.ws.create(**{k: body.get(k) for k in projects.META_FIELDS})
+            return self.send_json(201, project_payload(self.studio, proj))
+        if parts[:2] != ["api", "projects"] or len(parts) != 4:
             return self.send_json(404, {"error": "not found"})
+        if not proj:
+            return self.no_project()
+        action = parts[3]
+        if action == "sources":
+            return self.post_source(proj)
         try:
             body = self.read_json()
         except ValueError as e:
             return self.send_json(400, {"error": str(e)})
+        if action == "themes":
+            return self.post_theme(proj, body)
+        r = self.studio.runner(proj)
+        if action == "stop":
+            return self.send_json(200, {"stopped": r.stop()})
+        if action not in ("chat", "build"):
+            return self.send_json(404, {"error": "not found"})
+        try:
+            if action == "chat":
+                text = str(body.get("text") or "").strip()
+                if not text and proj.meta().get("sessionId"):
+                    return self.send_json(400, {"error": "empty message"})
+                ev = r.chat(text[:20000])
+            else:
+                if body.get("formats"):
+                    proj.update(formats=[f for f in body["formats"] if f in ("html", "pptx", "pdf")])
+                ev = r.build()
+        except agent.Busy as e:
+            return self.send_json(409, {"error": str(e)})
+        except FileNotFoundError as e:
+            return self.send_json(503, {"error": str(e), "hint": agent.INSTALL_HINT})
+        return self.send_json(202, {"started": ev, "agent": r.state()})
+
+    def post_source(self, proj):
+        name = urllib.parse.unquote(self.headers.get("X-Filename") or "")
+        try:
+            n = int(self.headers.get("Content-Length") or -1)
+        except ValueError:
+            n = -1
+        if n < 0:
+            return self.send_json(411, {"error": "Content-Length required"})
+        if n > projects.MAX_UPLOAD:
+            self.close_connection = True
+            return self.send_json(413, {"error": "file too large (max %d MB)" % (projects.MAX_UPLOAD // 2 ** 20)})
+        try:
+            saved = proj.save_source(name, self.rfile, n)
+        except (OverflowError, ValueError, OSError) as e:
+            return self.send_json(400, {"error": str(e)})
+        return self.send_json(201, {"saved": saved, "sources": proj.sources()})
+
+    def post_theme(self, proj, body):
         th = body.get("theme")
         errors, warnings = bl.theme_errors(th)
         if errors:
             return self.send_json(422, {"errors": errors, "warnings": warnings})
         for k in ("origin", "file", "swatches", "source"):
             th.pop(k, None)
-        d = os.path.join(self.deck.dir, "themes") if body.get("scope") == "deck" else bl.USER_THEME_DIR
+        d = os.path.join(proj.dir, "themes") if body.get("scope") == "deck" else bl.USER_THEME_DIR
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, th["id"] + ".json")
         if os.path.exists(path) and not body.get("overwrite"):
@@ -340,28 +563,47 @@ class StudioServer(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def make_server(deck, port=8765):
-    handler = type("StudioHandler", (Handler,), {"deck": deck})
-    return StudioServer(("127.0.0.1", port), handler)
+def make_server(studio, port=8765):
+    """studio: a Studio, or (phase-1 form) a Deck, which becomes the external project "deck"."""
+    if isinstance(studio, Deck):
+        deck = studio
+        ws = projects.Workspace(tempfile.mkdtemp(prefix="studio-ws-"))
+        proj = ws.register_external(deck.path, deck.assets)
+        studio = Studio(ws)
+        studio.temp_dirs.append(ws.root)
+        deck.url_prefix = "/preview/deck/"
+        studio.decks[proj.id] = deck
+    handler = type("StudioHandler", (Handler,), {"studio": studio})
+    srv = StudioServer(("127.0.0.1", port), handler)
+    srv.studio = studio
+    return srv
 
 
 def main(argv):
     args = [a for a in argv if not a.startswith("--")]
     flags = {a[2:].split("=", 1)[0]: (a.split("=", 1)[1] if "=" in a else True) for a in argv if a.startswith("--")}
-    if not args:
+    if flags.get("help"):
         print(__doc__)
-        return 2
-    if not os.path.isfile(args[0]):
-        print("no such blueprint:", args[0])
-        return 2
-    deck = Deck(args[0], args[1] if len(args) > 1 else None)
+        return 0
+    ws = projects.Workspace(flags.get("workspace") if isinstance(flags.get("workspace"), str) else None)
+    studio = Studio(ws)
+    route = ""
+    if args:
+        if not os.path.isfile(args[0]):
+            print("no such blueprint:", args[0])
+            return 2
+        proj = ws.register_external(args[0], args[1] if len(args) > 1 else None)
+        studio.deck(proj)
+        route = "#/p/deck/edit"
     port = int(flags.get("port", 8765))
     try:
-        srv = make_server(deck, port)
+        srv = make_server(studio, port)
     except OSError:
-        srv = make_server(deck, 0)   # port busy: take any free one
-    url = "http://127.0.0.1:%d/" % srv.server_address[1]
-    print("Presentation Studio:", url, "| editing", deck.path, "| Ctrl+C to stop", flush=True)
+        srv = make_server(studio, 0)   # port busy: take any free one
+    url = "http://127.0.0.1:%d/%s" % (srv.server_address[1], route)
+    print("Presentation Studio:", url, "| workspace", ws.root, "| Ctrl+C to stop", flush=True)
+    if not agent.claude_status()["available"]:
+        print("note: Claude Code (claude) not found — planning/building is off; the editor works.", flush=True)
     if not flags.get("no-browser"):
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
@@ -369,9 +611,8 @@ def main(argv):
     except KeyboardInterrupt:
         pass
     finally:
-        deck.stop()
+        studio.close()
         srv.server_close()
-        shutil.rmtree(deck.preview_root, ignore_errors=True)
     return 0
 
 

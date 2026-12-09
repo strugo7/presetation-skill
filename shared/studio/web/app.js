@@ -21,7 +21,7 @@ const PAL_HE = { bg: 'רקע', bgAlt: 'רקע משני', ink: 'טקסט', mute: 
 const DARK_ROLES = ['cover', 'stakes', 'close', 'quote', 'divider'];
 
 const S = { bp: null, version: null, opt: null, cur: 0, undo: [], redo: [], lastKey: null, lastAt: 0,
-  timer: null, saving: false, again: false, shown: null, front: 0, tab: 'slide', filter: 'all' };
+  timer: null, saving: false, again: false, shown: null, front: 0, tab: 'slide', filter: 'all', base: '/api/projects/deck', pid: null };
 
 /* ---------------- server ---------------- */
 async function api(method, path, body) {
@@ -33,8 +33,15 @@ async function api(method, path, body) {
 function status(text, cls) { const s = $('status'); s.textContent = text; s.className = 'status ' + (cls || ''); }
 function banner(text, warn) { const b = $('banner'); b.hidden = !text; b.textContent = text || ''; b.className = 'banner' + (warn ? ' warn' : ''); }
 
-async function boot() {
-  const [d, o] = await Promise.all([api('GET', '/api/deck'), api('GET', '/api/options')]);
+async function boot(pid) {
+  if (S.timer) { clearTimeout(S.timer); await save(); }          // flush the previous project's edit
+  Object.assign(S, { pid, base: '/api/projects/' + encodeURIComponent(pid), bp: null, version: null, cur: 0, undo: [], redo: [],
+    lastKey: null, shown: null, front: 0 });
+  for (const f of frames()) { f.removeAttribute('src'); f.onload = null; }
+  $('f0').hidden = false; $('f1').hidden = true; banner(''); status('טוען…');
+  $('backToProject').href = '#/p/' + encodeURIComponent(pid);
+  const [d, o] = await Promise.all([api('GET', S.base + '/deck'), api('GET', S.base + '/options')]);
+  if (d.status !== 200) { status('אין מצגת', 'err'); banner(d.data.error || 'לפרויקט הזה עוד אין blueprint.json — בנו אותו ממסך הפתיחה.'); return; }
   S.opt = o.data; S.bp = d.data.blueprint; S.version = d.data.version;
   $('deckname').textContent = (S.bp.meta && S.bp.meta.title) || d.data.name;
   $('deckname').title = d.data.path;
@@ -50,7 +57,7 @@ async function save() {
   S.timer = null;
   if (S.saving) { S.again = true; return; }
   S.saving = true;
-  const r = await api('PUT', '/api/deck', { blueprint: S.bp, baseVersion: S.version });
+  const r = await api('PUT', S.base + '/deck', { blueprint: S.bp, baseVersion: S.version });
   S.saving = false;
   if (r.status === 200) {
     S.version = r.data.version; banner(''); status('נשמר ✓', 'ok');
@@ -74,7 +81,7 @@ async function waitPreview() {
   if (waiting) return; waiting = true; $('rendering').hidden = false;
   try {
     for (let i = 0; i < 40; i++) {
-      const r = await api('GET', '/api/preview?wait=1');
+      const r = await api('GET', S.base + '/preview?wait=1');
       if (r.data.error) { banner('שגיאת רינדור: ' + r.data.error); break; }
       if (!r.data.rendering && r.data.previewVersion === S.version) { showPreview(r.data); break; }
       if (!r.data.rendering && r.data.version !== S.version && !S.saving && !S.timer) break;
@@ -96,6 +103,7 @@ function showPreview(st) {
 }
 function frameDeck() { try { return frames()[S.front].contentWindow.deck; } catch (e) { return null; } }
 setInterval(() => {   // follow navigation inside the preview
+  if ($('viewEditor').hidden || !S.bp) return;
   const d = frameDeck(); if (!d || S.tab !== 'slide') return;
   const i = d.state().idx;
   if (i !== S.cur && i < S.bp.slides.length && !document.activeElement.matches('input,textarea,select')) select(i, true);
@@ -148,6 +156,7 @@ function select(i, fromFrame) {
   if (!fromFrame) { const d = frameDeck(); if (d) d.go(i, { inst: true }); }
 }
 function fillStatic() {
+  if (S.filled) return; S.filled = true;
   const role = $('fRole'); role.textContent = '';
   for (const r of S.opt.roles) role.append(el('option', { value: r }, (ROLE_HE[r] || r) + ' · ' + r));
   for (const l of S.opt.layouts) $('fLayout').append(el('option', { value: l }, LAYOUT_HE[l] || l));
@@ -327,10 +336,10 @@ $('saveTheme').onclick = async () => {
   if (isHebrew() && fam(fonts.display) && fam(fonts.display).hebrew && fam(fonts.body) && fam(fonts.body).hebrew) theme.fontsHe = fonts;
   else if (base.fontsHe) theme.fontsHe = base.fontsHe;
   if (base.id) theme.derivedFrom = base.id;
-  const r = await api('POST', '/api/themes', { theme, scope: $('tDeck').checked ? 'deck' : 'user' });
+  const r = await api('POST', S.base + '/themes', { theme, scope: $('tDeck').checked ? 'deck' : 'user' });
   if (r.status !== 200) { msg.textContent = (r.data.errors || [r.data.error]).join(' · '); msg.className = 'hint warn'; return; }
   msg.textContent = 'נשמר: ' + r.data.path + (r.data.warnings && r.data.warnings.length ? ' · ' + r.data.warnings.join(' · ') : ''); msg.className = 'hint';
-  S.opt = (await api('GET', '/api/options')).data; pickTheme(id);
+  S.opt = (await api('GET', S.base + '/options')).data; pickTheme(id);
 };
 
 /* ---------------- tabs ---------------- */
@@ -343,5 +352,6 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
 }));
 
 function renderAll() { renderList(); renderInspector(); renderNotes(); if (S.tab === 'design') renderDesign(); syncUndo(); }
-boot().catch(e => { status('שגיאה', 'err'); banner('לא הצלחתי להתחבר לשרת הסטודיו: ' + e.message); });
+window.Editor = { open: pid => boot(pid).catch(e => { status('שגיאה', 'err'); banner('לא הצלחתי להתחבר לשרת הסטודיו: ' + e.message); }),
+  flush: () => S.timer ? (clearTimeout(S.timer), save()) : Promise.resolve() };
 })();

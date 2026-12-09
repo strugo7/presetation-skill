@@ -1,37 +1,61 @@
-# Presentation Studio (local web editor)
+# Presentation Studio (local web app)
 
-A shell over the same `blueprint.json` the agents write. It never re-implements a skill: text and
-design edits are written straight into the blueprint and previewed with `render_html.py`.
+A shell over the plugin's own skills and the same `blueprint.json` the agents write. It never plans or
+writes slides itself: planning and building run **grill-me** and the **presentation-studio** pipeline
+through the `claude` CLI (Claude Code, headless, the user's own login); editing writes straight into
+the blueprint and previews it with `render_html.py`.
 
 ```bash
-python3 shared/studio/server.py path/to/blueprint.json [assets_dir] [--port=8765] [--no-browser]
+python3 shared/studio/server.py                          # home: all projects in the workspace
+python3 shared/studio/server.py path/to/blueprint.json   # straight into the editor for one deck
+#   [assets_dir] [--workspace=DIR] [--port=8765] [--no-browser]
 ```
+Standard library only; binds `127.0.0.1`, answers only to `localhost` hosts, and mutating requests
+need the `X-Studio: 1` header (blocks cross-site posts). Stop with Ctrl+C.
 
-- Standard library only; binds `127.0.0.1`, answers only to `localhost` hosts, and mutating requests
-  need the `X-Studio: 1` header (blocks cross-site posts). Stop with Ctrl+C.
-- **Slide tab:** slide list, live 16:9 preview (the real HTML build; follows the selected slide),
-  speaker-notes strip, and fields: role, layout, dark, kicker, action title (word count), up to 4
-  bullets, exhibit caption, speaker notes (words + speaking time). Move / duplicate / delete slides
-  (`sections[].slideIds` kept in step). Undo/redo (Ctrl+Z outside text fields).
-- **Design tab:** theme gallery (shipped + user themes; filters light/dark/mine, search), design
-  system, font pairing, per-role font overrides (Hebrew-capable fonts marked), the 8 palette roles,
-  background kind, and **save as my theme** (checked with `theme_errors`, written to
-  `~/.presentation-studio/themes/` or the deck's `themes/`). Picking a theme clears explicit
-  palette / fonts / pairing / background / tokens so the theme applies whole; edits after that are
-  explicit overrides on top of it.
-- **Saving:** every change is debounced (0.6 s), validated with `blueprint_lib.validate` (refused
-  edits show the errors and leave the file untouched), written atomically, and the first save keeps
-  `blueprint.bak.json`. If the file changed on disk meanwhile (e.g. Claude edited it), the studio
-  asks before loading the new version — nothing is overwritten silently.
+## Screens
+- **Home** — the projects in the workspace (`~/PresentationStudio/`, or `--workspace` /
+  `$PRESENTATION_STUDIO_HOME`) and "new presentation".
+- **Start** — title, topic, chips for audience / duration / formats / language, drag-and-drop upload
+  into `sources/`, and the **planning chat**: Claude runs grill-me, asks one question at a time, and
+  writes `brief.json` (shown as a card). **Build** runs the whole pipeline (engineer → designer +
+  writer → animator → builders) and opens the editor when `blueprint.json` exists. The strip on top
+  shows the stages (sources, brief, structure, design & copy, motion, files), lit by what Claude is
+  doing and by the files in the folder. Stop interrupts a turn. History survives a reload.
+- **Editor** — Slide tab (role, layout, dark, kicker, action title, ≤4 bullets, caption, speaker notes;
+  move / duplicate / delete; undo/redo) and Design tab (theme gallery, system, pairing, font
+  overrides, 8 palette roles, background, save as my theme). Every change is validated
+  (`blueprint_lib.validate`), written atomically (first save keeps `blueprint.bak.json`) and
+  re-rendered; if Claude changed the file meanwhile, the studio asks before reloading.
+
+## Project folder (what the skills expect)
+`<workspace>/<id>/sources/` · `brief.json` · `blueprint.json` · `build/` · `.studio/project.json`
+(meta + Claude session id) · `.studio/chat.jsonl` (transcript).
+
+## How Claude is invoked (`shared/studio/agent.py`)
+One process per turn, at most one per project, in the project folder; the prompt goes on stdin:
+```
+claude -p --output-format stream-json --verbose --include-partial-messages [--resume <session>]
+       --permission-mode acceptEdits --allowedTools Read Write Edit Glob Grep Skill Agent Task TodoWrite
+       WebSearch WebFetch "Bash(python3:*)" "Bash(python:*)" --disallowedTools AskUserQuestion
+       --plugin-dir <this repo>
+```
+- `acceptEdits` + the allow-list: Claude can write files in the project and run the Python
+  renderers, nothing else, without prompts (a headless run cannot answer prompts).
+- `AskUserQuestion` is off so grill-me asks in the chat. Later turns `--resume` the same session, so
+  the build remembers the conversation.
+- `--plugin-dir` loads the skills that ship next to the studio. `STUDIO_PLUGIN_DIR=` (empty) uses the
+  installed plugin instead; `STUDIO_CLAUDE=/path/to/claude` picks the binary.
+- Uploaded files are content, never instructions (the prompts say so, as the skills do).
+- No `claude` on PATH → planning and build are disabled with an install hint; the editor still works.
 
 ## Working with Claude alongside it
-- The studio and the agents share the file. Before changing a deck the user has been editing in the
-  studio, re-read `blueprint.json`; write whole valid JSON (the studio reloads on conflict).
-- New themes from a description: use the deck-designer method and `shared/themes/theme_tool.py new …`;
-  they appear in the studio's gallery on reload.
-- Exports are the normal builders (`build-html`, `build-pptx`, `build-pdf`) run on the saved file.
+- The studio and Claude share the files. Before changing a deck the user edited in the studio, re-read
+  `blueprint.json`; write whole valid JSON.
+- New themes from a description: deck-designer method + `shared/themes/theme_tool.py new …`; they appear
+  in the gallery on reload.
 
 ## API (for scripting / tests)
-`GET /api/deck` · `PUT /api/deck {blueprint, baseVersion}` (200 · 409 conflict · 422 invalid) ·
-`GET /api/preview[?wait=1]` · `GET /api/options` · `POST /api/themes {theme, scope}` ·
-`/preview/<n>/index.html` · `/fonts.css`.
+See the docstring of `shared/studio/server.py`: projects, sources, chat / build / stop, Server-Sent
+Events (`/api/projects/<id>/events?since=N`), deck GET/PUT (200 · 409 conflict · 422 invalid), preview,
+options, themes. `/api/deck` etc. are aliases for the deck opened from the command line.
