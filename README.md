@@ -1,6 +1,6 @@
 # presentation-studio
 
-A reusable Claude Code plugin that turns source material into a finished presentation — **HTML, PPTX,
+A reusable Claude Code plugin (also installable in OpenAI Codex) that turns source material into a finished presentation — **HTML, PPTX,
 PDF, Keynote, or Google Slides** — through a small team of specialist agents that collaborate over one
 shared `blueprint.json`.
 
@@ -62,6 +62,30 @@ claude plugin install presentation-studio@presentation-studio --scope user
   settings. There, copy `skills/`, `agents/`, `commands/` and `shared/` into the repo you're working on, or
   have an organization Owner enable the plugin in managed settings.
 
+## Install (OpenAI Codex)
+The same repository is also a Codex plugin marketplace: Codex reads the `.claude-plugin/` manifests, so
+nothing extra is needed. In a terminal, with the [Codex CLI](https://github.com/openai/codex) installed
+(`npm i -g @openai/codex`):
+```bash
+codex plugin marketplace add strugo7/presetation-skill
+```
+```bash
+codex plugin add presentation-studio@presentation-studio
+```
+Start a new Codex session afterwards. The Codex IDE extension reads the same `~/.codex` settings, so the
+plugin is there too.
+
+- **Use it:** ask in plain words ("build a Hebrew HTML deck from lecture9.pdf"), or name the skill with `$`:
+  `$presentation-studio:presentation-studio build a 45-minute HTML lecture from lecture9.pdf`. All eleven skills
+  load (`$presentation-studio:grill-me`, `$presentation-studio:build-html`, …). The Claude Code slash
+  commands (`/new-deck`) are not used in Codex; the `presentation-studio` skill does the same job.
+- **Agents:** Codex has no named plugin agents, so the conductor runs each stage (engineer, designer,
+  writer, animator) itself from `agents/*.md`. The result is the same blueprint and the same deck.
+- **Updates:** `codex plugin marketplace upgrade presentation-studio`, then
+  `codex plugin add presentation-studio@presentation-studio` again.
+- **Check:** `codex plugin list` shows `presentation-studio@presentation-studio  installed`.
+- **Requirements** are the same as above: `python3` for HTML, `python-pptx Pillow` for PPTX, Chrome for PDF.
+
 ## How you work with it
 ![Ask, answer a few questions, approve the outline, get the deck, refine](docs/img/workflow.svg)
 
@@ -96,6 +120,10 @@ window with speaker notes.
    `/presentation-studio:new-deck מצגת HTML בעברית להרצאה 9 מתוך lecture9.pdf, לשמור על הקוד בדיוק, הסבר שורה אחרי שורה וחידון בכל פרק`.
 4. עונים על כמה שאלות קצרות, מאשרים את רשימת השקפים, ומקבלים מצגת שנפתחת בכל דפדפן.
 5. **תיקונים** כותבים במילים רגילות: "תהפוך את שקף 6 לחידון", "תקצר ל-20 דקות", "עיצוב כהה יותר".
+6. **ב-Codex של OpenAI** (במקום Claude Code): בטרמינל מריצים
+   `codex plugin marketplace add strugo7/presetation-skill` ואחר כך
+   `codex plugin add presentation-studio@presentation-studio`, ופותחים שיחה חדשה ב-Codex.
+   מבקשים במילים רגילות, או כותבים `$presentation-studio:presentation-studio` ואחריו את הבקשה.
 
 </div>
 

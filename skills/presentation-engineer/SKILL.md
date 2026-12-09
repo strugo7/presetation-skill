@@ -7,7 +7,8 @@ description: "Method for planning a presentation's pedagogical structure — ana
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
 > `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> folder. Where `${CLAUDE_PLUGIN_ROOT}` is not filled in for you (OpenAI Codex, plain checkouts), it means the
+> plugin root: the folder two levels above this `SKILL.md`, the one that holds `shared/` and `agents/`. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 Structure is the deck. Colour and motion amplify a sound structure and can't rescue a broken one.
 Produce the structural half of `blueprint.json`.

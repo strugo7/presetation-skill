@@ -7,7 +7,8 @@ description: "Render a finished blueprint.json into a native editable PowerPoint
 
 > **Paths.** This skill ships in the presentation-studio plugin. `shared/…` and `skills/…` paths are under
 > `${CLAUDE_PLUGIN_ROOT}/` (in a plain checkout of the repo, the repo root); `references/…` is this skill's own
-> folder. Write blueprints and builds in the user's project, never inside the plugin folder.
+> folder. Where `${CLAUDE_PLUGIN_ROOT}` is not filled in for you (OpenAI Codex, plain checkouts), it means the
+> plugin root: the folder two levels above this `SKILL.md`, the one that holds `shared/` and `agents/`. Write blueprints and builds in the user's project, never inside the plugin folder.
 
 Produces a genuinely editable PowerPoint from the blueprint — native charts (not images), real tables,
 and the RTL fixes that stop Hebrew rendering as tofu boxes.
