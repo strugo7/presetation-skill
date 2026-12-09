@@ -406,6 +406,7 @@ def slide_section(sl):
     dark = sl.get("dark", role in ("cover", "stakes", "close", "quote", "divider")); CUR_DARK[0] = dark
     bgk = (sl.get("background") or {}); photo = asset_src(bgk.get("assetRef") or bgk.get("photo"))
     cls = "slide " + ("dark" if dark else "light") + (f" lay-{lay}" if lay else "") + f" role-{role}"
+    if photo: cls += " has-photo"
     tok_step, mx = reveal_attrs(sl)
     title = E(sl.get("actionTitle", "")); kicker = E(sl.get("kicker", ""))
     ex = sl.get("exhibit"); eng = engage_html(sl)
@@ -636,6 +637,7 @@ pre.code{color:#cfe;font-family:var(--mono);font-size:22px;padding:24px;text-ali
 .cover .col{position:absolute;right:calc(var(--m) + 30px);left:calc(var(--m) + 30px);top:50%;transform:translateY(-52%)}.cover-center .cover .col,.cover-center .statement .col{text-align:center}
 .eyebrow{font-size:30px;font-weight:700;color:var(--accent);margin-bottom:18px}
 .cover h1{font-size:calc(150px * var(--ts));font-weight:var(--tw);line-height:.98;color:#fff;letter-spacing:-.02em}.cover .sub{font-size:44px;color:#cdd6de;margin-top:26px}.cover .team{font-size:34px;font-weight:700;color:var(--accent);margin-top:44px}
+.has-photo .eyebrow,.has-photo .cover .team{color:#e6eef7;text-shadow:0 1px 10px rgba(8,16,28,.75)}.has-photo .eyebrow{opacity:.92}
 .statement .col{position:absolute;right:calc(var(--m) + 30px);left:calc(var(--m) + 30px);top:50%;transform:translateY(-52%)}
 .statement h2{font-size:calc(96px * var(--ts));font-weight:var(--tw);line-height:1.1;color:inherit}.statement p{font-size:38px;margin-top:28px}
 .slide.dark .statement p{color:#aeb9c4}.slide.light .statement p{color:var(--mute)}.slide.light .statement h2{color:var(--ink)}

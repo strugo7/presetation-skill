@@ -120,7 +120,38 @@
  "navigation": {
   "mode": "linear"
  },
- "assets": [],
+ "assets": [
+  {
+   "id": "bg-cover-servers",
+   "path": "assets/bg-cover-servers.jpg",
+   "kind": "photo",
+   "provider": "pexels",
+   "sourceUrl": "https://www.pexels.com/photo/box-server-illuminated-on-blue-17489160/",
+   "creator": "panumas nikhomkhai",
+   "license": "Pexels License",
+   "licenseUrl": "https://www.pexels.com/license/",
+   "credit": "Photo: panumas nikhomkhai / Pexels",
+   "alt": "ארונות שרתים מוארים בכחול בחדר שרתים",
+   "usedIn": [
+    "cover"
+   ]
+  },
+  {
+   "id": "bg-close-code",
+   "path": "assets/bg-close-code.jpg",
+   "kind": "photo",
+   "provider": "pexels",
+   "sourceUrl": "https://www.pexels.com/photo/blurry-photo-of-lines-of-code-on-screen-6424591/",
+   "creator": "Nemuel Sereti",
+   "license": "Pexels License",
+   "licenseUrl": "https://www.pexels.com/license/",
+   "credit": "Photo: Nemuel Sereti / Pexels",
+   "alt": "שורות קוד צבעוניות מטושטשות על מסך",
+   "usedIn": [
+    "close"
+   ]
+  }
+ ],
  "slides": [
   {
    "id": "cover",
@@ -134,8 +165,8 @@
     }
    ],
    "background": {
-    "kind": "generative",
-    "preset": "flow"
+    "kind": "photo",
+    "assetRef": "bg-cover-servers"
    },
    "intent": {
     "type": "feel",
@@ -1187,7 +1218,11 @@
     "type": "do",
     "energy": 2
    },
-   "speakerNotes": "לסגור עם המשימה: להריץ את מחזור החיים מול השרת האמיתי, ולהסביר לכל קוד סטטוס איפה הוא נקבע."
+   "speakerNotes": "לסגור עם המשימה: להריץ את מחזור החיים מול השרת האמיתי, ולהסביר לכל קוד סטטוס איפה הוא נקבע.",
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-close-code"
+   }
   }
  ]
 }
