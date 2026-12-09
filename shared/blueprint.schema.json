@@ -188,6 +188,10 @@
     "design": {
       "type": "object",
       "properties": {
+        "theme": {
+          "type": "string",
+          "description": "theme id (shared/themes/catalog.json or a user theme file in themes/, ~/.presentation-studio/themes/, $PRESENTATION_THEMES): fills palette, fonts, background and tokens; explicit design fields win"
+        },
         "system": {
           "type": "string"
         },
