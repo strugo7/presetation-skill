@@ -1,0 +1,17 @@
+{
+  "name": "products-lecture7",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node app.js",
+    "test": "node --test test/api.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.22.3",
+    "mysql2": "^3.11.5"
+  },
+  "devDependencies": {
+    "alasql": "^4.6.0"
+  }
+}

@@ -1,0 +1,86 @@
+{
+ "db": "rooms_demo",
+ "table": "rooms",
+ "base": "/api/rooms",
+ "files": [
+  "app.js",
+  "routes/rooms.js",
+  "controllers/rooms.js",
+  "models/rooms.js",
+  "schema.sql"
+ ],
+ "scenario": [
+  [
+   "GET",
+   "/api/rooms"
+  ],
+  [
+   "GET",
+   "/api/rooms?capacity=30"
+  ],
+  [
+   "GET",
+   "/api/rooms?capacity=abc"
+  ],
+  [
+   "GET",
+   "/api/rooms?capacity=0"
+  ],
+  [
+   "GET",
+   "/api/rooms/2"
+  ],
+  [
+   "GET",
+   "/api/rooms/999"
+  ],
+  [
+   "GET",
+   "/api/rooms/abc"
+  ],
+  [
+   "POST",
+   "/api/rooms",
+   "{\"name\":\"Room demo\",\"capacity\":30}"
+  ],
+  [
+   "GET",
+   "/api/rooms/4"
+  ],
+  [
+   "GET",
+   "/api/rooms?capacity=30"
+  ],
+  [
+   "PUT",
+   "/api/rooms/4",
+   "{\"name\":\"Room demo\",\"capacity\":40}"
+  ],
+  [
+   "GET",
+   "/api/rooms/4"
+  ],
+  [
+   "PUT",
+   "/api/rooms/4",
+   "{\"name\":\"Room demo\",\"capacity\":2.5}"
+  ],
+  [
+   "POST",
+   "/api/rooms",
+   "{\"name\":\"\"}"
+  ],
+  [
+   "DELETE",
+   "/api/rooms/4"
+  ],
+  [
+   "GET",
+   "/api/rooms/4"
+  ],
+  [
+   "DELETE",
+   "/api/rooms/4"
+  ]
+ ]
+}

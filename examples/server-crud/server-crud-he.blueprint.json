@@ -1,0 +1,1228 @@
+{
+ "meta": {
+  "title": "הרצאה 7: שליפת נתונים לפי פרמטר ו-CRUD",
+  "subtitle": "Express · mysql2 · Router / Controller / Model",
+  "authors": [
+   "מבוסס על הרצאה 7 של ד\"ר אורלי ברזילי"
+  ],
+  "date": "2026-12-09",
+  "language": "he",
+  "rtl": true,
+  "durationMinutes": 45,
+  "audience": {
+   "who": "סטודנטים בקורס תכנות שרתים",
+   "expertise": "informed",
+   "goal": "learn"
+  },
+  "deliveryMode": "live-talk",
+  "tone": "ענייני, ברור, מעשי",
+  "accessibility": {
+   "reducedMotion": false
+  }
+ },
+ "narrative": {
+  "scaffold": "explainer",
+  "throughline": "כל פעולת CRUD היא נתיב, בדיקת קלט, שאילתה עם פרמטרים וקוד סטטוס מדויק.",
+  "ask": "להריץ מחזור חיים מלא של מוצר ולהסביר כל קוד סטטוס.",
+  "objectives": {
+   "know": [
+    "איך Router, Controller ו-Model מתחלקים בעבודה",
+    "למה ? מונע SQL Injection",
+    "איזה קוד סטטוס מחזירים ומתי (200/201/204/400/404/500)"
+   ],
+   "feel": {
+    "from": "הקוד עובד ואני לא יודע למה",
+    "to": "אני יודע איפה כל החלטה נעשית"
+   },
+   "do": {
+    "action": "לממש GET לפי מזהה, סינון, PUT ו-DELETE עם בדיקות קלט",
+    "when": "עד השיעור הבא",
+    "firstStep": "להריץ את מחזור החיים במעבדה במצגת ואז ב-Postman"
+   }
+  }
+ },
+ "design": {
+  "system": "cobalt-grid",
+  "fontPairing": "modern",
+  "fonts": {
+   "mono": "JetBrains Mono"
+  },
+  "background": {
+   "light": "dots",
+   "dark": "mesh"
+  }
+ },
+ "sources": [
+  {
+   "id": "lec7",
+   "title": "הרצאה 7: השלמת כל הפעולות מול בסיס נתונים",
+   "shortTitle": "הרצאה 7",
+   "kind": "pdf",
+   "creator": "ד\"ר אורלי ברזילי",
+   "accessedAt": "2026-12-09",
+   "notes": "חומר המקור של המצגת. הקוד בשקפים נטען מדוגמאות הקוד של המרצה (products_lecture7, rooms_lecture7)."
+  },
+  {
+   "id": "express",
+   "title": "Express 4.x API reference",
+   "shortTitle": "Express API",
+   "kind": "web",
+   "url": "https://expressjs.com/en/4x/api.html",
+   "accessedAt": "2026-12-09"
+  },
+  {
+   "id": "mysql2",
+   "title": "Node MySQL 2 documentation",
+   "shortTitle": "mysql2",
+   "kind": "web",
+   "url": "https://sidorares.github.io/node-mysql2/docs",
+   "accessedAt": "2026-12-09"
+  },
+  {
+   "id": "owasp",
+   "title": "OWASP: SQL Injection",
+   "shortTitle": "OWASP",
+   "kind": "web",
+   "url": "https://owasp.org/www-community/attacks/SQL_Injection",
+   "accessedAt": "2026-12-09"
+  },
+  {
+   "id": "mdn",
+   "title": "MDN: HTTP response status codes",
+   "shortTitle": "MDN",
+   "kind": "web",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status",
+   "accessedAt": "2026-12-09"
+  }
+ ],
+ "sections": [
+  {
+   "id": "intro",
+   "title": "התמונה הגדולה"
+  },
+  {
+   "id": "read",
+   "title": "קריאה ובטיחות"
+  },
+  {
+   "id": "filter",
+   "title": "סינון"
+  },
+  {
+   "id": "write",
+   "title": "עדכון ומחיקה"
+  },
+  {
+   "id": "wrap",
+   "title": "תרגול וסיכום"
+  }
+ ],
+ "navigation": {
+  "mode": "linear"
+ },
+ "assets": [
+  {
+   "id": "bg-cover-servers",
+   "path": "assets/bg-cover-servers.jpg",
+   "kind": "photo",
+   "provider": "pexels",
+   "sourceUrl": "https://www.pexels.com/photo/box-server-illuminated-on-blue-17489160/",
+   "creator": "panumas nikhomkhai",
+   "license": "Pexels License",
+   "licenseUrl": "https://www.pexels.com/license/",
+   "credit": "Photo: panumas nikhomkhai / Pexels",
+   "alt": "ארונות שרתים מוארים בכחול בחדר שרתים",
+   "usedIn": [
+    "cover"
+   ]
+  },
+  {
+   "id": "bg-close-code",
+   "path": "assets/bg-close-code.jpg",
+   "kind": "photo",
+   "provider": "pexels",
+   "sourceUrl": "https://www.pexels.com/photo/blurry-photo-of-lines-of-code-on-screen-6424591/",
+   "creator": "Nemuel Sereti",
+   "license": "Pexels License",
+   "licenseUrl": "https://www.pexels.com/license/",
+   "credit": "Photo: Nemuel Sereti / Pexels",
+   "alt": "שורות קוד צבעוניות מטושטשות על מסך",
+   "usedIn": [
+    "close"
+   ]
+  }
+ ],
+ "slides": [
+  {
+   "id": "cover",
+   "section": "intro",
+   "role": "cover",
+   "actionTitle": "הרצאה 7: שליפת נתונים לפי פרמטר ו-CRUD",
+   "kicker": "תכנות שרתים",
+   "bullets": [
+    {
+     "text": "Read · Update · Delete מול MySQL, עם Express"
+    }
+   ],
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-cover-servers"
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "vision"
+   },
+   "speakerNotes": "בשיעור הקודם השרת ידע להוסיף מוצר. היום נשלים את כל הפעולות: לקרוא, לסנן, לעדכן ולמחוק, ונבין איך עושים את זה נכון."
+  },
+  {
+   "id": "hook",
+   "section": "intro",
+   "role": "concept",
+   "actionTitle": "מה השרת צריך להחזיר כאן?",
+   "kicker": "שאלת פתיחה",
+   "bullets": [
+    {
+     "text": "GET /api/products/abc",
+     "mono": true
+    }
+   ],
+   "engagement": {
+    "type": "quiz",
+    "prompt": "הלקוח ביקש את המוצר abc. מה התשובה הנכונה?",
+    "options": [
+     {
+      "id": "a",
+      "text": "200 עם מערך ריק"
+     },
+     {
+      "id": "b",
+      "text": "404 Not Found"
+     },
+     {
+      "id": "c",
+      "text": "400 Bad Request"
+     },
+     {
+      "id": "d",
+      "text": "500 Server Error"
+     }
+    ],
+    "correctOptionId": "c",
+    "answerPlacement": "inline",
+    "feedback": {
+     "c": "abc הוא לא מזהה תקין בכלל: הבקשה עצמה שגויה, ולכן 400. ‏404 שמור למזהה תקין שלא קיים.",
+     "incorrect": "כדאי לבדוק: האם הבעיה במשאב שלא נמצא, או בבקשה עצמה?"
+    }
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 4,
+    "device": "question"
+   },
+   "speakerNotes": "לתת לכולם להצביע לפני החשיפה. זו השאלה שמלווה את כל השיעור: מי אחראי לבדוק את הקלט, ומה מחזירים כשמשהו לא תקין."
+  },
+  {
+   "id": "crud",
+   "section": "intro",
+   "role": "comparison",
+   "actionTitle": "כל פעולה היא אותו שילוש: Route, פונקציה ב-Controller, שאילתה ב-Model",
+   "kicker": "המפה של היום",
+   "exhibit": {
+    "type": "table",
+    "data": {
+     "columns": [
+      "פעולה",
+      "HTTP",
+      "נתיב",
+      "Model",
+      "SQL"
+     ],
+     "rows": [
+      [
+       "יצירה",
+       "POST",
+       "/api/products",
+       "save()",
+       "INSERT"
+      ],
+      [
+       "קריאת הכול",
+       "GET",
+       "/api/products",
+       "getAll()",
+       "SELECT"
+      ],
+      [
+       "קריאה לפי מזהה",
+       "GET",
+       "/api/products/:id",
+       "getById(id)",
+       "SELECT … WHERE id = ?"
+      ],
+      [
+       "סינון",
+       "GET",
+       "/api/products?category=…",
+       "getByCategory(c)",
+       "SELECT … WHERE category = ?"
+      ],
+      [
+       "עדכון",
+       "PUT",
+       "/api/products/:id",
+       "update(id, …)",
+       "UPDATE"
+      ],
+      [
+       "מחיקה",
+       "DELETE",
+       "/api/products/:id",
+       "delete(id)",
+       "DELETE"
+      ]
+     ]
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 1
+   },
+   "speakerNotes": "POST כבר קיים מהשיעור הקודם. כל שורה חדשה היום היא אותו מבנה: נתיב, פונקציה, שאילתה.",
+   "citations": [
+    {
+     "sourceId": "lec7"
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "section": "intro",
+   "role": "process",
+   "actionTitle": "בקשה עוברת חמש תחנות, והתשובה חוזרת באותה דרך",
+   "kicker": "שרשרת האחריות",
+   "exhibit": {
+    "type": "diagram",
+    "data": {
+     "kind": "sequence",
+     "actors": [
+      "Postman",
+      "Router",
+      "Controller",
+      "Model",
+      "MySQL"
+     ],
+     "messages": [
+      {
+       "from": "Postman",
+       "to": "Router",
+       "label": "GET /api/products/2"
+      },
+      {
+       "from": "Router",
+       "to": "Controller",
+       "label": "getProductById(req, res)"
+      },
+      {
+       "from": "Controller",
+       "to": "Model",
+       "label": "Product.getById(2)"
+      },
+      {
+       "from": "Model",
+       "to": "MySQL",
+       "label": "SELECT … WHERE id = ?  [2]",
+       "emphasis": true
+      },
+      {
+       "from": "MySQL",
+       "to": "Model",
+       "label": "[rows]"
+      },
+      {
+       "from": "Controller",
+       "to": "Postman",
+       "label": "200 + JSON",
+       "emphasis": true
+      }
+     ]
+    }
+   },
+   "animation": {
+    "transition": "fade",
+    "build": "steps"
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "Router רק מנתב. Controller בודק קלט ומחליט על קוד סטטוס. Model מדבר עם המסד. כל שכבה עושה דבר אחד.",
+   "citations": [
+    {
+     "sourceId": "lec7"
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "section": "read",
+   "role": "comparison",
+   "actionTitle": "הנתונים מגיעים משלושה מקומות, ו-params ו-query תמיד מגיעים כמחרוזת",
+   "kicker": "מאיפה מגיע המידע",
+   "exhibit": {
+    "type": "table",
+    "data": {
+     "columns": [
+      "מקור",
+      "דוגמה",
+      "בקוד",
+      "סוג"
+     ],
+     "rows": [
+      [
+       "נתיב",
+       "/api/products/7",
+       "req.params.id",
+       "'7' (מחרוזת)"
+      ],
+      [
+       "שאילתה",
+       "?category=office",
+       "req.query.category",
+       "'office' (מחרוזת, או מערך)"
+      ],
+      [
+       "גוף JSON",
+       "{ \"price\": 95 }",
+       "req.body.price",
+       "95 (מספר, אחרי express.json)"
+      ]
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "Number(req.params.id) לפני כל בדיקה",
+     "mono": true
+    }
+   ],
+   "engagement": {
+    "type": "quiz",
+    "prompt": "הבקשה היא GET /api/products/7. מה ערכו של req.params.id === 7?",
+    "options": [
+     {
+      "id": "t",
+      "text": "true"
+     },
+     {
+      "id": "f",
+      "text": "false"
+     }
+    ],
+    "correctOptionId": "f",
+    "answerPlacement": "inline",
+    "feedback": {
+     "f": "req.params.id הוא המחרוזת '7', והשוואה קפדנית למספר נותנת false.",
+     "t": "כמעט: הערך הוא '7' כמחרוזת."
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 3,
+    "device": "question"
+   },
+   "speakerNotes": "הטעות הנפוצה: להשוות id למספר בלי להמיר. '7' === 7 הוא false. וגם: ?category=a&category=b נותן מערך.",
+   "citations": [
+    {
+     "sourceId": "express"
+    }
+   ]
+  },
+  {
+   "id": "routes",
+   "section": "read",
+   "role": "concept",
+   "actionTitle": "הנתיב ‎/:id‎ הוא משתנה: Express שם את הערך ב-req.params.id",
+   "kicker": "routes/products.js",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/routes/products.js",
+     "steps": [
+      {
+       "lines": "1-3",
+       "note": "Router הוא מיני-אפליקציה: אוסף נתיבים שמחברים ל-app במקום אחד."
+      },
+      {
+       "lines": "4-5",
+       "note": "שני נתיבים על האוסף כולו: קריאת הכול (או סינון) ויצירה."
+      },
+      {
+       "lines": "6-8",
+       "note": "שלוש פעולות על מוצר אחד. ‎:id‎ תופס כל ערך בנתיב, ו-Express שם אותו ב-req.params.id."
+      },
+      {
+       "lines": "9",
+       "note": "מייצאים את ה-router, ו-app.js מחבר אותו תחת ‎/api/products‎."
+      }
+     ],
+     "explain": {
+      "'/:id'": "נתיב עם משתנה: ‎/api/products/7‎ מתאים, ו-req.params.id === '7' (מחרוזת).",
+      "controller.getProductById": "מעבירים את הפונקציה עצמה, בלי סוגריים: Express יקרא לה כשתגיע בקשה."
+     }
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "לעבור שלב-שלב בלחיצות. לרחף עם העכבר על הביטויים המסומנים כדי להראות הסבר.",
+   "citations": [
+    {
+     "sourceId": "express"
+    }
+   ]
+  },
+  {
+   "id": "model-id",
+   "section": "read",
+   "role": "concept",
+   "actionTitle": "ב-Model: שאילתה עם ?, והשורה הראשונה מהתוצאה",
+   "kicker": "models/products.js · getById",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/models/products.js",
+     "lines": "19-22",
+     "steps": [
+      {
+       "lines": "19",
+       "note": "static: קוראים לה על המחלקה, Product.getById(2), בלי ליצור מוצר."
+      },
+      {
+       "lines": "20",
+       "note": "הסימן ? הוא מקום שמור. הערך נשלח בנפרד במערך [id], ולא נדבק לטקסט של השאילתה."
+      },
+      {
+       "lines": "21",
+       "note": "execute מחזיר מערך של שורות. מזהה מחזיר לכל היותר שורה אחת, ואם אין: undefined."
+      }
+     ],
+     "explain": {
+      "[rows]": "פירוק מערך: execute מחזיר [rows, fields], ואנחנו לוקחים רק את השורות.",
+      "rows[0]": "אם אין מוצר כזה, rows ריק ו-rows[0] הוא undefined. ה-Controller יהפוך את זה ל-404."
+     }
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "להדגיש: ה-Model לא מחליט על קודי סטטוס. הוא רק מחזיר נתונים, או undefined.",
+   "citations": [
+    {
+     "sourceId": "mysql2"
+    }
+   ]
+  },
+  {
+   "id": "inject",
+   "section": "read",
+   "role": "comparison",
+   "actionTitle": "‏? שולח את הקלט כנתון; הדבקת מחרוזות הופכת אותו לחלק מהשאילתה",
+   "kicker": "SQL Injection",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "lang": "js",
+     "title": "the same query, twice",
+     "code": "// ❌ concatenation: the input becomes part of the SQL text\ndb.execute(\"SELECT * FROM products WHERE category = '\" + category + \"'\");\n\n// ✅ placeholder: the SQL is fixed, the input travels separately\ndb.execute('SELECT * FROM products WHERE category = ?', [category]);",
+     "mark": {
+      "del": "2",
+      "add": "5"
+     },
+     "steps": [
+      {
+       "lines": "1-2",
+       "note": "אם category הוא  x' OR '1'='1  השאילתה הופכת ל-WHERE category = 'x' OR '1'='1', וזה נכון לכל שורה."
+      },
+      {
+       "lines": "4-5",
+       "note": "עם ? המסד מקבל קודם את מבנה השאילתה, ורק אחר כך את הערך. הערך לא יכול לשנות את המבנה."
+      }
+     ],
+     "explain": {
+      "[category]": "הפרמטרים נשלחים כמערך, לפי סדר סימני השאלה."
+     }
+    }
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "contrast"
+   },
+   "speakerNotes": "במצגת המקורית הדוגמה נכתבה עם id. כאן משתמשים ב-category כי מזהה כבר מומר ל-Number ונבדק ב-Controller.",
+   "citations": [
+    {
+     "sourceId": "owasp"
+    }
+   ]
+  },
+  {
+   "id": "inject-live",
+   "section": "read",
+   "role": "concept",
+   "actionTitle": "נסו לפרוץ: אותה בקשה, Model בטוח מול Model פגיע",
+   "kicker": "מעבדה · הקוד האמיתי רץ כאן",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "playground",
+    "data": {
+     "project": "code",
+     "table": "products",
+     "hint": "שלחו את ניסיון הפריצה פעמיים: עם ה-Model הבטוח ועם הפגיע. מה השתנה בשורת ה-MySQL?",
+     "presets": [
+      {
+       "label": "סינון רגיל",
+       "method": "GET",
+       "path": "/api/products?category=school"
+      },
+      {
+       "label": "ניסיון פריצה",
+       "method": "GET",
+       "path": "/api/products?category=x' OR '1'='1",
+       "note": "עם ה-Model הבטוח מקבלים [] (אין קטגוריה בשם הזה). הפעילו את המתג ושלחו שוב."
+      },
+      {
+       "label": "אותה פריצה, Model פגיע",
+       "method": "GET",
+       "path": "/api/products?category=x' OR '1'='1",
+       "variant": "unsafe",
+       "note": "אותה בקשה בדיוק. עכשיו המחרוזת הודבקה לשאילתה, והתנאי '1'='1' נכון לכל שורה."
+      }
+     ],
+     "variants": [
+      {
+       "id": "unsafe",
+       "label": "Model פגיע (הדבקת מחרוזות)",
+       "danger": true,
+       "files": {
+        "models/products.js": "variants/product-unsafe.js"
+       },
+       "note": "עכשיו getByCategory מדביק את הקלט לשאילתה. שלחו שוב את ניסיון הפריצה וצפו בשורת ה-SQL."
+      }
+     ]
+    }
+   },
+   "intent": {
+    "type": "do",
+    "energy": 5,
+    "device": "demo"
+   },
+   "speakerNotes": "זה הקוד של הפרויקט עצמו, כולל Controller ו-Router, שרץ בדפדפן על מסד בזיכרון. המתג מחליף רק את קובץ ה-Model.",
+   "citations": [
+    {
+     "sourceId": "owasp"
+    }
+   ]
+  },
+  {
+   "id": "ctl-id",
+   "section": "read",
+   "role": "concept",
+   "actionTitle": "ה-Controller בודק, שואל, ומחליט על הקוד: 400, 404 או 200",
+   "kicker": "controllers/products.js · getProductById",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/controllers/products.js",
+     "lines": "15-27",
+     "steps": [
+      {
+       "lines": "16",
+       "note": "req.params.id הוא מחרוזת. Number הופך '7' ל-7, ו-'abc' ל-NaN."
+      },
+      {
+       "lines": "17-18",
+       "note": "מזהה לא תקין (abc, 0, ‎-3, 2.5): הבקשה שגויה, 400. return עוצר את הפונקציה."
+      },
+      {
+       "lines": "20",
+       "note": "רק עכשיו פונים ל-Model, ומחכים לו עם await."
+      },
+      {
+       "lines": "21",
+       "note": "מזהה תקין שלא קיים: 404."
+      },
+      {
+       "lines": "22",
+       "note": "נמצא: 200 עם המוצר כ-JSON."
+      },
+      {
+       "lines": "23-26",
+       "note": "תקלה במסד: 500. מדפיסים לשרת את השגיאה, ולא שולחים ללקוח פרטים פנימיים."
+      }
+     ],
+     "explain": {
+      "Number.isInteger(id)": "מספר שלם: NaN (מ-abc) ו-2.5 נכשלים כאן. ‎id <= 0‎ תופס 0 ומספרים שליליים.",
+      "return res": "בלי return הקוד ימשיך, וינסה לשלוח תשובה שנייה: שגיאה."
+     }
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "זו התשובה לשאלת הפתיחה: abc נעצר בשורה 17 ומחזיר 400.",
+   "citations": [
+    {
+     "sourceId": "lec7"
+    }
+   ]
+  },
+  {
+   "id": "ctl-list",
+   "section": "filter",
+   "role": "concept",
+   "actionTitle": "אותו נתיב, שתי שאילתות: ה-Controller בוחר לפי req.query",
+   "kicker": "controllers/products.js · getProducts",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/controllers/products.js",
+     "lines": "2-14",
+     "steps": [
+      {
+       "lines": "4",
+       "note": "‏?category=school מגיע ב-req.query.category. בלי פרמטר: undefined."
+      },
+      {
+       "lines": "5-6",
+       "note": "‏?category=a&category=b מגיע כמערך. בודקים שזו מחרוזת, אחרת 400."
+      },
+      {
+       "lines": "7-8",
+       "note": "בלי סינון: getAll. עם סינון: getByCategory. אותו נתיב, שתי פונקציות ב-Model."
+      },
+      {
+       "lines": "9",
+       "note": "גם רשימה ריקה היא תשובה תקינה: 200 עם []."
+      }
+     ],
+     "explain": {
+      "req.query.category": "כל מה שאחרי ? בכתובת. תמיד מחרוזת, או מערך אם הפרמטר מופיע פעמיים."
+     }
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "לשאול: למה כאן לא מחזירים 404 כשאין תוצאות? כי האוסף קיים, הוא פשוט ריק."
+  },
+  {
+   "id": "ctl-put",
+   "section": "write",
+   "role": "concept",
+   "actionTitle": "עדכון: בודקים מזהה וגוף, ו-affectedRows אומר אם השורה קיימת",
+   "kicker": "controllers/products.js · updateProduct",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/controllers/products.js",
+     "lines": "43-59",
+     "steps": [
+      {
+       "lines": "44-45",
+       "note": "המזהה מהנתיב, הנתונים מהגוף. שאלה לכיתה: מה יחזיר PUT עם מחיר \"1\" (מחרוזת)? ואם המזהה 999?"
+      },
+      {
+       "lines": "46-50",
+       "note": "בודקים הכול לפני המסד: מחיר חייב להיות מספר, שם וקטגוריה לא ריקים."
+      },
+      {
+       "lines": "52",
+       "note": "Product.update מריץ UPDATE … WHERE id = ?‎ ומחזיר את כותרת התוצאה."
+      },
+      {
+       "lines": "53",
+       "note": "affectedRows === 0: אין מוצר עם המזהה הזה, 404."
+      },
+      {
+       "lines": "54",
+       "note": "הצליח: 200 עם הודעה."
+      }
+     ],
+     "explain": {
+      "result.affectedRows": "כמה שורות השאילתה שינתה. ב-UPDATE וב-DELETE זה הסימן אם המזהה קיים."
+     }
+    }
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 3,
+    "device": "question"
+   },
+   "speakerNotes": "שימו לב: בודקים סוג ולא רק קיום. מחיר '1' (מחרוזת) נכשל ב-typeof price !== 'number'.",
+   "citations": [
+    {
+     "sourceId": "lec7"
+    }
+   ]
+  },
+  {
+   "id": "model-put",
+   "section": "write",
+   "role": "concept",
+   "actionTitle": "ב-Model: ארבעה סימני שאלה, ארבעה ערכים, באותו סדר",
+   "kicker": "models/products.js · update",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/models/products.js",
+     "lines": "27-35",
+     "steps": [
+      {
+       "lines": "29-31",
+       "note": "תבנית מחרוזת (backticks) מאפשרת לפרוס שאילתה על כמה שורות. היא עדיין טקסט קבוע: אין בה ${…}."
+      },
+      {
+       "lines": "32",
+       "note": "הסדר במערך הוא הסדר של סימני השאלה: name, price, category, ואחרון id."
+      }
+     ],
+     "explain": {
+      "[name, price, category, id]": "סדר הערכים חייב להתאים לסדר ה-? בשאילתה."
+     }
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "טעות נפוצה: לשים את id ראשון במערך כי הוא ראשון בחתימה של הפונקציה."
+  },
+  {
+   "id": "ctl-del",
+   "section": "write",
+   "role": "concept",
+   "actionTitle": "מחיקה שהצליחה מחזירה 204: בלי גוף תשובה",
+   "kicker": "controllers/products.js · deleteProduct",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/controllers/products.js",
+     "lines": "60-72",
+     "steps": [
+      {
+       "lines": "61-63",
+       "note": "אותה בדיקת מזהה כמו בקריאה."
+      },
+      {
+       "lines": "65-66",
+       "note": "גם כאן affectedRows אומר אם הייתה שורה למחוק."
+      },
+      {
+       "lines": "67",
+       "note": "204 No Content: הצליח, ואין מה להחזיר. ‎.end()‎ סוגר את התשובה בלי JSON."
+      }
+     ]
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 2
+   },
+   "speakerNotes": "אפשר גם 200 עם הודעה. 204 הוא המקובל כשאין גוף.",
+   "citations": [
+    {
+     "sourceId": "lec7"
+    }
+   ]
+  },
+  {
+   "id": "execute",
+   "section": "write",
+   "role": "comparison",
+   "actionTitle": "db.execute מחזיר דברים שונים: שורות ל-SELECT, כותרת לכל השאר",
+   "kicker": "מה חוזר מהמסד",
+   "exhibit": {
+    "type": "table",
+    "data": {
+     "columns": [
+      "שאילתה",
+      "מה מקבלים",
+      "השדה שמעניין אותנו"
+     ],
+     "rows": [
+      [
+       "SELECT",
+       "[rows, fields]",
+       "rows: מערך שורות (DECIMAL חוזר כמחרוזת '12.50')"
+      ],
+      [
+       "INSERT",
+       "[{ insertId, affectedRows }]",
+       "insertId: המזהה של השורה החדשה"
+      ],
+      [
+       "UPDATE",
+       "[{ affectedRows, … }]",
+       "affectedRows: 0 = לא נמצא"
+      ],
+      [
+       "DELETE",
+       "[{ affectedRows, … }]",
+       "affectedRows: 0 = לא נמצא"
+      ]
+     ]
+    }
+   },
+   "bullets": [
+    {
+     "text": "mysql2 מחזיר insertId, וה-Controller שולח אותו ללקוח בשם insertedId: ‎{ insertedId: result.insertId }‎",
+     "lead": "שימו לב:"
+    }
+   ],
+   "intent": {
+    "type": "know",
+    "energy": 1
+   },
+   "speakerNotes": "mysql2 מחזיר DECIMAL כמחרוזת כדי לא לאבד דיוק. אם צריך מספר: Number(product.price).",
+   "citations": [
+    {
+     "sourceId": "mysql2"
+    }
+   ]
+  },
+  {
+   "id": "lab",
+   "section": "wrap",
+   "role": "concept",
+   "actionTitle": "תורכם: הריצו מחזור חיים מלא של מוצר, ועקבו אחרי הטבלה",
+   "kicker": "מעבדה · הקוד האמיתי רץ כאן",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "playground",
+    "data": {
+     "project": "code",
+     "table": "products",
+     "hint": "לחצו לפי הסדר. לפני כל לחיצה: נחשו את קוד הסטטוס. אחרי: מצאו באיזו שורה בקוד הוא נקבע.",
+     "presets": [
+      {
+       "label": "כל המוצרים",
+       "method": "GET",
+       "path": "/api/products"
+      },
+      {
+       "label": "יצירה",
+       "method": "POST",
+       "path": "/api/products",
+       "body": {
+        "name": "Mouse demo",
+        "price": 80,
+        "category": "office"
+       }
+      },
+      {
+       "label": "קריאה",
+       "method": "GET",
+       "path": "/api/products/5"
+      },
+      {
+       "label": "עדכון",
+       "method": "PUT",
+       "path": "/api/products/5",
+       "body": {
+        "name": "Mouse demo",
+        "price": 95,
+        "category": "school"
+       }
+      },
+      {
+       "label": "מחיקה",
+       "method": "DELETE",
+       "path": "/api/products/5"
+      },
+      {
+       "label": "שוב קריאה",
+       "method": "GET",
+       "path": "/api/products/5"
+      },
+      {
+       "label": "מזהה שגוי",
+       "method": "GET",
+       "path": "/api/products/abc"
+      },
+      {
+       "label": "מחיר כמחרוזת",
+       "method": "PUT",
+       "path": "/api/products/2",
+       "body": {
+        "name": "X",
+        "price": "1",
+        "category": "c"
+       }
+      },
+      {
+       "label": "נתונים חסרים",
+       "method": "POST",
+       "path": "/api/products",
+       "body": {
+        "name": ""
+       }
+      },
+      {
+       "label": "JSON שבור",
+       "method": "POST",
+       "path": "/api/products",
+       "body": "{\"name\": \"x\",}"
+      }
+     ]
+    }
+   },
+   "intent": {
+    "type": "do",
+    "energy": 5,
+    "device": "demo"
+   },
+   "speakerNotes": "אלה הבקשות מקובץ ה-Postman של המרצה, באותו סדר. אותו תרגיל עושים ב-Postman מול השרת האמיתי. כאן רואים גם את המסלול בתוך השרת."
+  },
+  {
+   "id": "rooms",
+   "section": "wrap",
+   "role": "concept",
+   "actionTitle": "אותו מבנה, טבלה אחרת: תרגיל החדרים מהרצאה 4 עובר ל-MySQL",
+   "kicker": "מעבדה · rooms_lecture7",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "playground",
+    "data": {
+     "project": "rooms",
+     "table": "rooms",
+     "db": {
+      "seed": ""
+     },
+     "hint": "המערך מהרצאה 4 הוחלף בטבלה. סינון לפי capacity עובר באותו נתיב GET, בלי לשנות את ה-Router. נסו גם capacity=abc.",
+     "presets": [
+      {
+       "label": "כל החדרים",
+       "method": "GET",
+       "path": "/api/rooms"
+      },
+      {
+       "label": "חדר 2",
+       "method": "GET",
+       "path": "/api/rooms/2"
+      },
+      {
+       "label": "סינון 30 מקומות",
+       "method": "GET",
+       "path": "/api/rooms?capacity=30"
+      },
+      {
+       "label": "capacity לא תקין",
+       "method": "GET",
+       "path": "/api/rooms?capacity=abc"
+      },
+      {
+       "label": "יצירה",
+       "method": "POST",
+       "path": "/api/rooms",
+       "body": {
+        "name": "Room demo",
+        "capacity": 30
+       }
+      },
+      {
+       "label": "עדכון",
+       "method": "PUT",
+       "path": "/api/rooms/4",
+       "body": {
+        "name": "Room demo",
+        "capacity": 40
+       }
+      },
+      {
+       "label": "מחיקה",
+       "method": "DELETE",
+       "path": "/api/rooms/4"
+      },
+      {
+       "label": "שוב קריאה",
+       "method": "GET",
+       "path": "/api/rooms/4"
+      }
+     ]
+    }
+   },
+   "intent": {
+    "type": "do",
+    "energy": 4,
+    "device": "demo"
+   },
+   "speakerNotes": "שימו לב לשורת ה-log בראש המסלול: ה-middleware מ-app.js רץ לפני כל נתיב. שאלו: למה GET מחזיר rows ו-UPDATE/DELETE מחזירים result? מה ההבדל בין 400, 404 ו-500?"
+  },
+  {
+   "id": "quiz-204",
+   "section": "wrap",
+   "role": "concept",
+   "actionTitle": "בדיקה עצמית: מה מחזירה מחיקה שהצליחה?",
+   "kicker": "שאלה",
+   "engagement": {
+    "type": "quiz",
+    "prompt": "DELETE /api/products/3 הצליח. מה הקוד המתאים?",
+    "options": [
+     {
+      "id": "a",
+      "text": "200 עם המוצר שנמחק"
+     },
+     {
+      "id": "b",
+      "text": "201 Created"
+     },
+     {
+      "id": "c",
+      "text": "204 No Content"
+     },
+     {
+      "id": "d",
+      "text": "404 Not Found"
+     }
+    ],
+    "correctOptionId": "c",
+    "answerPlacement": "inline",
+    "feedback": {
+     "c": "נכון: הצליח ואין גוף. ‏200 עם הודעה גם מקובל, אבל 201 שמור ליצירה.",
+     "d": "404 מתאים רק כש-affectedRows הוא 0.",
+     "incorrect": "חשבו: מה נוצר, ומה יש להחזיר?"
+    }
+   },
+   "intent": {
+    "type": "do",
+    "energy": 3,
+    "device": "question"
+   },
+   "speakerNotes": "אפשר להצביע בידיים.",
+   "citations": [
+    {
+     "sourceId": "mdn"
+    }
+   ]
+  },
+  {
+   "id": "codes",
+   "section": "wrap",
+   "role": "comparison",
+   "actionTitle": "שישה קודים מכסים את כל ה-API שלנו",
+   "kicker": "קודי סטטוס",
+   "exhibit": {
+    "type": "table",
+    "data": {
+     "columns": [
+      "קוד",
+      "מתי",
+      "אצלנו"
+     ],
+     "rows": [
+      [
+       "200 OK",
+       "הצליח, ויש מה להחזיר",
+       "GET, PUT"
+      ],
+      [
+       "201 Created",
+       "נוצר משאב חדש",
+       "POST (עם id)"
+      ],
+      [
+       "204 No Content",
+       "הצליח, אין גוף",
+       "DELETE"
+      ],
+      [
+       "400 Bad Request",
+       "הבקשה עצמה שגויה",
+       "מזהה abc, מחיר כמחרוזת, JSON שבור"
+      ],
+      [
+       "404 Not Found",
+       "בקשה תקינה, אין משאב כזה",
+       "מזהה 999"
+      ],
+      [
+       "500 Server Error",
+       "תקלה אצלנו",
+       "המסד לא זמין"
+      ]
+     ]
+    }
+   },
+   "intent": {
+    "type": "know",
+    "energy": 1
+   },
+   "speakerNotes": "הכלל: 4xx אשמת הלקוח, 5xx אשמתנו.",
+   "citations": [
+    {
+     "sourceId": "mdn"
+    }
+   ]
+  },
+  {
+   "id": "app",
+   "section": "wrap",
+   "role": "concept",
+   "actionTitle": "app.js לא השתנה: כל ההרחבה קרתה ב-Router, ב-Controller וב-Model",
+   "kicker": "app.js",
+   "layout": "full-exhibit",
+   "exhibit": {
+    "type": "code",
+    "data": {
+     "src": "code/app.js",
+     "focus": "4-5",
+     "explain": {
+      "express.json()": "קורא גוף JSON לתוך req.body. JSON שבור נעצר כאן עם 400, לפני ה-Controller."
+     }
+    }
+   },
+   "intent": {
+    "type": "feel",
+    "energy": 2,
+    "device": "vision"
+   },
+   "speakerNotes": "זה היתרון של ההפרדה לשכבות: הוספנו ארבע פעולות בלי לגעת בקובץ הראשי."
+  },
+  {
+   "id": "close",
+   "section": "wrap",
+   "role": "close",
+   "actionTitle": "כל פעולה: נתיב, בדיקה, שאילתה עם ?, וקוד סטטוס מדויק",
+   "bullets": [
+    {
+     "text": "השלימו בבית את התרגיל ב-Postman מול MySQL"
+    },
+    {
+     "text": "הקוד המלא: products_lecture7 ו-rooms_lecture7, עם קובץ Postman"
+    }
+   ],
+   "intent": {
+    "type": "do",
+    "energy": 2
+   },
+   "speakerNotes": "לסגור עם המשימה: להריץ את מחזור החיים מול השרת האמיתי, ולהסביר לכל קוד סטטוס איפה הוא נקבע.",
+   "background": {
+    "kind": "photo",
+    "assetRef": "bg-close-code"
+   }
+  }
+ ]
+}

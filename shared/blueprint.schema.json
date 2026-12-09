@@ -2,59 +2,332 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "presentation-studio blueprint",
   "type": "object",
-  "required": ["meta", "slides"],
+  "required": [
+    "meta",
+    "slides"
+  ],
   "additionalProperties": true,
   "properties": {
     "meta": {
       "type": "object",
-      "required": ["title"],
+      "required": [
+        "title"
+      ],
       "properties": {
-        "title": { "type": "string" },
-        "subtitle": { "type": "string" },
-        "authors": { "type": "array", "items": { "type": "string" } },
-        "event": { "type": "string" },
-        "date": { "type": "string" },
-        "language": { "type": "string", "default": "en" },
-        "rtl": { "type": "boolean", "default": false },
-        "aspect": { "type": "string", "enum": ["16:9", "4:3"], "default": "16:9" },
-        "durationMinutes": { "type": "number" },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "event": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "default": "en"
+        },
+        "rtl": {
+          "type": "boolean",
+          "default": false
+        },
+        "aspect": {
+          "type": "string",
+          "enum": [
+            "16:9",
+            "4:3"
+          ],
+          "default": "16:9"
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
         "audience": {
           "type": "object",
           "properties": {
-            "who": { "type": "string" },
-            "expertise": { "type": "string", "enum": ["expert", "informed", "lay"] },
-            "goal": { "type": "string", "enum": ["decide", "learn", "buy-in", "inspire"] }
+            "who": {
+              "type": "string"
+            },
+            "expertise": {
+              "type": "string",
+              "enum": [
+                "expert",
+                "informed",
+                "lay"
+              ]
+            },
+            "goal": {
+              "type": "string",
+              "enum": [
+                "decide",
+                "learn",
+                "buy-in",
+                "inspire"
+              ]
+            },
+            "profile": {
+              "type": "string",
+              "description": "free-text audience profile; defaults to who"
+            },
+            "priorKnowledge": {
+              "type": "string"
+            },
+            "motivation": {
+              "type": "string"
+            },
+            "convincingEvidence": {
+              "type": "string"
+            }
           }
+        },
+        "deliveryMode": {
+          "type": "string",
+          "enum": [
+            "live-talk",
+            "pitch",
+            "demo",
+            "workshop",
+            "exec-briefing",
+            "research",
+            "self-read"
+          ]
+        },
+        "tone": {
+          "type": "string"
+        },
+        "accessibility": {
+          "type": "object",
+          "properties": {
+            "reducedMotion": {
+              "type": "boolean"
+            },
+            "highContrast": {
+              "type": "boolean"
+            },
+            "minFontPt": {
+              "type": "number"
+            }
+          }
+        },
+        "autoSources": {
+          "type": "boolean",
+          "default": true,
+          "description": "append generated sources/credits slides"
+        },
+        "sourcesPerSlide": {
+          "type": "integer",
+          "minimum": 2
         }
       }
     },
     "narrative": {
       "type": "object",
       "properties": {
-        "scaffold": { "type": "string" },
-        "throughline": { "type": "string" },
-        "ask": { "type": "string" }
+        "scaffold": {
+          "type": "string"
+        },
+        "throughline": {
+          "type": "string"
+        },
+        "ask": {
+          "type": "string"
+        },
+        "objectives": {
+          "type": "object",
+          "description": "Know / Feel / Do: what the audience should know, how they should feel (a shift from -> to), and what they will do afterwards.",
+          "properties": {
+            "know": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "1-3 things they must know or understand"
+            },
+            "feel": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "description": "the emotional shift: how they arrive -> how they should leave"
+            },
+            "do": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "description": "an observable action, not 'understand' or 'be aware'"
+                },
+                "when": {
+                  "type": "string",
+                  "description": "by when / in what situation"
+                },
+                "firstStep": {
+                  "type": "string",
+                  "description": "the smallest first step, doable within 24h"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "design": {
       "type": "object",
       "properties": {
-        "system": { "type": "string" },
-        "palette": { "type": "object" },
-        "fonts": { "type": "object" },
-        "motif": { "type": "string" },
-        "gridBackground": { "type": "boolean" }
+        "system": {
+          "type": "string"
+        },
+        "palette": {
+          "type": "object"
+        },
+        "fonts": {
+          "type": "object",
+          "description": "explicit fonts by catalog id or family (shared/fonts/catalog.json); wins over fontPairing",
+          "properties": {
+            "display": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            },
+            "mono": {
+              "type": "string"
+            }
+          }
+        },
+        "motif": {
+          "type": "string"
+        },
+        "gridBackground": {
+          "type": "boolean"
+        },
+        "variant": {
+          "type": "string",
+          "description": "free-text note on how this deck departs from its preset"
+        },
+        "tokens": {
+          "type": "object",
+          "description": "per-deck overrides of the system tokens (titleScale, motif, frame, ...)"
+        },
+        "fontPairing": {
+          "type": "string",
+          "description": "a pairing id from shared/fonts/catalog.json (clear, modern, friendly, playful, handmade, poster, condensed, magazine, editorial, academic, elegant, technical, geometric, institutional, grotesk, serif-latin, quirky)"
+        },
+        "background": {
+          "description": "deck default background kind, one string or per tone; slide.background.kind overrides",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "solid",
+                "grid",
+                "dots",
+                "paper",
+                "gradient",
+                "mesh",
+                "spotlight",
+                "diagonal",
+                "topo",
+                "waves",
+                "halftone",
+                "blueprint",
+                "generative"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "enum": [
+                    "solid",
+                    "grid",
+                    "dots",
+                    "paper",
+                    "gradient",
+                    "mesh",
+                    "spotlight",
+                    "diagonal",
+                    "topo",
+                    "waves",
+                    "halftone",
+                    "blueprint",
+                    "generative"
+                  ]
+                },
+                "dark": {
+                  "type": "string",
+                  "enum": [
+                    "solid",
+                    "grid",
+                    "dots",
+                    "paper",
+                    "gradient",
+                    "mesh",
+                    "spotlight",
+                    "diagonal",
+                    "topo",
+                    "waves",
+                    "halftone",
+                    "blueprint",
+                    "generative"
+                  ]
+                },
+                "preset": {
+                  "type": "string",
+                  "enum": [
+                    "aurora",
+                    "particles",
+                    "flow",
+                    "waves"
+                  ]
+                },
+                "intensity": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 2
+                }
+              }
+            }
+          ]
+        }
       }
     },
     "sections": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title"],
+        "required": [
+          "id",
+          "title"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "title": { "type": "string" },
-          "slideIds": { "type": "array", "items": { "type": "string" } }
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slideIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -62,98 +335,779 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "role"],
+        "required": [
+          "id",
+          "role"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "section": { "type": "string" },
+          "id": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
           "role": {
             "type": "string",
-            "enum": ["cover", "stakes", "agenda", "divider", "concept", "evidence",
-                     "process", "comparison", "quote", "close", "references", "appendix"]
+            "enum": [
+              "cover",
+              "stakes",
+              "agenda",
+              "divider",
+              "concept",
+              "evidence",
+              "process",
+              "comparison",
+              "quote",
+              "close",
+              "references",
+              "appendix"
+            ]
           },
-          "dark": { "type": "boolean" },
-          "kicker": { "type": "string" },
-          "actionTitle": { "type": "string" },
+          "dark": {
+            "type": "boolean"
+          },
+          "kicker": {
+            "type": "string"
+          },
+          "actionTitle": {
+            "type": "string"
+          },
           "bullets": {
             "type": "array",
             "maxItems": 4,
             "items": {
               "type": "object",
-              "required": ["text"],
+              "required": [
+                "text"
+              ],
               "properties": {
-                "text": { "type": "string" },
-                "lead": { "type": "string" },
-                "mono": { "type": "boolean" },
-                "warm": { "type": "boolean" }
+                "text": {
+                  "type": "string"
+                },
+                "lead": {
+                  "type": "string"
+                },
+                "mono": {
+                  "type": "boolean"
+                },
+                "warm": {
+                  "type": "boolean"
+                },
+                "strike": {
+                  "type": "boolean",
+                  "description": "shown struck through: the belief being corrected"
+                }
               }
             }
           },
           "exhibit": {
             "type": "object",
             "properties": {
-              "type": { "type": "string", "enum": ["screenshot", "image", "chart", "diagram", "table", "code"] },
-              "ref": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "screenshot",
+                  "image",
+                  "chart",
+                  "diagram",
+                  "table",
+                  "code",
+                  "playground"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              },
               "data": {},
-              "caption": { "type": "string" },
-              "annotate": { "type": "string" },
-              "side": { "type": "string", "enum": ["left", "right"] }
+              "caption": {
+                "type": "string"
+              },
+              "annotate": {
+                "type": "string"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "alt": {
+                "type": "string"
+              },
+              "assetRefs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "assets embedded inside a diagram/composite"
+              },
+              "bigNumber": {
+                "type": "object",
+                "required": [
+                  "value"
+                ],
+                "properties": {
+                  "value": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "context": {
+                    "type": "string"
+                  }
+                }
+              },
+              "device": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "laptop",
+                  "phone",
+                  "tablet",
+                  "browser"
+                ],
+                "description": "Draw a generic device frame around the screenshot/image (designer's choice)."
+              },
+              "devices": {
+                "type": "array",
+                "maxItems": 3,
+                "description": "Two or three screens side by side, each in its own frame (e.g. iOS + Android, laptop + phone).",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "device",
+                    "ref"
+                  ],
+                  "properties": {
+                    "device": {
+                      "type": "string",
+                      "enum": [
+                        "laptop",
+                        "phone",
+                        "tablet",
+                        "browser"
+                      ]
+                    },
+                    "ref": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "alt": {
+                      "type": "string"
+                    },
+                    "loupe": {
+                      "type": "object",
+                      "description": "Round magnifier over one region of the screenshot (fractions of its width/height).",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "w": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "h": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "url": {
+                "type": "string",
+                "description": "Address shown in a browser frame's bar (display only)."
+              },
+              "arrangement": {
+                "type": "string",
+                "enum": [
+                  "row",
+                  "overlap"
+                ],
+                "description": "How exhibit.devices are composed: side by side, or the second overlapping the first's front start corner (2 devices)."
+              },
+              "loupe": {
+                "type": "object",
+                "description": "Round magnifier over one region of the screenshot (fractions of its width/height).",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "w": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "h": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
             }
           },
           "background": {
             "type": "object",
             "properties": {
-              "kind": { "type": "string", "enum": ["grid", "solid", "navy", "photo"] },
-              "photo": { "type": "string" },
-              "scrim": { "type": "boolean" }
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "grid",
+                  "dots",
+                  "paper",
+                  "gradient",
+                  "mesh",
+                  "spotlight",
+                  "diagonal",
+                  "topo",
+                  "waves",
+                  "halftone",
+                  "blueprint",
+                  "generative",
+                  "navy",
+                  "photo"
+                ]
+              },
+              "photo": {
+                "type": "string"
+              },
+              "scrim": {
+                "type": "boolean"
+              },
+              "assetRef": {
+                "type": "string"
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "aurora",
+                  "particles",
+                  "flow",
+                  "waves"
+                ],
+                "description": "for kind generative: animated in HTML, still elsewhere"
+              },
+              "intensity": {
+                "type": "number",
+                "minimum": 0.2,
+                "maximum": 2
+              }
             }
           },
           "engagement": {
             "type": "object",
             "properties": {
-              "type": { "type": "string", "enum": ["none", "question", "poll", "activity", "demo", "quiz"] },
-              "prompt": { "type": "string" }
+              "type": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "question",
+                  "poll",
+                  "activity",
+                  "demo",
+                  "quiz"
+                ]
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "correctOptionId": {
+                "type": "string"
+              },
+              "feedback": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "presenterCue": {
+                "type": "string"
+              },
+              "answerPlacement": {
+                "type": "string",
+                "enum": [
+                  "next-slide",
+                  "appendix",
+                  "inline"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "assetRef": {
+                "type": "string"
+              }
             }
           },
           "animation": {
             "type": "object",
             "properties": {
-              "transition": { "type": "string", "enum": ["none", "fade", "morph", "push"] },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "fade",
+                  "morph",
+                  "push",
+                  "zoom"
+                ],
+                "description": "how you arrive at this slide. zoom = camera flight (always used in canvas mode unless set)"
+              },
               "reveals": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
-                    "step": { "type": "number" },
-                    "show": { "type": "array", "items": { "type": "string" } },
-                    "zoom": { "type": "string" }
+                    "step": {
+                      "type": "number"
+                    },
+                    "show": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "zoom": {
+                      "description": "region of the exhibit to zoom into on this step: {x,y,w,h} as fractions 0..1 (a string is accepted and ignored, legacy)",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "y": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "w": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            },
+                            "h": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y",
+                            "w",
+                            "h"
+                          ]
+                        }
+                      ]
+                    },
+                    "note": {
+                      "type": "string",
+                      "description": "presenter cue for this step, shown in the presenter window"
+                    }
                   }
                 }
               },
-              "notes": { "type": "string" }
+              "notes": {
+                "type": "string"
+              },
+              "build": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "steps"
+                ],
+                "description": "steps: a diagram's nodes / timeline events / sequence messages appear one per click, after the other reveals"
+              },
+              "background": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "kenburns"
+                ],
+                "description": "slow pan/zoom on a photo background (HTML); still in PDF/PPTX and under reduced motion"
+              },
+              "place": {
+                "type": "object",
+                "description": "canvas mode: where the slide sits in the shared space",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "description": "centre, in slide widths from the origin (or from the parent's centre)"
+                  },
+                  "y": {
+                    "type": "number",
+                    "description": "centre, in slide heights"
+                  },
+                  "scale": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "size relative to a full slide (0.2 = a detail inside its parent)"
+                  },
+                  "rotate": {
+                    "type": "number",
+                    "description": "degrees"
+                  },
+                  "tiltX": {
+                    "type": "number",
+                    "description": "degrees, 3D tilt (only when navigation.canvas.depth)"
+                  },
+                  "tiltY": {
+                    "type": "number"
+                  },
+                  "z": {
+                    "type": "number",
+                    "description": "depth in slide widths (3D only)"
+                  },
+                  "parent": {
+                    "type": "string",
+                    "description": "slide id; x/y/scale are relative to that slide (nested detail)"
+                  }
+                }
+              }
             }
           },
-          "speakerNotes": { "type": "string" }
+          "speakerNotes": {
+            "type": "string"
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "statement",
+              "split",
+              "full-exhibit",
+              "big-number"
+            ]
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "sourceId"
+              ],
+              "properties": {
+                "sourceId": {
+                  "type": "string"
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "claim": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "fact",
+                    "derived",
+                    "disputed"
+                  ]
+                }
+              }
+            }
+          },
+          "intent": {
+            "type": "object",
+            "description": "This slide's job on the Know / Feel / Do arc (engineer).",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "know",
+                  "feel",
+                  "do"
+                ]
+              },
+              "energy": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5,
+                "description": "target audience energy 1 (calm, reflective) .. 5 (peak)"
+              },
+              "device": {
+                "type": "string",
+                "description": "feel: story|contrast|human|surprise|stakes|vision|silence|humor ; do: commitment|first-step|checklist|demo-to-try|choice|deadline"
+              },
+              "serves": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(know:[0-9]+|feel|do)$"
+                },
+                "description": "which objectives this slide serves, e.g. ['know:0']"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "description": "non-linear jumps the presenter can take from this slide (clickable, keys 1-9)",
+            "items": {
+              "type": "object",
+              "required": [
+                "to"
+              ],
+              "properties": {
+                "to": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "branch",
+                    "detail",
+                    "back"
+                  ]
+                },
+                "region": {
+                  "type": "object",
+                  "description": "optional hotspot over the slide, fractions 0..1",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "w": {
+                      "type": "number"
+                    },
+                    "h": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "navigation": {
       "type": "object",
       "properties": {
-        "mode": { "type": "string", "enum": ["linear", "zoom"] },
-        "hubSlideId": { "type": "string" },
-        "zoomTargets": { "type": "array", "items": { "type": "string" } }
+        "mode": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "zoom",
+            "canvas"
+          ]
+        },
+        "hubSlideId": {
+          "type": "string"
+        },
+        "zoomTargets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "layout": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "manual"
+              ],
+              "description": "auto: hub in the centre, sections around it; manual: every slide has animation.place"
+            },
+            "depth": {
+              "type": "boolean",
+              "description": "allow 3D tilt/z (CSS 3D)"
+            },
+            "spacing": {
+              "type": "number",
+              "description": "gap between slides in slide widths (auto layout), default 0.35"
+            }
+          }
+        },
+        "startSlideId": {
+          "type": "string"
+        }
       }
     },
     "assets": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id"],
+        "required": [
+          "id"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "path": { "type": "string" },
-          "kind": { "type": "string" },
-          "credit": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "credit": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseUrl": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "fallbackPath": {
+            "type": "string"
+          },
+          "usedIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "shortTitle": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "markdown",
+              "pdf",
+              "docx",
+              "pptx",
+              "sheet",
+              "csv",
+              "image",
+              "web",
+              "transcript",
+              "dataset",
+              "other"
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "file": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "creator": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "accessedAt": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseUrl": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
         }
       }
     }
