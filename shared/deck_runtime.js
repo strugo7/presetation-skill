@@ -140,7 +140,7 @@ let idx = 0, step = 0, ov = false, started = false;
 const hist = [];
 function maxStep(i) { return +slides[i].dataset.max || 0; }
 function stepNote(i, s) { try { return (JSON.parse(slides[i].dataset.snotes || '{}'))[String(s)] || ''; } catch (e) { return ''; } }
-function setStep(i, s) { slides[i].querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+function setStep(i, s) { if (typeof codeStep === "function") codeStep(slides[i], s); slides[i].querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
   slides[i].querySelectorAll('.strike').forEach(e => e.classList.toggle('x', s > (+e.dataset.step || 0))); step = s; }
 function notesText(i) { const n = slides[i].querySelector('.notes'); return n ? n.textContent : ''; }
 

@@ -30,10 +30,13 @@ sys.path.insert(0, HERE)
 import blueprint_lib as bl  # noqa: E402
 import backgrounds as BGS  # noqa: E402
 import diagrams as DG  # noqa: E402
+import codeblock as CB  # noqa: E402
+import playground as PG  # noqa: E402
 
 BP = bl.load(sys.argv[1])
 OUT = sys.argv[2]
-ASSETS = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(os.path.abspath(sys.argv[1]))
+BPDIR = os.path.dirname(os.path.abspath(sys.argv[1]))   # code / playground files are relative to the blueprint
+ASSETS = sys.argv[3] if len(sys.argv) > 3 else BPDIR
 
 meta = BP.get("meta", {})
 RTL = bool(meta.get("rtl"))
@@ -353,7 +356,60 @@ def ex_sequence(slide, data, x, y, w, h):
         c.line.color.rgb = C("accent2" if m.get("emphasis") else "ink"); c.line.width = Pt(1.75); _arrow(c)
         lx = min(x1, x2); t = tb(slide, lx, yy - 0.32, abs(x2 - x1), 0.3, MSO_ANCHOR.BOTTOM)
         para(t, m.get("label", ""), 12, C("ink"), align=PP_ALIGN.CENTER, first=True, sa=0)
+CODE_NOTES = []   # code walkthrough notes of the current slide -> its speaker notes
+def ex_code_file(slide, data, x, y, w, h):
+    """Highlighted code from the project file (shared/codeblock.py): line numbers, token colours, diff/warn marks."""
+    code, lang, title, first = CB.load(data, BPDIR)
+    lines = CB.highlight(code, lang)
+    marks = {}
+    for kind, sign, col in (("add", "+", "5FD38D"), ("del", "-", "FF6B6B"), ("warn", "!", "FFC65C")):
+        for n in CB.parse_ranges((data.get("mark") or {}).get(kind)): marks[n] = (sign, col)
+    focus = set(CB.parse_ranges(data.get("focus")))
+    rrect(slide, x, y, w, h, RGBColor.from_string("0F1522"), None, rad=0.03)
+    bar = tb(slide, x + 0.3, y + 0.12, w - 0.6, 0.3)
+    p = para(bar, title, 11, RGBColor.from_string("C9D4E5"), font=FM, align=PP_ALIGN.LEFT, first=True, sa=0)
+    p._p.get_or_add_pPr().set('rtl', '0')
+    n = max(1, len(lines)); longest = max([len(l) for l in code.split("\n")] + [20]) + 6
+    size = max(9.0, min(17.0, (h - 0.75) * 72 / (n * 1.32), (w - 0.6) * 72 / (longest * 0.62)))
+    t = tb(slide, x + 0.3, y + 0.55, w - 0.6, h - 0.7)
+    width = len(str(first + n - 1))
+    for i, toks in enumerate(lines):
+        ln = first + i
+        p = t.paragraphs[0] if i == 0 else t.add_paragraph()
+        sign, mcol = marks.get(ln, (" ", "4D5A70"))
+        run(p, sign, size, RGBColor.from_string(mcol), True, FM)
+        run(p, str(ln).rjust(width) + "  ", size, RGBColor.from_string("4D5A70"), False, FM)
+        dim = bool(focus) and ln not in focus
+        for kind, txt in toks:
+            col = CB.THEME.get(kind, CB.THEME["plain"]).lstrip("#")
+            r = run(p, txt, size, RGBColor.from_string("3A465C" if dim else col), kind == "kw" and not dim, FM, kind == "com")
+        p.space_after = Pt(0); p.line_spacing = 1.12
+        p.alignment = PP_ALIGN.LEFT; p._p.get_or_add_pPr().set('rtl', '0')   # code is LTR even in RTL decks
+    for st in data.get("steps") or []:
+        ls = sorted(CB.parse_ranges(st.get("lines")))
+        rng = (str(ls[0]) if ls and ls[0] == ls[-1] else "%d-%d" % (ls[0], ls[-1])) if ls else ""
+        CODE_NOTES.append("[%s] %s" % (rng, st.get("note", "")))
+
+def ex_playground(slide, data, x, y, w, h):
+    """The live playground becomes its presets with the real responses, run through the same engine at build time."""
+    cfg = PG.config(data, BPDIR, LANG)
+    rows = PG.static_rows(cfg, PG.run(cfg))
+    he = RTL
+    cols = (["", "בקשה", "סטטוס", "תשובה"] if he else ["", "Request", "Status", "Response"])
+    rows = [(a, b if len(b) <= 58 else b[:56] + "…", c, d if len(d) <= 52 else d[:50] + "…") for a, b, c, d in rows]
+    ex_table(slide, {"columns": cols, "rows": [list(r) for r in rows]}, x, y, w, min(h, 0.36 * (len(rows) + 1)))
+    gt = list(slide.shapes)[-1].table
+    label_col = len(cols) - 1 if RTL else 0
+    for ri in range(1, len(rows) + 1):
+        for ci in range(len(cols)):
+            for p in gt.cell(ri, ci).text_frame.paragraphs:
+                for r in p.runs: r.font.size = Pt(10.5)
+                if ci != label_col:   # requests and JSON are LTR text, even in an RTL deck
+                    p._p.get_or_add_pPr().set('rtl', '0'); p.alignment = PP_ALIGN.LEFT
+                    for r in p.runs: r.font.name = FM
+
 def ex_code(slide, text, x, y, w, h, caption):
+    if isinstance(text, dict): ex_code_file(slide, text, x, y, w, h); return
     rrect(slide, x, y, w, h, C("dark"), None, rad=0.03)
     t = tb(slide, x+0.3, y+0.25, w-0.6, h-0.5)
     for ln in str(text).splitlines() or [""]:
@@ -511,6 +567,7 @@ def _place_exhibit(slide, ex, box, bleed=False):
         else: ex_chain(slide, dd, x, y, w, min(h, 1.9))
         if cap: para(tb(slide, x, y + (h - 0.35 if k == "sequence" else min(h, 2.2 if k == "timeline" else 1.9) + 0.15), w, 0.35), cap, 13, C("mute"), italic=True, first=True, sa=0)
     elif t == "code": ex_code(slide, ex.get("data", ""), x, y, w, h, cap)
+    elif t == "playground": ex_playground(slide, ex.get("data") or {}, x, y, w, h)
 
 # ---------- text column + engagement ----------
 LINKS = []   # (shape, target slide id) resolved after all slides exist
@@ -708,6 +765,7 @@ def render(sl, n):
     SLIDE_TAGS.append(dict(TAGS)); TAGS.clear()
     notes = sl.get("speakerNotes", "")
     if eng.get("presenterCue") and not sl.get("_answerFor"): notes = (notes + "\n\n" if notes else "") + "▶ " + eng["presenterCue"]
+    if CODE_NOTES: notes = (notes + "\n\n" if notes else "") + "\n".join(CODE_NOTES); CODE_NOTES.clear()
     if notes: s.notes_slide.notes_text_frame.text = notes
     return s
 

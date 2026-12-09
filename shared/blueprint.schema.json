@@ -411,7 +411,8 @@
                   "chart",
                   "diagram",
                   "table",
-                  "code"
+                  "code",
+                  "playground"
                 ]
               },
               "ref": {

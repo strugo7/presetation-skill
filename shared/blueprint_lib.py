@@ -426,6 +426,28 @@ def is_safe_url(u):
 # ---------------------------------------------------------------------------------------------
 # Validation: schema + cross-references
 # ---------------------------------------------------------------------------------------------
+def code_errors(data, base_dir, where):
+    """A code exhibit must load from its file and parse (shared/codeblock.py); steps/focus/explain must point inside it."""
+    import codeblock as cb   # noqa: E402
+    try:
+        code, lang, _, first = cb.load(data, base_dir)
+    except (OSError, ValueError) as e:
+        return ["%s: code exhibit: %s" % (where, e)]
+    out = []
+    ok, msg = cb.check(code, lang, data.get("check", "auto"))
+    if not ok:
+        out.append("%s: code exhibit (%s) does not parse: %s" % (where, data.get("src") or "inline", msg))
+    last = first + code.count("\n")
+    for k, st in enumerate(data.get("steps") or []):
+        bad = [n for n in cb.parse_ranges(st.get("lines")) if not first <= n <= last]
+        if bad:
+            out.append("%s: code steps[%d].lines %s outside the shown lines %d-%d" % (where, k, st.get("lines"), first, last))
+    for needle in (data.get("explain") or {}):
+        if needle not in code:
+            out.append("%s: code explain token %r does not occur in the code" % (where, needle))
+    return out
+
+
 def validate(bp, assets_dir=None):
     """Return (errors, warnings). Errors make the blueprint inconsistent; warnings are quality hints."""
     errors, warnings = [], []
@@ -491,6 +513,11 @@ def validate(bp, assets_dir=None):
             warnings.append("%s: exhibit.device/devices only frame screenshots or images (type is '%s')" % (w, ex.get("type")))
         if len(ex.get("devices") or []) > 3:
             warnings.append("%s: more than 3 devices in one exhibit; only the first 3 are drawn" % w)
+        if ex.get("type") == "code" and isinstance(ex.get("data"), dict):
+            errors.extend(code_errors(ex["data"], assets_dir or ".", w))
+        if ex.get("type") == "playground":
+            import playground as _pg   # noqa: E402 - optional engine, only for decks that use it
+            errors.extend("%s: %s" % (w, e) for e in _pg.check(ex.get("data") or {}, assets_dir or "."))
         bg = s.get("background") or {}
         asset_ref_ok(bg.get("assetRef"), w + " background.assetRef")
         if ex.get("type") == "chart":

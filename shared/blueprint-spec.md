@@ -224,6 +224,37 @@ Legacy: a string `zoom` (e.g. `"annotate"`) is accepted and ignored.
 // with animation.build:"steps" every item is one click (the first arrives with the diagram), same count in HTML and PPTX
 ```
 
+### Code and live API exhibits (`exhibit.type` "code" / "playground")
+Code on a slide is **loaded from a real project file**, never retyped, so it can't drift from code that
+runs and is tested. The validator checks that every snippet parses (JS with `node --check`, wrapping a
+fragment as module / statements / class body / expression; SQL structure; JSON; HTTP request + JSON body)
+and that steps and explain tokens point inside the shown lines: a broken or RTL-flipped snippet is a
+build **error**.
+```jsonc
+// code (shared/codeblock.py): data as an object; a plain string still renders as before
+{ "src": "code/controllers/products.js", "lines": "40-53",   // or "code": "...", "lang": "js|sql|json|http|bash"
+  "check": "auto",                 // module | statements | class-body | expression | none
+  "title": "controllers/products.js",
+  "steps": [ { "lines": "41", "note": "…", "show": ["bullet:0"] } ],   // one click each: focus + note (after the slide's reveals)
+  "explain": { "req.params.id": "…" },                                   // dashed tokens with a tooltip (hover / focus)
+  "mark": { "add": "5", "del": "2", "warn": "9" },                       // diff / danger markers
+  "focus": "6-7" }                                                       // static focus, no clicks
+// playground (shared/playground.py + playground.js): the project's own files run in the page
+{ "project": "code", "entry": "app.js", "table": "products",
+  "db": { "module": "util/database.js", "schema": "schema.sql", "seed": "seed.sql" },
+  "hint": "…",
+  "presets":  [ { "label": "…", "method": "PUT", "path": "/api/products/5", "body": {…}, "note": "…" } ],
+  "variants": [ { "id": "unsafe", "label": "…", "files": { "models/product.js": "variants/product-unsafe.js" }, "danger": true, "note": "…" } ] }
+```
+HTML: code is always LTR (also in RTL decks), highlighted, with line numbers from the file, a copy button,
+and one click per step; notes and tips stay in the deck's direction. The playground runs the real files
+with a small Express 4 shim and an in-memory SQL database (AlaSQL, vendored, embedded only when used)
+behind mysql2's `db.execute` contract (`[rows, fields]` / `{insertId, affectedRows}`, DECIMAL as a string),
+and shows the trace route → controller → model call → SQL + params → status, plus the table after each
+request. `tests/playground_parity.js` proves it answers exactly like the real server (also against MySQL).
+PPTX / PDF: highlighted native text (step notes go to the speaker notes); the playground becomes a table
+of its presets with the real responses, computed at build time by the same engine.
+
 ### Layouts (`slide.layout`, optional; implemented in HTML and PPTX)
 - `statement` — one sentence carries the slide (light or dark); bullets become supporting lines.
 - `split` — half the slide is the exhibit (a photo bleeds and crops; screenshots/charts sit whole on

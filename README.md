@@ -83,6 +83,14 @@ Find a free photo of a workshop for the cover (Openverse / Wikimedia, or Unsplas
 ```
 `examples/gallery/` shows every diagram look, background kind and a font pairing in one Hebrew deck.
 
+**Teach code without breaking it** — snippets come from a real, tested project; the deck can run it:
+```
+Build a Hebrew lecture from lecture7.pdf. Put the code in a working Express project with tests,
+walk through each controller line by line, and add a live playground with an SQL-injection toggle.
+```
+`examples/server-crud/` does exactly this: every snippet is checked at build time (`node --check`,
+SQL / JSON / HTTP), and the in-slide playground answers exactly like the real server.
+
 **Export to two formats**:
 ```
 Build it as HTML (with the quiz live) and PPTX; also give me a PDF handout.
@@ -158,12 +166,16 @@ order, and lay out right-to-left.
   `pptx_to_keynote.applescript`), `preview_directions.py` (side-by-side direction previews) `fonts/`
   (31 OFL families + `catalog.json` pairings), `backgrounds.py` (13 background kinds, one recipe for
   CSS and PNG), `diagrams.py` (the diagram library: one layout → SVG and native PPTX shapes) and
-  `find_images.py` (free-image search + download with credits).
+  `find_images.py` (free-image search + download with credits), `codeblock.py` (code exhibits: load from
+  the project, highlight, syntax-check) and `playground.py` / `playground.js` (the live API playground;
+  AlaSQL vendored in `shared/vendor/`).
 - `examples/sample-blueprint.json` — the original 6-slide deck (kept working unchanged).
 - `examples/features-blueprint.json` — a Hebrew fixture exercising every newer field.
 - `examples/mixed-sources/` — one mixed source set → two decks for two audiences, and a non-linear canvas cut.
 - `examples/product-demo/` — a product demo with device frames (original sample screenshots).
 - `examples/gallery/` — every diagram look, background kind and a font pairing in one Hebrew deck.
+- `examples/server-crud/` — a server-programming lecture (Express + MySQL CRUD) with code walkthroughs
+  and a live playground, built from a tested project in `code/`.
 
 ## Tests
 ```bash
@@ -172,7 +184,10 @@ python -m unittest discover tests -v
 Contract (schema, back-compat, cross-references, asset names, merge, charts) and renderer tests (HTML,
 PPTX, chart parity, no text overlaps). If `node` + Playwright are present, a headless check drives the
 quiz with the keyboard, the local poll, reduced motion and offline loading; if Chrome + `pdftotext` are
-present, the PDF is checked for reveal text, answers and sources. Missing tools skip those tests.
+present, the PDF is checked for reveal text, answers and sources. With `node` and `npm install` in
+`examples/server-crud/code`, the project's API tests run and the playground is compared request by request
+with the real Express server (`TEST_DB=mysql DB_PASSWORD=… node tests/playground_parity.js examples/server-crud/code`
+does the same against MySQL). Missing tools skip those tests.
 
 ## Dependencies
 `python-pptx`, `Pillow` (PPTX); Google Chrome/Chromium (PDF; optional LibreOffice for the pptx→pdf

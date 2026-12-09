@@ -22,12 +22,15 @@ sys.path.insert(0, HERE)
 import blueprint_lib as bl  # noqa: E402
 import backgrounds as BGS  # noqa: E402
 import diagrams as DG  # noqa: E402
+import codeblock as CB  # noqa: E402
+import playground as PG  # noqa: E402
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 flags = [a for a in sys.argv[1:] if a.startswith("--")]
 BP = bl.load(args[0])
 OUT = args[1]
-ASSETS = args[2] if len(args) > 2 else os.path.dirname(os.path.abspath(args[0]))
+BPDIR = os.path.dirname(os.path.abspath(args[0]))   # code / playground files are relative to the blueprint
+ASSETS = args[2] if len(args) > 2 else BPDIR
 FONT = None
 for f in flags:
     if f.startswith("--font="): FONT = f.split("=", 1)[1]
@@ -179,6 +182,8 @@ def table_html(data):
     return f'<table class="ex-table"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
 
 CUR_DARK = [False]
+CODE_CTX = {"base": 0, "steps": []}   # code walkthrough steps of the slide being rendered
+PG_USED = [False]
 def diagram_html(data):
     kind = data.get("kind", "chain")
     if DG.handles(data): return DG.svg(data, pal, RTL, CUR_DARK[0], data.get("title") or kind)[0]
@@ -272,7 +277,23 @@ def exhibit_html(ex, bleed=False):
     elif t == "chart": inner = f'<div class="frame chart">{svg_chart(ex.get("data", {}))}</div>'
     elif t == "table": inner = table_html(ex.get("data", {}))
     elif t == "diagram": return f'<div class="diagram">{diagram_html(ex.get("data", {}))}{f"<div class=cap>{E(cap)}</div>" if cap else ""}</div>'
-    elif t == "code": inner = '<pre class="frame code">' + E(str(ex.get("data", ""))) + '</pre>'
+    elif t == "code":
+        dat = ex.get("data", "")
+        if isinstance(dat, dict):   # from the project file, highlighted, with focus steps (shared/codeblock.py)
+            h_, st_ = CB.html(dat, BPDIR, CODE_CTX["base"], static=PDF, rtl=RTL)
+            CODE_CTX["steps"] += st_
+            return f'<figure class="shot code-x">{h_}{f"<figcaption>{E(cap)}</figcaption>" if cap else ""}</figure>'
+        inner = '<pre class="frame code">' + E(str(dat)) + '</pre>'
+    elif t == "playground":   # the real project, running in the page (shared/playground.js)
+        cfg = PG.config(ex.get("data") or {}, BPDIR, LANG)
+        if PDF:
+            rows_ = PG.static_rows(cfg, PG.run(cfg))
+            trs = "".join(f'<tr><td class="lb">{E(a)}</td><td>{E(b)}</td><td class="{"bad" if c.startswith(("4","5")) else "ok"}">{E(c)}</td><td>{E(d_)}</td></tr>' for a, b, c, d_ in rows_)
+            return f'<figure class="shot pg-static"><table class="pgs"><tr><th></th><th>request</th><th>status</th><th>response</th></tr>{trs}</table></figure>'
+        PG_USED[0] = True
+        pub = {k: cfg[k] for k in ("files", "entry", "db", "table", "presets", "variants", "labels", "hint")}
+        js = json.dumps(pub, ensure_ascii=False).replace("</", "<\\/")
+        return f'<div class="pg" data-pg><script type="application/json" class="pg-data">{js}</script><noscript>JavaScript is needed for the live playground.</noscript></div>'
     capdiv = f'<figcaption>{E(cap)}</figcaption>' if cap else ""
     return f'<figure class="shot{" bleed" if bleed else ""}">{inner}{capdiv}</figure>'
 
@@ -388,6 +409,7 @@ def slide_section(sl):
     tok_step, mx = reveal_attrs(sl)
     title = E(sl.get("actionTitle", "")); kicker = E(sl.get("kicker", ""))
     ex = sl.get("exhibit"); eng = engage_html(sl)
+    CODE_CTX["base"] = mx; CODE_CTX["steps"] = []
     bg = ""
     kb = " kb" if (sl.get("animation") or {}).get("background") == "kenburns" else ""
     if not photo:
@@ -452,6 +474,9 @@ def slide_section(sl):
             body = head(sl, kicker, title) + f'<div class="bd"><div class="two side-{side}">{vis + txt if side == "left" else txt + vis}</div></div>'
         else:
             body = head(sl, kicker, title) + f'<div class="bd">{bl_}{eng}</div>'
+    for st_ in CODE_CTX["steps"]:   # a code walkthrough: one click per step, after the slide's own reveals
+        mx = max(mx, st_["step"])
+        for tok_ in st_["show"]: tok_step[tok_] = st_["step"]
     body = with_steps(body, tok_step)
     anim = sl.get("animation") or {}
     for i_, b_ in enumerate(sl.get("bullets") or []):   # a struck belief appears first; the next click strikes it
@@ -553,7 +578,12 @@ CFG = {"POS": POS, "ROWS": ROWS, "RTL": RTL, "CANVAS": CANVAS, "HUB": HUB_I, "ST
        "T": {k: S[k] for k in ("correct", "incorrect", "answer", "next", "notes", "end", "step", "presenter", "goBack")},
        "RM": RM_META, "LANG": LANG, "PDF": PDF}
 RUNTIME = open(os.path.join(HERE, "deck_runtime.js"), encoding="utf-8").read().replace(
-    "/*CFG*/{}", json.dumps(CFG, ensure_ascii=False).replace("</", "<\\/"))
+    "/*CFG*/{}", json.dumps(CFG, ensure_ascii=False).replace("</", "<\\/")) + CB.RUNTIME
+
+PG_SCRIPTS = ""
+if PG_USED[0]:   # only decks with a playground carry the SQL engine (~0.5 MB)
+    _al, _pg = PG.vendor_js()
+    PG_SCRIPTS = (f'<script>{_al}</script><script>{_pg}\ndocument.querySelectorAll(".pg[data-pg]").forEach(function (e) {{ Playground.mount(e); }});</script>')
 
 HTML = r'''<!DOCTYPE html><html lang="''' + E(LANG) + '"' + (' dir="rtl"' if RTL else '') + r'''><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>''' + E(meta.get("title", "Deck")) + r'''</title><style>
@@ -567,7 +597,7 @@ HTML = r'''<!DOCTYPE html><html lang="''' + E(LANG) + '"' + (' dir="rtl"' if RTL
 .world{position:absolute;left:0;top:0;transform-origin:0 0;direction:ltr}
 .slide{position:absolute;width:1920px;height:1080px;overflow:hidden;''' + ('direction:rtl;text-align:right' if RTL else 'text-align:left') + r''';box-shadow:0 40px 120px rgba(0,0,0,.45)}
 .slide.light{background-color:var(--light);color:var(--ink)}
-''' + DG.CSS + r'''
+''' + DG.CSS + CB.CSS + PG.CSS + r'''
 .slide{isolation:isolate}.bgx{position:absolute;inset:0;z-index:-1;pointer-events:none}.bgx .gen{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}.bgx .gen.on{opacity:1}
 .slide.dark{background:var(--dark);color:#fff}
 .photo{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:saturate(.8)}
@@ -689,7 +719,7 @@ body.pdf [data-step]{opacity:1;transform:none}body.pdf .st{background-size:100% 
 <div id="notes" aria-live="off"></div><div id="blk"></div>
 <div id="help" role="dialog" aria-label="keys"><div class="box">''' + HELP + r'''</div></div>
 <script>
-''' + RUNTIME + r'''</script></body></html>'''
+''' + RUNTIME + r'''</script>''' + PG_SCRIPTS + r'''</body></html>'''
 
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(HTML)

@@ -116,6 +116,11 @@ one idea each), and the `exhibit` **plan** — type + which asset + where to dra
   serving many), `pyramid`/`layers` (hierarchy, stack), `funnel` (drop-off), `matrix` (2x2 decision),
   `venn` (overlap), `compare` (two options), `stats` (2–4 KPIs), `iceberg` (visible vs hidden). Give charts a `unit`, and a `highlight` for the point the title makes. Keep documentary
   screenshots and explanatory diagrams apart.
+- **Teaching code?** Put the code in a small runnable project next to the blueprint (with tests), and
+  point `code` exhibits at it by `src` + `lines`: one concept per slide, `steps` for the walkthrough
+  (one click = one idea), `explain` for the 2–3 tokens learners trip on, `mark` for before/after. Add a
+  `playground` slide where learners send requests to the same code (presets in teaching order, a
+  `variants` toggle for a deliberately broken version, e.g. SQL injection). See `examples/server-crud/`.
 - **Exhibit role, not look.** You set `exhibit.type`, data and what it must show; the designer chooses
   `layout` and frame.
 - **Several screens on one slide** (iOS + Android, desktop + phone, the same conversation on both
